@@ -417,6 +417,46 @@ def test_compact_common_order(browser) -> None:
         ctx.close()
 
 
+def test_compact_nav_moves_below_content(browser) -> None:
+    """ルール切替のタブは本文の下（フッタの前）に移り、ヘッダから消える。切替は動く。"""
+    ctx, page, errors = open_page(browser, "ja/index.html", *COMPACT_VIEWPORTS[0])
+    try:
+        s = page.evaluate("""() => {
+            const panel = document.querySelector('.panel:not([hidden])');
+            const nav = panel.querySelector('.nav');
+            const main = panel.querySelector('.main');
+            return {parentPanel: nav.parentElement === panel,
+                    beforeFooter: nav.nextElementSibling === panel.querySelector('.ftr'),
+                    headerEmpty: !panel.querySelector('.hdr .navbox .nav'),
+                    belowMain: nav.getBoundingClientRect().top >= main.getBoundingClientRect().bottom};
+        }""")
+        assert all(s.values()), s
+        before = page.evaluate("[...document.querySelectorAll('.panel')].find(p => !p.hidden).dataset.rule")
+        target = "seize" if before != "seize" else "secure"
+        page.click(f".panel:not([hidden]) .nav a[data-go='{target}']")
+        page.wait_for_timeout(100)
+        assert page.evaluate("[...document.querySelectorAll('.panel')].find(p => !p.hidden).dataset.rule") == target
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_wide_nav_stays_in_header(browser) -> None:
+    """wide ではルール切替のタブは従来どおりヘッダ（ジョブ補正・出典の前）にある。"""
+    ctx, page, errors = open_page(browser, "ja/seize/index.html", 1920, 945, 1.0)
+    try:
+        s = page.evaluate("""() => {
+            const nav = document.querySelector('.panel:not([hidden]) .nav');
+            const navbox = nav.parentElement;
+            return {inNavbox: navbox.classList.contains('navbox'),
+                    beforeMeta: nav.nextElementSibling === navbox.querySelector('.meta')};
+        }""")
+        assert s["inNavbox"] and s["beforeMeta"], s
+        assert errors == []
+    finally:
+        ctx.close()
+
+
 def test_wide_reference_unchanged(browser) -> None:
     """wide では補足カードはルールの欄の末尾にあり、閉じていない（従来どおり）。"""
     ctx, page, errors = open_page(browser, "ja/seize/index.html", 1920, 945, 1.0)

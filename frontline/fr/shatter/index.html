@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Les Champs de la Gloire (Brise-glace) – Aide-mémoire du Front</title><link rel="stylesheet" href="../../assets/site.css?v=aa387e5035"><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "09ea8c24274f4e4e9434606ca7e08115"}'></script></head><body class=""><svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Les Champs de la Gloire (Brise-glace) – Aide-mémoire du Front</title><link rel="stylesheet" href="../../assets/site.css?v=caa44807a1"><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "09ea8c24274f4e4e9434606ca7e08115"}'></script></head><body class=""><svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
   <radialGradient id="gd-body" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#5a6372"/><stop offset=".55" stop-color="#262b33"/><stop offset="1" stop-color="#0f1115"/></radialGradient>
   <radialGradient id="gd-body-gold" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#d9a21b"/><stop offset="1" stop-color="#7a5200"/></radialGradient>
@@ -166,7 +166,22 @@
       }
     });
   }
-  function sync() { fit(); syncRefs(); }
+  // compact ではルールを切り替えるタブを、本文の下（フッタの前）へ移す。
+  // 上部は「今日のルール・勝利条件・撃破」と本文に使う。wide では元の位置に戻す。
+  function syncNav() {
+    document.querySelectorAll('.panel').forEach(function (panel) {
+      var navbox = panel.querySelector('.hdr .navbox');
+      var nav = navbox && navbox.querySelector('.nav');
+      var ftr = panel.querySelector('.ftr');
+      if (!nav || !ftr) return;
+      if (WIDE.matches) {
+        if (nav.parentNode !== navbox) navbox.insertBefore(nav, navbox.querySelector('.meta'));
+      } else if (nav.nextElementSibling !== ftr) {
+        panel.insertBefore(nav, ftr);
+      }
+    });
+  }
+  function sync() { fit(); syncRefs(); syncNav(); }
   (WIDE.addEventListener ? WIDE.addEventListener('change', sync) : WIDE.addListener(sync));
   fit();
   var TODAY = true, CYCLE = ["seize", "shatter", "naadam", "triumph", "seize", "secure", "naadam", "triumph"], ANCHOR = [2026, 4, 29], ANCHOR_RULE = "secure";
@@ -227,6 +242,7 @@
   document.querySelectorAll('.jobtable tr[data-job]').forEach(function (tr) { tr.addEventListener('click', function () { toggle(tr.dataset.job); }); });
   paint();
   syncRefs();
+  syncNav();
   document.querySelectorAll('[data-lang]').forEach(function (a) {
     a.addEventListener('click', function () { try { localStorage.setItem('fl-lang', a.dataset.lang); } catch (e) {} });
   });

@@ -674,7 +674,22 @@ JS = """<script>
       }
     });
   }
-  function sync() { fit(); syncRefs(); }
+  // compact ではルールを切り替えるタブを、本文の下（フッタの前）へ移す。
+  // 上部は「今日のルール・勝利条件・撃破」と本文に使う。wide では元の位置に戻す。
+  function syncNav() {
+    document.querySelectorAll('.panel').forEach(function (panel) {
+      var navbox = panel.querySelector('.hdr .navbox');
+      var nav = navbox && navbox.querySelector('.nav');
+      var ftr = panel.querySelector('.ftr');
+      if (!nav || !ftr) return;
+      if (WIDE.matches) {
+        if (nav.parentNode !== navbox) navbox.insertBefore(nav, navbox.querySelector('.meta'));
+      } else if (nav.nextElementSibling !== ftr) {
+        panel.insertBefore(nav, ftr);
+      }
+    });
+  }
+  function sync() { fit(); syncRefs(); syncNav(); }
   (WIDE.addEventListener ? WIDE.addEventListener('change', sync) : WIDE.addListener(sync));
   fit();
   var TODAY = __TODAY_ENABLED__, CYCLE = __CYCLE__, ANCHOR = __ANCHOR__, ANCHOR_RULE = __ANCHOR_RULE__;
@@ -735,6 +750,7 @@ JS = """<script>
   document.querySelectorAll('.jobtable tr[data-job]').forEach(function (tr) { tr.addEventListener('click', function () { toggle(tr.dataset.job); }); });
   paint();
   syncRefs();
+  syncNav();
   document.querySelectorAll('[data-lang]').forEach(function (a) {
     a.addEventListener('click', function () { try { localStorage.setItem('fl-lang', a.dataset.lang); } catch (e) {} });
   });

@@ -9,7 +9,7 @@ FINAL FANTASY XIV の PvP「フロントライン」の数値を、ルールご�
 ## 使い方
 
 - トップページは今日のルールです（日本時間の日付で決まります）。日付が変わったら、再読み込みすると切り替わります。
-- 右上のタブで、ほかのルール・ジョブ補正の一覧・出典の一覧に移れます。
+- 右上のタブで、ほかのルール・ジョブ補正の一覧・出典の一覧に移れます。スマホでは、ルールを切り替えるタブだけがページの下（フッタの上）に移ります。
 - スマホなど画面が狭いときは、文字を小さくせず1列に組み替えて縦にスクロールできます（ページ全体の横スクロールは出ません）。
 - スマホでは、補足の「占拠のしかた」「契約のしかた」は畳まれています。見出しを押すと開きます。
 - 右下の「ジョブ補正」で自分のジョブのアイコンを押すと、そのジョブの補正値がすぐ下に出ます（3つまで。選んだジョブはこのブラウザに記憶されます）。
@@ -74,6 +74,7 @@ A one-screen-per-mode cheat sheet for FINAL FANTASY XIV Frontline (PvP). The top
 - Languages: the entry page `/frontline/` opens the version matching your browser language (Chinese is split into Simplified/Traditional by the browser's script; English if unsupported). Switching with JA / EN / DE / FR / KO / 简 / 繁 at the bottom of each page is remembered in your browser.
 - On phones and other narrow screens, the layout becomes a single column with vertical scrolling (the page itself never scrolls sideways).
 - On phones, the supplementary "how to capture" notes are collapsed; tap the heading to open them.
+- On phones, only the rule tabs move to the bottom of the page (above the footer); the job and sources links stay in the header.
 - All non-Japanese pages are machine-translated. Game terms (maps, modes, jobs, Limit Breaks, objects) are copied from each language's official site (Lodestone guides and job guides for English/German/French, the official Korean guide for Korean, the official Chinese guide and job guide at `actff1.web.sdo.com` for Simplified Chinese, and the official Traditional Chinese PvP guide for Traditional Chinese). A few Traditional Chinese Triumph terms remain unconfirmed and are listed in [reports/20261117_i18n](../reports/20261117_i18n/).
 - The Korean, Simplified Chinese and Traditional Chinese pages do not show the "today" badge or auto-select a rule, because the daily rotation has not been confirmed on those services. The Traditional Chinese pages also omit the Triumph mode, which the Taiwan service has not received yet (its patch notes stop at 7.3/7.25).
 - All values are generated from a value ledger ([data/](data/)), mostly from official sources; other values are shown only after the maintainer checked them. Sources: the "Sources" page.
