@@ -1,6 +1,6 @@
 """公開ページをブラウザで開いて確かめる（Playwright。ブラウザがなければ飛ばす）。
 
-- 想定する表示領域すべてで、スクロールが出ず、文字が欄の外にはみ出さない（計画のアンチゴール「スクロールしないと見えない」）。
+- wide の想定表示領域ではスクロールが出ず、文字が欄の外にはみ出さない（計画のアンチゴール「スクロールしないと見えない」）。compact は縦スクロール可で、横スクロールと文字の重なりがないこと。
 - 文字の下限: wide は画面上の実寸で 24px 以上（モックの倍）。compact は CSS px で 16px 以上。
 - モードの境界: 幅1280px以上かつ高さ608px以上なら wide、それ以外は compact。
 - 今日のルール: ユーザーがゲーム内で確かめた日（2026-10-27 オンサル・ハカイル、10-28 ウォーコー・チーテ）と、
@@ -307,7 +307,7 @@ def test_font_checker_detects_small_text(browser) -> None:
 
 
 def assert_compact(page, errors: list[str]) -> None:
-    """compact の不変条件。横スクロールなし・1列・文字16 CSS px以上・タップ 44px以上。"""
+    """compact の不変条件。本体1列（ランクのタイルは3列）・横スクロールなし・文字16 CSS px以上・タップ44px以上・重なりなし。"""
     r = page.evaluate(MEASURE_COMPACT)
     assert not r["scaled"], "compact なのに縮小されている"
     assert r["scrollX"] is False, "横スクロールが出る"
@@ -327,7 +327,7 @@ def assert_compact(page, errors: list[str]) -> None:
 
 @pytest.mark.parametrize("rel", COMPACT_PAGES)
 def test_compact_portrait(browser, rel: str) -> None:
-    """スマホ縦（390×844・dpr3）で、全言語の代表ページが組み替わって読める。"""
+    """スマホ縦（390×844・dpr3）で、全言語の全ルール・トップ・ジョブ・出典が組み替わって読める。"""
     ctx, page, errors = open_page(browser, rel, *COMPACT_VIEWPORTS[0])
     try:
         assert_compact(page, errors)

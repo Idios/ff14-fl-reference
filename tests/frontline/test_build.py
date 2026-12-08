@@ -426,7 +426,7 @@ def test_signed_uses_true_minus() -> None:
     assert build.signed(0) == "0"
 
 
-# ---------------------------------------------------------------- 多言語（英語・ドイツ語・フランス語・韓国語・中国語。frontline/data/i18n/）
+# ---------------------------------------------------------------- 多言語（英語・ドイツ語・フランス語・韓国語・中国語（簡体字・繁体字）。frontline/data/i18n/）
 
 import i18n
 
@@ -634,7 +634,7 @@ def cn_expected_source(key: str) -> str:
             return CN_EVENT_URL.format(page)
     if key in CN_LB_JOB:
         return CN_JOB_URL.format(CN_LB_JOB[key])
-    if key.startswith("job-") or key.startswith("role-"):
+    if key.startswith(("job-", "role-")):
         return CN_INDEX_URL
     if key in ("term-リミットゲージ", "term-リミットブレイク"):
         return CN_PVP_URL

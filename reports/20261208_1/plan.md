@@ -1,9 +1,10 @@
 # フロントライン早見表 画面サイズ対応 計画（v1）
 
 - 作成: 2026-12-08
-- 状態: **実装済み（2026-12-08）。検証は §10。**
+- 状態: **実装済み（2026-12-08）。** 初回の検証は §10、その後の変更と検証は §11〜§16。
 - 関連: [最初の計画（v3）](../20261027_1/plan.md)、[保守スキル](../../.agents/skills/frontline-maintenance/SKILL.md)、`frontline/assets/site.css`、`frontline/tools/build.py`、`tests/frontline/`
-- 数値の扱い: キャンバス・文字サイズ・テストの値はコードからの引用 [Fact]。境界値はコードの定数から計算した派生値 [Calc]。端末の CSS 幅は公開仕様 [Fact]。実装後の実測はまだ無い（本計画に [Observed] は無い）。
+- 数値の扱い: キャンバス・文字サイズ・テストの値はコードからの引用 [Fact]。境界値はコードの定数から計算した派生値 [Calc]。端末の CSS 幅は公開仕様 [Fact]。実装後の実測は各節に [Observed] として書いた。
+- 読み方: 各節の件数・仕様はその時点の記録。画面の最新仕様は §11〜§15、§16 は保守文書の更新、その後の点検は §17、テストの最新件数は §15 の 620 件。初回 §4 の「1列」などは §11 以降で更新している。
 
 ---
 
@@ -405,3 +406,37 @@ python -m pytest tests/frontline
 - `frontline/tools/build.py`: 冒頭に wide/compact の境界の正典を追記（挙動は変えない）。
 - `frontline/README.md`: 開発者向けに画面サイズ対応の計画へのリンクを追加。
 - 新しいスクリプトは不要と判断。`tests/frontline` が全言語・全ルールの compact 監査を含み、`review_page.py` は公開ページのレイアウトに依存しない。
+
+---
+
+## 17. 保守文書の整合性点検（2026-12-08）
+
+§16 のあと、スキル・README・スクリプト・計画書を横断して、古い記述と矛盾を洗い出した。直したのは次の5点。
+
+- `frontline/data/README.md`
+  - 「ページの作り方」の言語列挙が ja・en・de・fr のままだった → 7言語（ko / zh-hans / zh-hant を含む）に修正。
+  - 「等級（公式・外部・実測・計算・未確認）は台帳にだけ残し」→ `ledger.py` の等級は4つ（公式・外部・実測・未確認）で、計算は派生値。台帳の等級と生成時の「計算」を分けて書いた。
+  - 「多言語（…中国語）」の見出し → 簡体字・繁体字を明記。
+- `frontline/README.md`
+  - 「トップページは今日のルール」→ ko / zh-hans / zh-hant は `TODAY_LANGS` に無く、今日のルールを出さない。対象言語を明記し、出さない言語を補足。
+  - 「日本のプレイヤー向けに、日本語で作っています」→ 7言語化と矛盾。日本語中心・ほかは自動翻訳、に修正。
+- `.agents/skills/frontline-maintenance/SKILL.md`
+  - ファイル地図の「トップ＝今日のルール」→ 印と自動選択は `TODAY_LANGS` の言語だけ、と補足。
+  - 規約10の「どのページもスクロールなしで1画面」が compact の縦スクロールと読める → 「wide では」を補った。
+  - よく使うコマンドに `i18n.py check` / `collect` を追加。検証チェックリストにも `i18n.py check` を追加。
+- `frontline/tools/build.py`: 冒頭の「トップ（今日のルールを表示）」を `TODAY_LANGS` の条件つきに修正（挙動は変えない）。
+
+意図的に残したもの（記録・事実として正しい）:
+
+- `reports/20261027_1/plan.md` の「スマホ非ゴール」「4表示領域」「24px」など: 2026-10-27 時点の記録。冒頭に 2026-12-08 の追記がある。
+- `frontline/data/README.md` と `update-procedure.md` の「wide の4表示領域」: `tests/frontline/test_pages.py` の `VIEWPORTS` は4つで、事実として正しい。
+- `site.css:240` と `test_build.py` の「英・独・仏」: 文が長い言語の説明として妥当（韓・簡・繁は別の理由で同じ調整の対象）。
+- `frontline/README.md` の「PCでは右上」: wide の `.navbox` は右寄せで、事実として正しい。
+
+検証（この節の変更後）:
+
+- `python frontline/tools/build.py --check` → 生成物は最新。
+- `python -m ruff check frontline/tools tests/frontline` → 0。
+- `python -m pytest tests/frontline -q` → 620 passed。
+
+未確認: iPhone 実機（ユーザーが確認する）。文書の検索は「言語数」「スクロール」「右上/右下」「ja・en・de・fr」などの語で1巡しただけで、意味の重複や古い日付まで網羅したとは言えない（打ち切りは1巡）。

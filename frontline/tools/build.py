@@ -6,7 +6,7 @@
 
 生成するもの:
     frontline/index.html                  入口。ブラウザの言語（選んだ言語があればそれ）の版へ移る
-    frontline/<lang>/index.html           トップ（今日のルールを表示。5ルール分を内包し、タブで切り替える）
+    frontline/<lang>/index.html           トップ（今日のルール。印と自動選択は TODAY_LANGS の言語だけ。5ルール分を内包し、タブで切り替える）
     frontline/<lang>/<rule>/index.html    ルール別のページ（secure / seize / shatter / naadam / triumph）
     frontline/<lang>/jobs/index.html      ジョブ補正の一覧（自分のジョブを選ぶ）
     frontline/<lang>/sources/index.html   ページに出している値の出典の一覧
@@ -14,7 +14,7 @@
     ja/ の同じページへ移る案内のページにする（公開済みの URL を切らない）
 
 画面:
-    wide（幅1280px以上かつ高さ608px以上）は 1920×912 の固定キャンバスを縮小し、compact は1列に組み替える。
+    wide（幅1280px以上かつ高さ608px以上）は 1920×912 の固定キャンバスを縮小し、compact はページ全体を1列に組み替える（ランクのタイルは3列）。
     境界の正典は WIDE_MIN_W / WIDE_MIN_H（site.css と JS が同じ条件。tests/frontline が一致を検査する）。
 
 守ること（frontline-maintenance スキル、リポジトリの AGENTS.md 規約1）:
@@ -584,7 +584,7 @@ def header(d: Data, rule: str, spec: dict, prefix: str, here: str) -> str:
     return (
         f'<header class="hdr"><div class="title"><img class="badge" src="{ap(prefix)}assets/img/hdr_{rule}.png" alt="">'
         + (f'<h1>{esc(name)}<small>{esc(sub)}</small></h1>{today}</div>' if i18n.lang() == "ja"
-           # 英・独・仏: マップ名が長いので、「今日」の印はルール名の行に置く（マップ名の幅を取らない）
+           # 日本語以外: マップ名が長いので、「今日」の印はルール名の行に置く（マップ名の幅を取らない）
            else f'<h1>{esc(name)}<small>{esc(sub)}{today}</small></h1></div>')
         + f'<div class="goal">{c.v(spec["goal"], unit=unit, cls="v gnum")}<span class="gcap">{H("{0}で勝利", esc(L(goal_row.unit)))}{c.t(spec["timeout"], cls="t to")}</span></div>'
         f'<div class="ko"><div class="k"><span class="l">{H("撃破")}</span><span class="kv">{ko_gain}<small>{esc(L(unit))}</small></span></div>'
