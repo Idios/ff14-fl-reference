@@ -1,6 +1,6 @@
 # FF14 フロントライン早見表
 
-FINAL FANTASY XIV の PvP「フロントライン」の数値を、PC（フルHD）ではルールごとに1画面（スクロールなし）にまとめた早見表です。日本語・英語・ドイツ語・フランス語・韓国語のトップページには、その日のルールが出ます。画面が狭いときは、文字を小さくせずページ全体を1列に組み替えて縦にスクロールします。
+FINAL FANTASY XIV の PvP「フロントライン」の数値を、PC（フルHD）ではルールごとに1画面（スクロールなし）にまとめた早見表です。日本語・英語・ドイツ語・フランス語・韓国語のトップページには、その日のルールが出ます。画面が狭いときは、文字を小さくせずページ全体を1列（横向きで幅が足りるときは2列）に組み替えて縦にスクロールします。
 
 - ページ: <https://idios.github.io/kobutachan-ffxiv-research/frontline/>
 - 個人が作っている非公式のファンサイトです。スクウェア・エニックスとは関係ありません。
@@ -11,6 +11,7 @@ FINAL FANTASY XIV の PvP「フロントライン」の数値を、PC（フルHD
 - 日本語・英語・ドイツ語・フランス語・韓国語のトップページは今日のルールです（日本時間・韓国時間の日付で決まります。どちらも UTC+9 なので日付の境目は同じ）。日付が変わったら、再読み込みすると切り替わります。簡体字・繁体字は、日替わりの順番が各サービスで未確認のため、今日のルールを出していません。
 - タブで、ほかのルール・ジョブ補正の一覧・出典の一覧に移れます。スマホでは、ルールを切り替えるタブと「ジョブ補正・出典・データ」の行がページの下（フッタの上）に移ります。
 - スマホなど画面が狭いときは、文字を小さくせずページ全体を1列に組み替えて縦にスクロールできます（ページ全体の横スクロールは出ません）。
+- スマホを横向きにすると、幅が足りる機種（幅760px以上）では本文が2列に並びます（文字は小さくしません。狭い機種は1列のままです）。
 - スマホでは、補足の「占拠のしかた」「契約のしかた」は畳まれています。見出しを押すと開きます。
 - スマホでは、撃破・被撃破は勝利条件の横に並び（幅が足りない言語では次の行）、残り時間の帯は横スクロールせず、印・天候の説明は帯の上に一覧で出ます。
 - 「ジョブ補正」の欄で自分のジョブのアイコンを押すと、そのジョブの補正値がすぐ下に出ます（3つまで。選んだジョブはこのブラウザに記憶されます）。
@@ -75,6 +76,7 @@ On Full HD screens, a one-screen-per-mode cheat sheet for FINAL FANTASY XIV Fron
 - An unofficial, non-commercial fan site by an individual player. Not affiliated with Square Enix. No ads, donations or sponsorship.
 - Languages: the entry page `/frontline/` opens the version matching your browser language (Chinese is split into Simplified/Traditional by the browser's script; English if unsupported). Switching with JA / EN / DE / FR / KO / 简 / 繁 at the bottom of each page is remembered in your browser.
 - On phones and other narrow screens, the layout becomes a single column with vertical scrolling (the page itself never scrolls sideways).
+- On phones held sideways, the body switches to two columns when the screen is wide enough (760px or more); text is not shrunk, and narrower phones stay in one column.
 - On phones, the supplementary "how to capture" notes are collapsed; tap the heading to open them.
 - On phones, kill values sit beside the win target (below it when the language needs more width), and the time band fits the screen without sideways scrolling; mark and weather labels are listed above it.
 - On phones, the rule tabs and the job/sources/data links move to the bottom of the page (above the footer).

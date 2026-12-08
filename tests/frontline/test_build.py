@@ -73,6 +73,17 @@ def test_generated_pages_are_up_to_date(site: dict[Path, str]) -> None:
     assert stale == [], f"python frontline/tools/build.py を実行して作り直す: {stale}"
 
 
+def test_landscape_two_column_media_queries_match_build() -> None:
+    """横向き2列の幅の下限と compact の条件が、build.py の定数と一致する（site.css の二重管理を防ぐ）。"""
+    css = (build.ASSETS / "site.css").read_text(encoding="utf-8")
+    lo = build.COMPACT_LANDSCAPE_MIN_W
+    assert f"@media (min-width: {lo}px) and (orientation: landscape) and (max-width: {build.WIDE_MIN_W - 1}px)" in css
+    assert (
+        f"@media (min-width: {build.WIDE_MIN_W}px) and (max-height: {build.WIDE_MIN_H - 1}px) "
+        "and (orientation: landscape)"
+    ) in css
+
+
 def test_compact_breakpoint_is_derived_from_canvas(site: dict[Path, str]) -> None:
     """wide / compact の境界（幅と高さ）が、キャンバスと文字の下限から導いた値と一致する。
 

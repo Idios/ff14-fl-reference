@@ -14,7 +14,7 @@
     ja/ の同じページへ移る案内のページにする（公開済みの URL を切らない）
 
 画面:
-    wide（幅1280px以上かつ高さ608px以上）は 1920×912 の固定キャンバスを縮小し、compact はページ全体を1列に組み替える（ランクのタイルは3列）。
+    wide（幅1280px以上かつ高さ608px以上）は 1920×912 の固定キャンバスを縮小し、compact はページ全体を1列（横向きは2列）に組み替える（ランクのタイルは3列）。
     境界の正典は WIDE_MIN_W / WIDE_MIN_H（site.css と JS が同じ条件。tests/frontline が一致を検査する）。
 
 守ること（frontline-maintenance スキル、リポジトリの AGENTS.md 規約1）:
@@ -67,6 +67,10 @@ DESIGN_MIN_FONT = 24  # wide の最小文字（site.css の --fs-min）
 COMPACT_MIN_FONT = 16  # compact の最小文字（CSS px）
 WIDE_MIN_W = CANVAS_W * COMPACT_MIN_FONT // DESIGN_MIN_FONT  # 1280
 WIDE_MIN_H = CANVAS_H * COMPACT_MIN_FONT // DESIGN_MIN_FONT  # 608
+# compact の横向き（スマホ横・タブレット横）で本体を2列にする最小幅。
+# 2列それぞれを、縦向きで実績のある最小幅 360px 以上にする（360×2＋間隔12＋左右の余白24 = 756 以上）
+# これ未満は1列のまま（狭い機種の横向きでも、2列にすると文字が潰れるため）。site.css のメディアクエリと一致をテストが検査する
+COMPACT_LANDSCAPE_MIN_W = 760
 
 GRADE_ICON = {"外部": "g-ext", "実測": "g-obs", "計算": "g-calc", "未確認": "g-unk"}
 GRADE_TITLE = {

@@ -1,6 +1,6 @@
 /* フロントライン早見表のスタイル。
    wide（幅1280px以上かつ高さ608px以上）は 1920×912 の固定キャンバスを表示領域に合わせて縮小する（build.py の JS）。
-   それより狭い compact は縮小をやめ、1列に組み替えて縦にスクロールする（末尾の @media。reports/20261208_1/plan.md）。
+   それより狭い compact は縮小をやめ、1列（横向きは2列）に組み替えて縦にスクロールする（末尾の @media。reports/20261208_1/plan.md）。
    文字は wide が画面上24px以上、compact が CSS px で16px以上（tests/frontline が下限を検査する）。
    色は dataviz の既定パレットから選び、検証スクリプトで確かめた（ランクSの黄は plan.md §14）。 */
 :root {
@@ -284,6 +284,13 @@ html:lang(fr) .wxfx .ill { display: none; }
 html:lang(fr) .wxfx .fx { grid-template-columns: minmax(0, 1fr); }
 /* 仏: タブの余白を詰める（時間切れの説明が長く、見出しのマップ名の幅が足りないため） */
 html:lang(fr) .nav a { padding: 3px 6px; }
+/* 仏: wide で「今日」の札を含む見出しが 104px に収まるよう、タブを2段に折り返して本文の欄に幅を回す。
+   1段のままだとマップ名が3行になり、「Aujourd'hui」の札と合わせて見出しからはみ出していた（2026-12-09） */
+@media (min-width: 1280px) and (min-height: 608px) {
+  html:lang(fr) .navbox { max-width: 480px; }
+  html:lang(fr) .nav { flex-wrap: wrap; justify-content: flex-end; }
+  html:lang(fr) .nav a { padding: 1px 6px; line-height: 1; }
+}
 /* 日本語以外: 共通の欄（高さに余裕がある）のカードの見出しの説明は、2行目に折り返してよい */
 html:not(:lang(ja)) .col.common .card h2 { flex-wrap: wrap; row-gap: 0; }
 html:not(:lang(ja)) .col.common .card h2 .sub { white-space: normal; overflow: visible; }
@@ -463,4 +470,30 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
   body.entry h1 { font-size: 30px; }
   body.entry .entry-langs { flex-wrap: wrap; }
   body.entry .entry-langs a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; font-size: var(--fs-min); }
+}
+
+/* compact の横向きは、本体を2列にして縦スクロールを減らす（スマホ横・タブレット横）。
+   2列が窮屈にならない幅に限る（下限は build.py の COMPACT_LANDSCAPE_MIN_W）。
+   compact には「幅が足りない」場合と「高さが足りない」場合があるので、条件を2つに分けて書く。
+   ジョブ補正・出典のページ（.main.one）は表が広いので1列のまま。 */
+@media (min-width: 760px) and (orientation: landscape) and (max-width: 1279px) {
+  #stage .main:not(.one) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  #stage .main:not(.one) > .col + .col { margin-top: 0; }
+  /* 補足カードは2列の下に全幅で置く */
+  #stage .main:not(.one) > .card.ref { grid-column: 1 / -1; margin-top: 0; }
+}
+@media (min-width: 1280px) and (max-height: 607px) and (orientation: landscape) {
+  #stage .main:not(.one) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  #stage .main:not(.one) > .col + .col { margin-top: 0; }
+  #stage .main:not(.one) > .card.ref { grid-column: 1 / -1; margin-top: 0; }
 }

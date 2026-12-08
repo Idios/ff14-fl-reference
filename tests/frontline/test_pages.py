@@ -1,6 +1,6 @@
 """公開ページをブラウザで開いて確かめる（Playwright。ブラウザがなければ飛ばす）。
 
-- wide の想定表示領域ではスクロールが出ず、文字が欄の外にはみ出さない（計画のアンチゴール「スクロールしないと見えない」）。compact は縦スクロール可で、横スクロールと文字の重なりがないこと。
+- wide の想定表示領域ではスクロールが出ず、文字が欄の外にはみ出さない（計画のアンチゴール「スクロールしないと見えない」）。compact は縦スクロール可で、横スクロールと文字の重なりがないこと。横向き（幅760px以上）は本体が2列になること。
 - 文字の下限: wide は画面上の実寸で 24px 以上（モックの倍）。compact は CSS px で 16px 以上。
 - モードの境界: 幅1280px以上かつ高さ608px以上なら wide、それ以外は compact。
 - 今日のルール: ユーザーがゲーム内で確かめた日（2026-10-27 オンサル・ハカイル、10-28 ウォーコー・チーテ）と、
@@ -43,10 +43,11 @@ PAGES = [
 COMPACT_VIEWPORTS = [
     (390, 844, 3.0),  # iPhone 縦
     (360, 800, 3.0),  # Android 縦
-    (844, 390, 3.0),  # iPhone 横
+    (844, 390, 3.0),  # iPhone 横（2列）
+    (667, 375, 2.0),  # 狭い iPhone 横（2列の下限未満なので1列）
     (768, 1024, 2.0),  # タブレット縦
-    (1279, 1080, 1.0),  # 幅の境界直下
-    (1920, 607, 1.0),  # 高さの境界直下
+    (1279, 1080, 1.0),  # 幅の境界直下（横向きなので2列）
+    (1920, 607, 1.0),  # 高さの境界直下（横向きなので2列）
 ]
 COMPACT_MIN_PX = 16.0  # CSS px（devicePixelRatio は掛けない）
 
@@ -153,10 +154,17 @@ MEASURE_COMPACT = """() => {
  const taps = [...document.querySelectorAll('.nav a, .meta a, .langs a, .pick, .more, tr[data-job]')].filter(shown)
                 .map(e => { const r = e.getBoundingClientRect(); return {w: r.width, h: r.height, t: (e.textContent || e.dataset.pick || e.tagName).trim().slice(0, 20)}; })
                 .filter(x => x.w < 43.5 || x.h < 43.5);
- // 1列に組み替えているか
+ // 本体の列数（compact の横向きだけ2列）
  const main = panel.querySelector('main');
  const ms = getComputedStyle(main);
- const oneCol = ms.display === 'block' || ms.gridTemplateColumns === 'none' || ms.gridTemplateColumns.split(' ').length <= 1;
+ const cols = ms.display === 'grid' && ms.gridTemplateColumns !== 'none' ? ms.gridTemplateColumns.split(' ').filter(Boolean).length : 1;
+ const mainOne = main.classList.contains('one');
+ let sideBySide = false;
+ const ruleCol = panel.querySelector('.col.rule'), commonCol = panel.querySelector('.col.common');
+ if (ruleCol && commonCol) {
+   const a = ruleCol.getBoundingClientRect(), b = commonCol.getBoundingClientRect();
+   sideBySide = b.left >= a.right - 1 && Math.abs(b.top - a.top) <= 1;
+ }
  const ranksCols = [...panel.querySelectorAll('.ranks')].map(r => getComputedStyle(r).gridTemplateColumns.split(' ').length);
  // 残り時間の帯は横スクロールを出さず、目盛りの文字も重ならない
  const bands = [...panel.querySelectorAll('.band')].map(b => {
@@ -188,7 +196,8 @@ MEASURE_COMPACT = """() => {
  }
  // 可視の文字どうしが重なっていないか（インラインの断片は除き、親子も除く）
  const textOverlaps = [];
- const blockTexts = texts.filter(e => { const d = getComputedStyle(e).display; return d !== 'inline' && d !== 'contents'; });
+ const blockTexts = texts.filter(e => { const d = getComputedStyle(e).display; return d !== 'inline' && d !== 'contents'; })
+                       .filter(e => !e.closest('.hscroll, .bases, .srcwrap, .nav'));  // 横スクロールで外に出る部分は別に見る
  const tres = blockTexts.map(e => [e, e.getBoundingClientRect()]);
  for (let i = 0; i < tres.length; i++) for (let j = i + 1; j < tres.length; j++) {
    const a = tres[i][0], b = tres[j][0], ra = tres[i][1], rb = tres[j][1];
@@ -197,7 +206,7 @@ MEASURE_COMPACT = """() => {
      textOverlaps.push(a.textContent.trim().slice(0, 15) + ' / ' + b.textContent.trim().slice(0, 15));
  }
  return {scaled, small: small.slice(0, 5), outside: out.slice(0, 5), scrollX,
-         spillX: spillX.slice(0, 5), taps: taps.slice(0, 5), oneCol, ranksCols, bands,
+         spillX: spillX.slice(0, 5), taps: taps.slice(0, 5), cols, mainOne, sideBySide, ranksCols, bands,
          cut: cut.slice(0, 5), clipped: clipped.slice(0, 5), overlaps: overlaps.slice(0, 5),
          textOverlaps: textOverlaps.slice(0, 5), w: innerWidth, h: innerHeight};
 }""".replace("__MIN__", str(COMPACT_MIN_PX))
@@ -307,7 +316,7 @@ def test_font_checker_detects_small_text(browser) -> None:
 
 
 def assert_compact(page, errors: list[str]) -> None:
-    """compact の不変条件。本体1列（ランクのタイルは3列）・横スクロールなし・文字16 CSS px以上・タップ44px以上・重なりなし。"""
+    """compact の不変条件。本体は1列（横向きの広い画面は2列、ランクのタイルは常に3列）・横スクロールなし・文字16 CSS px以上・タップ44px以上・重なりなし。"""
     r = page.evaluate(MEASURE_COMPACT)
     assert not r["scaled"], "compact なのに縮小されている"
     assert r["scrollX"] is False, "横スクロールが出る"
@@ -315,7 +324,10 @@ def assert_compact(page, errors: list[str]) -> None:
     assert r["outside"] == [], f"文字が欄の外にはみ出す: {r['outside']}"
     assert r["small"] == [], f"文字が小さい（{COMPACT_MIN_PX} CSS px 未満）: {r['small']}"
     assert r["taps"] == [], f"タップ領域が小さい（44px 未満）: {r['taps']}"
-    assert r["oneCol"], "本体が1列になっていない"
+    landscape2 = not r["mainOne"] and r["w"] >= build.COMPACT_LANDSCAPE_MIN_W and r["w"] > r["h"]
+    assert r["cols"] == (2 if landscape2 else 1), f"本体の列数が違う（{r['w']}×{r['h']}）: {r['cols']}"
+    if landscape2:
+        assert r["sideBySide"], f"横向きの2列が左右に並んでいない（{r['w']}×{r['h']}）"
     assert all(c == 3 for c in r["ranksCols"]), f"ランクのタイルが3列でない: {r['ranksCols']}"
     assert all(b["sw"] <= b["cw"] + 1 and not b["overlap"] for b in r["bands"]), f"帯の横はみ出し・目盛りの重なり: {r['bands']}"
     assert r["cut"] == [], f"文字が切れている: {r['cut']}"
@@ -341,6 +353,35 @@ def test_compact_other_viewports(browser, rel: str, w: int, h: int, dpr: float) 
     """スマホ横・タブレット・境界直下でも、横スクロールなしで読める。"""
     ctx, page, errors = open_page(browser, rel, w, h, dpr)
     try:
+        assert_compact(page, errors)
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("w", [build.COMPACT_LANDSCAPE_MIN_W - 1, build.COMPACT_LANDSCAPE_MIN_W])
+def test_compact_landscape_two_column_threshold(browser, w: int) -> None:
+    """横向きの2列は幅の下限で切り替わる（下は1列、ちょうどで2列）。"""
+    ctx, page, errors = open_page(browser, "ja/secure/index.html", w, 400, 1.0)
+    try:
+        assert_compact(page, errors)
+    finally:
+        ctx.close()
+
+
+def test_compact_landscape_columns(browser) -> None:
+    """スマホ横（844×390・dpr3）では、ルールと共通の欄が左右に並び、補足は2列の下に全幅で来る。"""
+    ctx, page, errors = open_page(browser, "ja/seize/index.html", 844, 390, 3.0)
+    try:
+        s = page.evaluate("""() => {
+            const q = s => document.querySelector('.panel:not([hidden]) ' + s);
+            const r = q('.col.rule').getBoundingClientRect(), c = q('.col.common').getBoundingClientRect();
+            const ref = q('.card.ref').getBoundingClientRect(), main = q('.main').getBoundingClientRect();
+            return {sideBySide: c.left >= r.right - 1, sameTop: Math.abs(c.top - r.top) <= 1,
+                    refBelow: ref.top >= Math.max(r.bottom, c.bottom) - 1,
+                    refFull: Math.abs(ref.left - main.left) <= 1 && Math.abs(ref.right - main.right) <= 1};
+        }""")
+        assert s["sideBySide"] and s["sameTop"], s
+        assert s["refBelow"] and s["refFull"], s
         assert_compact(page, errors)
     finally:
         ctx.close()
