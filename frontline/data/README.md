@@ -90,6 +90,6 @@
 
 - `python frontline/tools/ledger.py validate` … 列・ID・等級・出典の参照・原文抜粋の有無・表示文の古さ・判定の記録との一致（公式でない ○ の行）・値に使えない文字（改行・波括弧）を検査する。
 - `python -I frontline/tools/check_official.py` … 公式の行の原文抜粋が、公式ページに今も載っているかを照合する。
-- `python -m pytest tests/frontline` … ページの数字がすべて ○ の行に辿れるか、× の行と旧値がページにないか、4つの表示領域でスクロールなし・文字24px以上か、今日のルールが合っているかなど（ブラウザを使う検査は Chrome か Edge が要る）。
+- `python -m pytest tests/frontline` … ページの数字がすべて ○ の行に辿れるか、× の行と旧値がページにないか、wide の4表示領域でスクロールなし・画面上24px以上か、compact（スマホ）で全言語・全ルールの横スクロールなし・文字16px以上・タップ44px以上・文字の重なりがないか、今日のルールが合っているかなど（ブラウザを使う検査は Chrome か Edge が要る）。
 
 保守の手順（パッチ後の更新）は `.agents/skills/frontline-maintenance/` にある。

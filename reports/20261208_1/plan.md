@@ -391,3 +391,17 @@ python -m pytest tests/frontline
 - `python -m pytest tests/frontline -q`: **620 passed**。
 - wide 比較: 直前の `8c75364` と68組。要素矩形・ピクセルとも差分 0 [Observed]。
 - 実機 iPhone は未検査（ユーザーが確認する）。
+
+---
+
+## 16. 保守文書・スクリプトの更新（2026-12-08）
+
+- `.agents/skills/frontline-maintenance/SKILL.md`:
+  - 「レイアウト（wide / compact）」の節を追加（境界の正典、compact の並び・折り畳み・タブ/メタの移動、帯の一覧、カード追加時の注意）。
+  - ファイル地図に `reports/20261208_1/plan.md` を追加。`build.py` / `pages.py` / `assets/` / `tests/frontline` の説明を更新。
+  - compact だけ先に見るコマンド（`pytest -k compact`）と、検証チェックリストの範囲を更新。
+- `references/update-procedure.md`: 検査の範囲（wide 4領域 + compact 全言語/全ルール、重なり・見切れ）と、訳の言語数（3→6）を更新。
+- `frontline/data/README.md`: 機械検査の説明を wide/compact に更新。
+- `frontline/tools/build.py`: 冒頭に wide/compact の境界の正典を追記（挙動は変えない）。
+- `frontline/README.md`: 開発者向けに画面サイズ対応の計画へのリンクを追加。
+- 新しいスクリプトは不要と判断。`tests/frontline` が全言語・全ルールの compact 監査を含み、`review_page.py` は公開ページのレイアウトに依存しない。

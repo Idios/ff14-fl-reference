@@ -59,6 +59,7 @@ FINAL FANTASY XIV に関する画像・文章・情報の権利は、スクウ�
 
 - 台帳の見方・確認のしかた・ページの作り方・検査: [data/README.md](data/README.md)
 - パッチ後の更新手順: [.agents/skills/frontline-maintenance/](../.agents/skills/frontline-maintenance/)
+- 画面サイズ対応（wide / compact）の設計と検証: [reports/20261208_1/plan.md](../reports/20261208_1/plan.md)
 
 ## 言語（Languages）
 

@@ -13,6 +13,10 @@
     lang は ja / en / de / fr / ko / zh-hans / zh-hant（訳は frontline/data/i18n/）。2026-10-29 まで日本語版があった frontline/<rule>/ などは、
     ja/ の同じページへ移る案内のページにする（公開済みの URL を切らない）
 
+画面:
+    wide（幅1280px以上かつ高さ608px以上）は 1920×912 の固定キャンバスを縮小し、compact は1列に組み替える。
+    境界の正典は WIDE_MIN_W / WIDE_MIN_H（site.css と JS が同じ条件。tests/frontline が一致を検査する）。
+
 守ること（frontline-maintenance スキル、リポジトリの AGENTS.md 規約1）:
 - 値は値台帳（frontline/data/ledger/*.md）からだけ取る。採否が ○ の行しか使えない。× や空欄の行を参照すると止まる。
 - 派生値（1分あたり・合計・残り時間・LB の秒数など）はここで計算する。ページに数を手で書かない。
