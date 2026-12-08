@@ -193,7 +193,7 @@
   var TODAY = true, CYCLE = ["seize", "shatter", "naadam", "triumph", "seize", "secure", "naadam", "triumph"], ANCHOR = [2026, 4, 29], ANCHOR_RULE = "secure";
   function todayRule() {
     if (!TODAY) return null;
-    // 切替は毎日 0:00 JST（= 15:00 UTC）。閲覧者の時間帯によらず JST の日付で数える
+    // 切替は毎日 0:00（日本版 JST・韓国版 KST。どちらも UTC+9）。閲覧者の時間帯によらず UTC+9 の日付で数える
     var day = Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);
     var a = Math.floor(Date.UTC(ANCHOR[0], ANCHOR[1] - 1, ANCHOR[2]) / 86400000);
     var n = CYCLE.length, base = CYCLE.indexOf(ANCHOR_RULE);

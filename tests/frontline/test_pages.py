@@ -616,18 +616,22 @@ def jst_ms(y: int, mo: int, d: int, hh: int = 12, mm: int = 0, ss: int = 0) -> i
 
 
 @pytest.mark.parametrize(
-    ("when", "rule"),
+    ("lang", "when", "rule"),
     [
-        # ユーザーがゲーム内で確かめた日（frontline/data/ingame-checks.md の IG-ROT-TODAY）
-        (jst_ms(2026, 10, 27), "naadam"),
-        (jst_ms(2026, 10, 28), "triumph"),
+        # 日本版: ユーザーがゲーム内で確かめた日（frontline/data/ingame-checks.md の IG-ROT-TODAY）
+        ("ja", jst_ms(2026, 10, 27), "naadam"),
+        ("ja", jst_ms(2026, 10, 28), "triumph"),
         # 切り替わりは 0:00 JST
-        (jst_ms(2026, 10, 27, 23, 59, 59), "naadam"),
-        (jst_ms(2026, 10, 28, 0, 0, 0), "triumph"),
+        ("ja", jst_ms(2026, 10, 27, 23, 59, 59), "naadam"),
+        ("ja", jst_ms(2026, 10, 28, 0, 0, 0), "triumph"),
+        # 韓国版: 韓国版プレイヤーの申告（IG-ROT-KO。韓国も UTC+9 なので日付の境目は同じ）
+        ("ko", jst_ms(2026, 12, 7), "triumph"),
+        ("ko", jst_ms(2026, 12, 8), "seize"),
+        ("ko", jst_ms(2026, 12, 9), "secure"),
     ],
 )
-def test_today_rule(browser, when: int, rule: str) -> None:
-    ctx, page, errors = open_page(browser, "ja/index.html", 1920, 945, 1.0, now_ms=when)
+def test_today_rule(browser, lang: str, when: int, rule: str) -> None:
+    ctx, page, errors = open_page(browser, f"{lang}/index.html", 1920, 945, 1.0, now_ms=when)
     try:
         visible = page.evaluate("[...document.querySelectorAll('.panel[data-rule]')].filter(p => !p.hidden).map(p => p.dataset.rule)")
         badge = page.evaluate("[...document.querySelectorAll('[data-today-badge]')].filter(b => !b.hidden).map(b => b.dataset.todayBadge)")
@@ -638,7 +642,7 @@ def test_today_rule(browser, when: int, rule: str) -> None:
         ctx.close()
 
 
-@pytest.mark.parametrize("lang", ["en", "de", "fr"])
+@pytest.mark.parametrize("lang", ["en", "de", "fr", "ko"])
 def test_today_badge_for_confirmed_languages(browser, lang: str) -> None:
     """ローテーションを確認済みの言語では、これまで通り「今日」の印と自動選択を出す。"""
     ctx, page, errors = open_page(browser, f"{lang}/index.html", 1920, 945, 1.0, now_ms=jst_ms(2026, 10, 28))
@@ -652,7 +656,7 @@ def test_today_badge_for_confirmed_languages(browser, lang: str) -> None:
         ctx.close()
 
 
-@pytest.mark.parametrize("lang", ["ko", "zh-hans", "zh-hant"])
+@pytest.mark.parametrize("lang", ["zh-hans", "zh-hant"])
 def test_no_today_badge_for_unconfirmed_languages(browser, lang: str) -> None:
     """ローテーションが未確認の言語では「今日」の印を出さず、自動選択もせず先頭のルールを出す。"""
     ctx, page, errors = open_page(browser, f"{lang}/index.html", 1920, 945, 1.0, now_ms=jst_ms(2026, 10, 28))
@@ -680,10 +684,11 @@ def test_zh_hant_hides_unimplemented_triumph(browser) -> None:
         ctx.close()
 
 
-def test_anchor_day_is_secure(browser, data) -> None:
-    """台帳の起点の日（COM-ROT-ANCHOR）は、項目名に書かれたルールになる。"""
-    _, anchor, anchor_rule = build.rotation(data)
-    ctx, page, _ = open_page(browser, "ja/index.html", 1920, 945, 1.0, now_ms=jst_ms(*anchor))
+@pytest.mark.parametrize("lang", ["ja", "ko"])
+def test_anchor_day_is_secure(browser, data, lang: str) -> None:
+    """台帳の起点の日（言語ごとの COM-ROT-ANCHOR*）は、項目名に書かれたルールになる。"""
+    _, anchor, anchor_rule = build.rotation(data, lang)
+    ctx, page, _ = open_page(browser, f"{lang}/index.html", 1920, 945, 1.0, now_ms=jst_ms(*anchor))
     try:
         visible = page.evaluate("[...document.querySelectorAll('.panel[data-rule]')].filter(p => !p.hidden).map(p => p.dataset.rule)")
         assert visible == [anchor_rule]

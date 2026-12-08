@@ -47,9 +47,9 @@ RULE_ORDER = ["secure", "seize", "shatter", "naadam", "triumph"]
 # 7.5 で追加された演習戦（triumph）がまだ無い。確認できるまで、その言語ではページもタブも出さない。
 RULES_BY_LANG = {"zh-hant": ["secure", "seize", "shatter", "naadam"]}
 
-# 「今日」の印と自動選択を出す言語。ko / zh-hans はローテーションの位相が未確認、zh-hant は周期自体が違う
-# （7.5 未実装）ため、ユーザーのゲーム内確認があるまで出さない。
-TODAY_LANGS = {"ja", "en", "de", "fr"}
+# 「今日」の印と自動選択を出す言語。日本版と韓国版は位相を確認済み（韓国版は 2026-12-07〜09 の申告。
+# COM-ROT-ANCHOR-KO）。zh-hans は位相が未確認、zh-hant は周期自体が違う（7.5 未実装）ため出さない。
+TODAY_LANGS = {"ja", "en", "de", "fr", "ko"}
 
 
 def rules_for(lang: str | None = None) -> list[str]:
@@ -720,7 +720,7 @@ JS = """<script>
   var TODAY = __TODAY_ENABLED__, CYCLE = __CYCLE__, ANCHOR = __ANCHOR__, ANCHOR_RULE = __ANCHOR_RULE__;
   function todayRule() {
     if (!TODAY) return null;
-    // 切替は毎日 0:00 JST（= 15:00 UTC）。閲覧者の時間帯によらず JST の日付で数える
+    // 切替は毎日 0:00（日本版 JST・韓国版 KST。どちらも UTC+9）。閲覧者の時間帯によらず UTC+9 の日付で数える
     var day = Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);
     var a = Math.floor(Date.UTC(ANCHOR[0], ANCHOR[1] - 1, ANCHOR[2]) / 86400000);
     var n = CYCLE.length, base = CYCLE.indexOf(ANCHOR_RULE);
@@ -809,27 +809,41 @@ LANG_REDIRECT = """<script>
 </script>"""
 
 
-def rotation(d: Data) -> tuple[list[str], list[int], str]:
-    """日替わりの周期・起点の日・起点のルールを台帳から取る。"""
+def lang_row(d: Data, base: str, lang: str) -> ledger.Row:
+    """言語ごとの行（COM-ROT-ORDER-KO など）があればそれ、なければ共通の行を使う。"""
+    rid = f"{base}-{lang.upper()}"
+    if rid in d.rows:
+        return d.row(rid)  # 行があるのに ○ でなければ row() が止める（黙って共通の行に戻さない）
+    return d.row(base)
+
+
+def rotation(d: Data, lang: str | None = None) -> tuple[list[str], list[int], str]:
+    """日替わりの周期・起点の日・起点のルールを台帳から取る。
+
+    言語ごとの行（COM-ROT-ORDER-KO / COM-ROT-ANCHOR-KO）があればそちらを使う。
+    サービスのパッチ時期が違うと位相もずれるので、基準日は言語ごとに置けるようにしてある。
+    """
+    lg = lang or i18n.lang()
     by_name = {rule_names_ja(r)[0]: r for r in RULE_ORDER}
-    order = d.row("COM-ROT-ORDER").value
+    order_row = lang_row(d, "COM-ROT-ORDER", lg)
     cycle = []
-    for part in re.split(r"→", order):
+    for part in re.split(r"→", order_row.value):
         p = part.strip()
         if not p or p.startswith("（"):
             continue
         name = re.sub(r"[（(].*$", "", p).strip()
         if name not in by_name:
-            raise BuildError(f"COM-ROT-ORDER のルール名 {name!r} が分からない")
+            raise BuildError(f"{order_row.id} のルール名 {name!r} が分からない")
         cycle.append(by_name[name])
-    anchor = [int(x) for x in d.row("COM-ROT-ANCHOR").value.split("-")]
-    m0 = re.search(r"（(.+?)が開催された日）", d.row("COM-ROT-ANCHOR").label)
-    if m0 and m0.group(1) in by_name and cycle.count(by_name[m0.group(1)]) != 1:
-        raise BuildError("起点のルールが周期の中に1回だけでない。COM-ROT-ANCHOR の起点を選び直す")
-    m = re.search(r"（(.+?)が開催された日）", d.row("COM-ROT-ANCHOR").label)
+    anchor_row = lang_row(d, "COM-ROT-ANCHOR", lg)
+    anchor = [int(x) for x in anchor_row.value.split("-")]
+    m = re.search(r"（(.+?)が開催された日", anchor_row.label)
     if not m or m.group(1) not in by_name:
-        raise BuildError("COM-ROT-ANCHOR の項目名から起点のルールが読めない")
-    return cycle, anchor, by_name[m.group(1)]
+        raise BuildError(f"{anchor_row.id} の項目名から起点のルールが読めない")
+    anchor_rule = by_name[m.group(1)]
+    if cycle.count(anchor_rule) != 1:
+        raise BuildError(f"起点のルールが周期の中に1回だけでない。{anchor_row.id} の起点を選び直す")
+    return cycle, anchor, anchor_rule
 
 
 def analytics_tag() -> str:

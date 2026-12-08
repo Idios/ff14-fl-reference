@@ -63,7 +63,7 @@
 
 ## ページの作り方
 
-- `python frontline/tools/build.py` … 台帳から公開ページを作る。各言語（ja・en・de・fr・ko・zh-hans・zh-hant）の `frontline/<言語>/` の下に、トップ（今日のルール。ko・zh-hans・zh-hant は印と自動選択なし）・`<ルール>/`・`jobs/`・`sources/`。`frontline/index.html` は言語を振り分ける入口、`frontline/<ルール>/` などは前の日本語のページの場所の案内（`ja/` へ移る）。採否が ○ の行しか使わない。
+- `python frontline/tools/build.py` … 台帳から公開ページを作る。各言語（ja・en・de・fr・ko・zh-hans・zh-hant）の `frontline/<言語>/` の下に、トップ（今日のルール。zh-hans・zh-hant は印と自動選択なし）・`<ルール>/`・`jobs/`・`sources/`。`frontline/index.html` は言語を振り分ける入口、`frontline/<ルール>/` などは前の日本語のページの場所の案内（`ja/` へ移る）。採否が ○ の行しか使わない。
 - `python frontline/tools/build.py --check` … 生成物が台帳と合っているかだけを確かめる。
 - ページの中身（どの行をどこに出すか）は `frontline/tools/pages.py`、見た目は `frontline/assets/site.css`。
 - 等級（公式・外部・実測・未確認）は台帳にだけ残し、ページには印も凡例も出さない（2026-10-29 の指示。情報のノイズになるため。間違いは指摘を受けたら直す。派生値の「計算」は生成時に付く）。出すときは `build.py` の `SHOW_GRADES` を True にする。

@@ -407,6 +407,15 @@ def test_rotation_from_ledger(data: build.Data) -> None:
     assert "-".join(f"{x:02d}" if i else str(x) for i, x in enumerate(anchor)) == data.rows["COM-ROT-ANCHOR"].value
 
 
+def test_rotation_for_ko_uses_its_own_anchor(data: build.Data) -> None:
+    """韓国版は言語別の起点（COM-ROT-ANCHOR-KO）を使う（日本版の行に巻き込まれない）。"""
+    cycle_ja, _, _ = build.rotation(data, "ja")
+    cycle_ko, anchor_ko, rule_ko = build.rotation(data, "ko")
+    assert cycle_ko == cycle_ja  # 順序は共通（COM-ROT-ORDER）
+    assert anchor_ko == [int(x) for x in data.rows["COM-ROT-ANCHOR-KO"].value.split("-")]
+    assert rule_ko == "secure"
+
+
 # ---------------------------------------------------------------- 書式
 
 
@@ -455,9 +464,15 @@ def test_every_language_has_every_page(site: dict[Path, str]) -> None:
 
 def test_unconfirmed_languages_have_no_today_title(site: dict[Path, str]) -> None:
     """ローテーション未確認の言語のトップは、「今日のルール」を名乗らない。"""
-    for lg in ("ko", "zh-hans", "zh-hant"):
+    for lg in ("zh-hans", "zh-hant"):
         title = re.search(r"<title>(.*?)</title>", site[FRONT / lg / "index.html"]).group(1)
         assert "今日" not in title and "오늘" not in title, (lg, title)
+
+
+def test_ko_top_title_has_today(site: dict[Path, str]) -> None:
+    """位相を確認した韓国語のトップは、「今日のルール」を名乗る。"""
+    title = re.search(r"<title>(.*?)</title>", site[FRONT / "ko" / "index.html"]).group(1)
+    assert "오늘" in title, title
 
 
 def test_zh_hant_has_no_triumph_page(site: dict[Path, str]) -> None:
