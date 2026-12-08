@@ -57,6 +57,12 @@ def show_today(lang: str | None = None) -> bool:
     """その言語で「今日」の印と自動選択を出すか。"""
     return (lang or i18n.lang()) in TODAY_LANGS
 CANVAS_W, CANVAS_H = 1920, 912  # 最大化したブラウザの表示領域（1920×945 前後）に合わせた固定キャンバス
+# 狭い画面では縮小せず、1列に組み替えて縦スクロールする（reports/20261208_1/plan.md）。
+# 固定キャンバスを保てるのは scale = min(w/1920, h/912) >= 16/24 のときだけ。変えるのはこの2つ。
+DESIGN_MIN_FONT = 24  # wide の最小文字（site.css の --fs-min）
+COMPACT_MIN_FONT = 16  # compact の最小文字（CSS px）
+WIDE_MIN_W = CANVAS_W * COMPACT_MIN_FONT // DESIGN_MIN_FONT  # 1280
+WIDE_MIN_H = CANVAS_H * COMPACT_MIN_FONT // DESIGN_MIN_FONT  # 608
 
 GRADE_ICON = {"外部": "g-ext", "実測": "g-obs", "計算": "g-calc", "未確認": "g-unk"}
 GRADE_TITLE = {
@@ -355,7 +361,7 @@ def band(d: Data, *, segments: list[tuple[str, int, int]] = (), marks: list[tupl
         f'<span style="left:{x(t):.2f}%" data-src="COM-MATCH-TIME">{mmss(t)}</span>' for t in range(total, -1, -300)
     )
     top = " top" if (marks or weather) else ""
-    return f'<div class="band{top}">{wx}{"".join(mk)}<div class="track">{segs}</div><div class="ax">{ticks}</div></div>'
+    return f'<div class="hscroll"><div class="band{top}">{wx}{"".join(mk)}<div class="track">{segs}</div><div class="ax">{ticks}</div></div></div>'
 
 
 # ---------------------------------------------------------------- ルール共通の欄
@@ -448,7 +454,7 @@ def common_column(d: Data, prefix: str) -> str:
     )
     sep = f'<tr class="sep"><td colspan="7">{H("倒した相手の段階で、得る戦意値が決まる")}</td></tr>'
     bh_table = (
-        f'<table class="bh"><tr>{head}</tr><tr class="eff">{eff}</tr><tr>{need}</tr>{sep}<tr>{ko}</tr><tr>{asst}</tr></table>'
+        f'<div class="hscroll"><table class="bh"><tr>{head}</tr><tr class="eff">{eff}</tr><tr>{need}</tr>{sep}<tr>{ko}</tr><tr>{asst}</tr></table></div>'
     )
     bh_card = card(
         "戦意高揚",
@@ -618,13 +624,23 @@ def css_version() -> str:
 JS = """<script>
 (function () {
   var W = __W__, H = __H__, st = document.getElementById('stage');
+  // 固定キャンバスを保てる表示領域か。site.css の compact と厳密に同じ条件（境目は build.py の定数）
+  var WIDE = matchMedia('(min-width: __WIDE_MIN_W__px) and (min-height: __WIDE_MIN_H__px)');
   function fit() {
+    if (!WIDE.matches) {  // compact: 縮小しない。1列への組み替えは CSS が行う
+      st.style.transform = '';
+      st.style.left = '';
+      document.documentElement.style.setProperty('--scale', 1);
+      return;
+    }
     var s = Math.min(innerWidth / W, innerHeight / H);
     st.style.transform = 'scale(' + s + ')';
     st.style.left = Math.max(0, (innerWidth - W * s) / 2) + 'px';
     document.documentElement.style.setProperty('--scale', s);
   }
-  addEventListener('resize', fit); fit();
+  addEventListener('resize', fit);
+  (WIDE.addEventListener ? WIDE.addEventListener('change', fit) : WIDE.addListener(fit));
+  fit();
   var TODAY = __TODAY_ENABLED__, CYCLE = __CYCLE__, ANCHOR = __ANCHOR__, ANCHOR_RULE = __ANCHOR_RULE__;
   function todayRule() {
     if (!TODAY) return null;
@@ -640,7 +656,10 @@ JS = """<script>
   document.querySelectorAll('[data-today-badge]').forEach(function (b) { b.hidden = today === null || b.dataset.todayBadge !== today; });
   document.querySelectorAll('.nav a').forEach(function (a) {
     if (today !== null && a.dataset.go === today) { var d = document.createElement('span'); d.className = 'dot'; d.title = __TODAY__; a.appendChild(d); }
-    if (panels.length > 1) a.addEventListener('click', function (e) { e.preventDefault(); show(a.dataset.go); });
+    if (panels.length > 1) a.addEventListener('click', function (e) {
+      e.preventDefault(); show(a.dataset.go);
+      if (!WIDE.matches) scrollTo(0, 0);  // compact では切り替えたルールの先頭から読む
+    });
   });
   if (panels.length > 1) {
     var has = today !== null && Array.prototype.some.call(panels, function (p) { return p.dataset.rule === today; });
@@ -748,6 +767,7 @@ def page(d: Data, title: str, panels_html: str, prefix: str, *, extra_cls: str =
     cycle, anchor, anchor_rule = rotation(d)
     js = (
         JS.replace("__W__", str(CANVAS_W)).replace("__H__", str(CANVAS_H))
+        .replace("__WIDE_MIN_W__", str(WIDE_MIN_W)).replace("__WIDE_MIN_H__", str(WIDE_MIN_H))
         .replace("__CYCLE__", json.dumps(cycle)).replace("__ANCHOR__", json.dumps(anchor))
         .replace("__ANCHOR_RULE__", json.dumps(anchor_rule)).replace("__MAX__", str(MYJOB_MAX))
         .replace("__TODAY_ENABLED__", "true" if show_today() else "false")
@@ -756,7 +776,7 @@ def page(d: Data, title: str, panels_html: str, prefix: str, *, extra_cls: str =
     redirect = ""  # 言語の振り分けは入口のページ（entry_page）だけ
     svg = SVG_DEFS_PATH.read_text(encoding="utf-8")
     return (
-        f'<!doctype html>\n<html lang="{i18n.lang()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+        f'<!doctype html>\n<html lang="{i18n.lang()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
         f'<title>{esc(title)}</title>{redirect}<link rel="stylesheet" href="{ap(prefix)}assets/site.css?v={css_version()}">'
         f"{analytics_tag()}</head>"
         f'<body class="{extra_cls}">{svg}<div id="stage">{panels_html}</div>{js}</body></html>\n'
@@ -790,8 +810,8 @@ def jobs_page(d: Data, prefix: str) -> str:
                     f'<td>{dmg}</td><td>{taken}</td><td>{lb}</td><td class="lbn">{esc(lb_name(d, code))}</td></tr>'
                 )
         tables.append(
-            f'<table class="jobtable"><tr><th>{H("ジョブ")}</th><th>{H("与ダメ")}</th><th>{H("被ダメ")}</th>{lb_header(d)}'
-            f'<th>{H("リミットブレイク")}</th></tr>{"".join(trs)}</table>'
+            f'<div class="hscroll"><table class="jobtable"><tr><th>{H("ジョブ")}</th><th>{H("与ダメ")}</th><th>{H("被ダメ")}</th>{lb_header(d)}'
+            f'<th>{H("リミットブレイク")}</th></tr>{"".join(trs)}</table></div>'
         )
     body = (
         '<p class="lead">' + H("与ダメ・被ダメはフロントラインでのジョブ補正。LB は基準の蓄積時間に補正を足した秒数（順位による倍率は含まない）。"
@@ -866,7 +886,7 @@ def entry_page() -> str:
         for lg in i18n.LANGS
     )
     return (
-        '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+        '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
         '<title>FF14 Frontline</title>'
         + LANG_REDIRECT.replace("__LANGS__", json.dumps(i18n.LANGS))
         + f'<link rel="stylesheet" href="assets/site.css?v={css_version()}"></head>'

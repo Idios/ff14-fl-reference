@@ -1,6 +1,6 @@
 # FF14 フロントライン早見表
 
-FINAL FANTASY XIV の PvP「フロントライン」の数値を、ルールごとに1画面（フルHD・スクロールなし）にまとめた早見表です。トップページには、その日のルールが出ます。
+FINAL FANTASY XIV の PvP「フロントライン」の数値を、ルールごとに1画面（フルHD・スクロールなし）にまとめた早見表です。トップページには、その日のルールが出ます。画面が狭いときは、文字を小さくせず1列に組み替えて縦にスクロールします。
 
 - ページ: <https://idios.github.io/kobutachan-ffxiv-research/frontline/>
 - 個人が作っている非公式のファンサイトです。スクウェア・エニックスとは関係ありません。
@@ -10,6 +10,7 @@ FINAL FANTASY XIV の PvP「フロントライン」の数値を、ルールご�
 
 - トップページは今日のルールです（日本時間の日付で決まります）。日付が変わったら、再読み込みすると切り替わります。
 - 右上のタブで、ほかのルール・ジョブ補正の一覧・出典の一覧に移れます。
+- スマホなど画面が狭いときは、文字を小さくせず1列に組み替えて縦にスクロールできます（ページ全体の横スクロールは出ません）。
 - 右下の「ジョブ補正」で自分のジョブのアイコンを押すと、そのジョブの補正値がすぐ下に出ます（3つまで。選んだジョブはこのブラウザに記憶されます）。
 
 ## データについて
@@ -65,11 +66,12 @@ FINAL FANTASY XIV に関する画像・文章・情報の権利は、スクウ�
 
 ## About this site (English)
 
-A one-screen-per-mode cheat sheet for FINAL FANTASY XIV Frontline (PvP). The top page shows today's mode.
+A one-screen-per-mode cheat sheet for FINAL FANTASY XIV Frontline (PvP). The top page shows today's mode. On narrow screens the page switches to a single column and scrolls vertically instead of shrinking the text.
 
 - Pages: <https://idios.github.io/kobutachan-ffxiv-research/frontline/> (日本語: `/frontline/ja/`, English: `/frontline/en/`, Deutsch: `/frontline/de/`, Français: `/frontline/fr/`, 한국어: `/frontline/ko/`, 简体中文: `/frontline/zh-hans/`, 繁體中文: `/frontline/zh-hant/`)
 - An unofficial, non-commercial fan site by an individual player. Not affiliated with Square Enix. No ads, donations or sponsorship.
 - Languages: the entry page `/frontline/` opens the version matching your browser language (Chinese is split into Simplified/Traditional by the browser's script; English if unsupported). Switching with JA / EN / DE / FR / KO / 简 / 繁 at the bottom of each page is remembered in your browser.
+- On phones and other narrow screens, the layout becomes a single column with vertical scrolling (the page itself never scrolls sideways).
 - All non-Japanese pages are machine-translated. Game terms (maps, modes, jobs, Limit Breaks, objects) are copied from each language's official site (Lodestone guides and job guides for English/German/French, the official Korean guide for Korean, the official Chinese guide and job guide at `actff1.web.sdo.com` for Simplified Chinese, and the official Traditional Chinese PvP guide for Traditional Chinese). A few Traditional Chinese Triumph terms remain unconfirmed and are listed in [reports/20261117_i18n](../reports/20261117_i18n/).
 - The Korean, Simplified Chinese and Traditional Chinese pages do not show the "today" badge or auto-select a rule, because the daily rotation has not been confirmed on those services. The Traditional Chinese pages also omit the Triumph mode, which the Taiwan service has not received yet (its patch notes stop at 7.3/7.25).
 - All values are generated from a value ledger ([data/](data/)), mostly from official sources; other values are shown only after the maintainer checked them. Sources: the "Sources" page.

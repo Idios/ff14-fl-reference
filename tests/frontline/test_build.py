@@ -73,6 +73,25 @@ def test_generated_pages_are_up_to_date(site: dict[Path, str]) -> None:
     assert stale == [], f"python frontline/tools/build.py を実行して作り直す: {stale}"
 
 
+def test_compact_breakpoint_is_derived_from_canvas(site: dict[Path, str]) -> None:
+    """wide / compact の境界（幅と高さ）が、キャンバスと文字の下限から導いた値と一致する。
+
+    CSS はメディアクエリに数を直接書くしかないので、二重管理にならないようここで縛る
+    （AGENTS.md 規約1。数は build.py が正典）。
+    """
+    assert build.CANVAS_W * build.COMPACT_MIN_FONT % build.DESIGN_MIN_FONT == 0
+    assert build.CANVAS_H * build.COMPACT_MIN_FONT % build.DESIGN_MIN_FONT == 0
+    assert build.WIDE_MIN_W == build.CANVAS_W * build.COMPACT_MIN_FONT // build.DESIGN_MIN_FONT
+    assert build.WIDE_MIN_H == build.CANVAS_H * build.COMPACT_MIN_FONT // build.DESIGN_MIN_FONT
+    css = (build.ASSETS / "site.css").read_text(encoding="utf-8")
+    assert f"min-width: {build.WIDE_MIN_W}px" in css
+    assert f"min-height: {build.WIDE_MIN_H}px" in css
+    for path, text in site.items():
+        if 'id="stage"' in text:  # キャンバスの JS を埋め込んだページ（入口・移転案内は違う）
+            assert f"min-width: {build.WIDE_MIN_W}px" in text, path
+            assert f"min-height: {build.WIDE_MIN_H}px" in text, path
+
+
 def test_analytics_tag_matches_config(site: dict[Path, str]) -> None:
     """計測タグ（Cloudflare Web Analytics）は、トークンがあるときだけ本文のページの head に1つ入る。
 

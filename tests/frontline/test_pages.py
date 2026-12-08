@@ -1,7 +1,8 @@
 """公開ページをブラウザで開いて確かめる（Playwright。ブラウザがなければ飛ばす）。
 
 - 想定する表示領域すべてで、スクロールが出ず、文字が欄の外にはみ出さない（計画のアンチゴール「スクロールしないと見えない」）。
-- 文字の下限: 画面上の実寸で 24px 以上（モックの倍。ユーザーの指示「文字は倍でいい」）。
+- 文字の下限: wide は画面上の実寸で 24px 以上（モックの倍）。compact は CSS px で 16px 以上。
+- モードの境界: 幅1280px以上かつ高さ608px以上なら wide、それ以外は compact。
 - 今日のルール: ユーザーがゲーム内で確かめた日（2026-10-27 オンサル・ハカイル、10-28 ウォーコー・チーテ）と、
   0:00 JST の切り替わり。
 - 自分のジョブの選択（3つまで）と記憶、リンク切れがないこと。
@@ -13,11 +14,10 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 
-import pytest
-from conftest import FRONT
-
 import build
 import i18n
+import pytest
+from conftest import FRONT
 
 sync_api = pytest.importorskip("playwright.sync_api")
 
@@ -37,6 +37,35 @@ PAGES = [
     for p in PAGE_NAMES
     if not (p.startswith("triumph/") and "triumph" not in build.rules_for(lg))
 ]
+
+# compact（幅1280px以上かつ高さ608px以上でないとき）の表示領域。
+# 390 / 360 / 844 は物理解像度ではなく CSS のレイアウト幅（スマホの dpr は 2.6〜3.5）。
+COMPACT_VIEWPORTS = [
+    (390, 844, 3.0),  # iPhone 縦
+    (360, 800, 3.0),  # Android 縦
+    (844, 390, 3.0),  # iPhone 横
+    (768, 1024, 2.0),  # タブレット縦
+    (1279, 1080, 1.0),  # 幅の境界直下
+    (1920, 607, 1.0),  # 高さの境界直下
+]
+COMPACT_MIN_PX = 16.0  # CSS px（devicePixelRatio は掛けない）
+
+
+def compact_pages() -> list[str]:
+    """compact を検査するページ。全言語の代表3ページ＋ja/en の全ページ。"""
+    out = []
+    for lg in i18n.LANGS:
+        out += [f"{lg}/index.html", f"{lg}/jobs/index.html"]
+        rule = "triumph" if "triumph" in build.rules_for(lg) else "naadam"
+        out.append(f"{lg}/{rule}/index.html")
+    for lg in ("ja", "en"):
+        out += [f"{lg}/{p}" for p in PAGE_NAMES if not (p.startswith("triumph/") and "triumph" not in build.rules_for(lg))]
+        out.append(f"{lg}/sources/index.html")
+    return sorted(set(out))
+
+
+COMPACT_PAGES = compact_pages()
+COMPACT_REPRESENTATIVE = ["ja/index.html", "ja/triumph/index.html", "ja/jobs/index.html", "en/index.html", "ja/sources/index.html"]
 JST = timezone(timedelta(hours=9))
 
 MEASURE = """() => {
@@ -88,6 +117,54 @@ MEASURE = """() => {
                 .filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim().slice(0, 30));
   return {scroll, offscreen, small: small.slice(0, 5), outside: out.slice(0, 5), spill, clash, cut};
 }""".replace("__MIN__", str(MIN_PX))
+
+
+# compact の検査。wide の MEASURE と違い、縦のスクロールは許し、横のスクロールとはみ出しだけを見る。
+# 文字は CSS px で判定する（devicePixelRatio を掛けない。スマホの物理ピクセルは大きくても、
+# レイアウト幅は 360〜440 CSS px しかないため）。
+MEASURE_COMPACT = """() => {
+ const stage = document.getElementById('stage');
+ const tf = getComputedStyle(stage).transform;
+ const scaled = !!tf && tf !== 'none';
+ const shown = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !el.closest('[hidden]') && getComputedStyle(el).visibility !== 'hidden'; };
+ const panel = [...document.querySelectorAll('.panel')].find(p => !p.hidden);
+ const texts = [...panel.querySelectorAll('*')].filter(e => !e.closest('svg') && shown(e) &&
+     [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
+ const small = texts.map(e => ({px: parseFloat(getComputedStyle(e).fontSize), t: e.textContent.trim().slice(0, 30)}))
+                    .filter(x => x.px < __MIN__ - 0.5);
+ // 文字が囲みの外へ。横スクロールを許した中の要素は、縦だけを見る
+ const out = [];
+ for (const e of texts) {
+   const r = e.getBoundingClientRect();
+   const box = e.closest('.ev, .rk, .card, .hdr, .ftr, .panel').getBoundingClientRect();
+   const sx = !!e.closest('.hscroll, .bases, .srcwrap, .nav');  // 横スクロールを許した中
+   if ((!sx && (r.left < box.left - 1 || r.right > box.right + 1)) || r.top < box.top - 1 || r.bottom > box.bottom + 1)
+     out.push(e.textContent.trim().slice(0, 30));
+ }
+ // 横スクロール（文書全体）
+ const de = document.documentElement, bd = document.body;
+ const scrollX = de.scrollWidth > innerWidth + 1 || bd.scrollWidth > bd.clientWidth + 1;
+ // 囲みから横にはみ出している要素（中でスクロールさせる .hscroll などは除く）
+ const boxes = [panel, ...panel.querySelectorAll('.hdr, .ftr, .card, .rk, .ev, .wxfx .fx, .flow .st')].filter(shown);
+ const spillX = boxes.filter(e => getComputedStyle(e).overflowX === 'visible')
+                     .filter(e => e.scrollWidth > e.clientWidth + 1)
+                     .map(e => (e.className || e.tagName).toString().slice(0, 30));
+ // タップ領域（44px 以上）
+ const taps = [...document.querySelectorAll('.nav a, .meta a, .langs a, .pick, .more, tr[data-job]')].filter(shown)
+                .map(e => { const r = e.getBoundingClientRect(); return {w: r.width, h: r.height, t: (e.textContent || e.dataset.pick || e.tagName).trim().slice(0, 20)}; })
+                .filter(x => x.w < 43.5 || x.h < 43.5);
+ // 1列に組み替えているか
+ const main = panel.querySelector('main');
+ const ms = getComputedStyle(main);
+ const oneCol = ms.display === 'block' || ms.gridTemplateColumns === 'none' || ms.gridTemplateColumns.split(' ').length <= 1;
+ const oneColCards = [...panel.querySelectorAll('.ranks')].every(r => getComputedStyle(r).gridTemplateColumns.split(' ').length <= 1);
+ // 「…」で切れている文字
+ const cut = [...panel.querySelectorAll('.sub, .wx, .seg, .chip, .st')].filter(shown)
+               .filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim().slice(0, 30));
+ return {scaled, small: small.slice(0, 5), outside: out.slice(0, 5), scrollX,
+         spillX: spillX.slice(0, 5), taps: taps.slice(0, 5), oneCol, oneColCards,
+         cut: cut.slice(0, 5), w: innerWidth, h: innerHeight};
+}""".replace("__MIN__", str(COMPACT_MIN_PX))
 
 
 @pytest.fixture(scope="module")
@@ -186,6 +263,162 @@ def test_font_checker_detects_small_text(browser) -> None:
     try:
         page.evaluate("document.querySelector('.card h2 .ttl').style.fontSize = '12px'")
         assert page.evaluate(MEASURE)["small"]
+    finally:
+        ctx.close()
+
+
+# ---------------------------------------------------------------- compact（狭い画面・スマホ）
+
+
+def assert_compact(page, errors: list[str]) -> None:
+    """compact の不変条件。横スクロールなし・1列・文字16 CSS px以上・タップ 44px以上。"""
+    r = page.evaluate(MEASURE_COMPACT)
+    assert not r["scaled"], "compact なのに縮小されている"
+    assert r["scrollX"] is False, "横スクロールが出る"
+    assert r["spillX"] == [], f"横にはみ出す欄がある: {r['spillX']}"
+    assert r["outside"] == [], f"文字が欄の外にはみ出す: {r['outside']}"
+    assert r["small"] == [], f"文字が小さい（{COMPACT_MIN_PX} CSS px 未満）: {r['small']}"
+    assert r["taps"] == [], f"タップ領域が小さい（44px 未満）: {r['taps']}"
+    assert r["oneCol"], "本体が1列になっていない"
+    assert r["oneColCards"], "ランクのタイルが1列になっていない"
+    assert r["cut"] == [], f"文字が切れている: {r['cut']}"
+    assert errors == []
+
+
+@pytest.mark.parametrize("rel", COMPACT_PAGES)
+def test_compact_portrait(browser, rel: str) -> None:
+    """スマホ縦（390×844・dpr3）で、全言語の代表ページが組み替わって読める。"""
+    ctx, page, errors = open_page(browser, rel, *COMPACT_VIEWPORTS[0])
+    try:
+        assert_compact(page, errors)
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("rel", COMPACT_REPRESENTATIVE)
+@pytest.mark.parametrize(("w", "h", "dpr"), COMPACT_VIEWPORTS[1:])
+def test_compact_other_viewports(browser, rel: str, w: int, h: int, dpr: float) -> None:
+    """スマホ横・タブレット・境界直下でも、横スクロールなしで読める。"""
+    ctx, page, errors = open_page(browser, rel, w, h, dpr)
+    try:
+        assert_compact(page, errors)
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize(
+    ("w", "h", "compact"),
+    [
+        (1280, 900, False),  # 幅の境界（ちょうど wide）
+        (1279, 900, True),
+        (1920, 608, False),  # 高さの境界（ちょうど wide）
+        (1920, 607, True),
+        (1536, 801, False),  # 既存の検査対象は wide のまま
+        (1024, 768, True),
+    ],
+)
+def test_mode_boundary(browser, w: int, h: int, compact: bool) -> None:
+    """幅と高さの両方で wide / compact が切り替わる（比率だけでは決めない）。"""
+    ctx, page, errors = open_page(browser, "ja/secure/index.html", w, h, 1.0)
+    try:
+        scaled = page.evaluate("() => { const t = getComputedStyle(document.getElementById('stage')).transform; return !!t && t !== 'none'; }")
+        assert scaled == (not compact), f"{w}×{h} のモードが違う"
+        if compact:
+            assert not page.evaluate("() => document.documentElement.scrollWidth > innerWidth + 1")
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_compact_tabs_switch(browser) -> None:
+    """compact でもタブでルールを切り替えられる。"""
+    ctx, page, errors = open_page(browser, "ja/index.html", *COMPACT_VIEWPORTS[0])
+    try:
+        before = page.evaluate("[...document.querySelectorAll('.panel')].find(p => !p.hidden).dataset.rule")
+        target = "seize" if before != "seize" else "secure"
+        page.click(f".panel:not([hidden]) .nav a[data-go='{target}']")
+        page.wait_for_timeout(100)
+        after = page.evaluate("[...document.querySelectorAll('.panel')].find(p => !p.hidden).dataset.rule")
+        assert after == target
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_compact_job_picker(browser) -> None:
+    """compact でもジョブを選べる（行のタップ領域は44px以上）。"""
+    ctx, page, errors = open_page(browser, "ja/secure/index.html", *COMPACT_VIEWPORTS[0])
+    try:
+        page.click(".panel:not([hidden]) .pick[data-pick='NIN']")
+        r = page.evaluate("""() => {
+            const tr = document.querySelector('.panel:not([hidden]) tr[data-job="NIN"]');
+            return {shown: !!tr && !tr.hidden, h: tr ? tr.getBoundingClientRect().height : 0};
+        }""")
+        assert r["shown"] and r["h"] >= 44, r
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_compact_entry_page(browser) -> None:
+    """スクリプトが動かない入口ページも、スマホ幅で折り返して横スクロールしない。"""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=3.0, java_script_enabled=False)
+    page = ctx.new_page()
+    try:
+        page.goto((FRONT / "index.html").resolve().as_uri())
+        r = page.evaluate("""() => {
+            const links = [...document.querySelectorAll('.entry-langs a')];
+            return {x: document.documentElement.scrollWidth > innerWidth + 1, n: links.length,
+                    rows: new Set(links.map(a => Math.round(a.getBoundingClientRect().top))).size};
+        }""")
+        assert not r["x"], "入口ページに横スクロールが出る"
+        assert r["n"] == 7 and r["rows"] >= 2, r  # 7言語が複数行に折り返す
+    finally:
+        ctx.close()
+
+
+def test_compact_checker_detects_horizontal_overflow(browser) -> None:
+    """変異テスト: 幅の広い要素を入れると、横スクロールの検査が見つける。"""
+    ctx, page, _ = open_page(browser, "ja/secure/index.html", *COMPACT_VIEWPORTS[0])
+    try:
+        assert not page.evaluate(MEASURE_COMPACT)["scrollX"]
+        page.evaluate("""() => {
+            const d = document.createElement('div');
+            d.style.cssText = 'width:2000px;height:1px';
+            document.querySelector('.panel:not([hidden])').appendChild(d);
+        }""")
+        r = page.evaluate(MEASURE_COMPACT)
+        assert r["scrollX"] or r["spillX"]
+    finally:
+        ctx.close()
+
+
+def test_compact_checker_detects_small_text(browser) -> None:
+    """変異テスト: 文字を16 CSS px より小さくすると、検査が見つける。"""
+    ctx, page, _ = open_page(browser, "ja/secure/index.html", *COMPACT_VIEWPORTS[0])
+    try:
+        page.evaluate("document.querySelector('.card h2 .ttl').style.fontSize = '10px'")
+        assert page.evaluate(MEASURE_COMPACT)["small"]
+    finally:
+        ctx.close()
+
+
+def test_compact_checker_detects_small_tap_target(browser) -> None:
+    """変異テスト: タップ領域を小さくすると、検査が見つける。"""
+    ctx, page, _ = open_page(browser, "ja/secure/index.html", *COMPACT_VIEWPORTS[0])
+    try:
+        page.evaluate("document.querySelectorAll('.nav a').forEach(a => { a.style.minHeight = '20px'; a.style.padding = '0'; })")
+        assert page.evaluate(MEASURE_COMPACT)["taps"]
+    finally:
+        ctx.close()
+
+
+def test_compact_checker_detects_scaled_canvas(browser) -> None:
+    """変異テスト: compact で縮小を戻すと、検査が見つける。"""
+    ctx, page, _ = open_page(browser, "ja/secure/index.html", *COMPACT_VIEWPORTS[0])
+    try:
+        page.evaluate("document.getElementById('stage').style.setProperty('transform', 'scale(.2)', 'important')")
+        assert page.evaluate(MEASURE_COMPACT)["scaled"]
     finally:
         ctx.close()
 

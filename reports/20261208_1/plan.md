@@ -1,0 +1,317 @@
+# フロントライン早見表 画面サイズ対応 計画（v1）
+
+- 作成: 2026-12-08
+- 状態: **実装済み（2026-12-08）。検証は §10。**
+- 関連: [最初の計画（v3）](../20261027_1/plan.md)、[保守スキル](../../.agents/skills/frontline-maintenance/SKILL.md)、`frontline/assets/site.css`、`frontline/tools/build.py`、`tests/frontline/`
+- 数値の扱い: キャンバス・文字サイズ・テストの値はコードからの引用 [Fact]。境界値はコードの定数から計算した派生値 [Calc]。端末の CSS 幅は公開仕様 [Fact]。実装後の実測はまだ無い（本計画に [Observed] は無い）。
+
+---
+
+## 0. 決定事項（2026-12-08）
+
+| # | 決定 | 内容 |
+|---|---|---|
+| D1 | スマホでの縦スクロール | **許す。** 1画面（スクロールなし）は固定キャンバスモードの条件にする |
+| D2 | モードの決め方 | 端末種別ではなく **ビューポートの幅・高さ（CSS px）** で決める。UA 判定はしない |
+| D3 | モード名 | `wide`（現行の 1920×912 固定キャンバス＋縮小）／`compact`（1列に組み替え＋縦スクロール）。「デスクトップ」「スマホ」とは呼ばない |
+| D4 | 境界 | `wide` は **幅 ≥ 1280px かつ 高さ ≥ 608px**。それ以外は `compact` |
+| D5 | 文字の下限 | `compact` は **16 CSS px 以上**（dpr は掛けない）。`wide` は現行の検査（画面上 24px）を維持 |
+| D6 | ピンチズーム | 禁止しない（`user-scalable=no` を付けない） |
+| D7 | 今回の作業 | 2026-12-08 に実装した（§10） |
+
+---
+
+## 1. 現状（コードから確認した事実）
+
+- `frontline/assets/site.css:32-33` — `#stage` と `.panel` は 1920×912 固定。
+- `frontline/tools/build.py:618-627` — `fit()` は `scale = min(innerWidth/1920, innerHeight/912)` で全体を縮小するだけ。レイアウトは変えない。
+- `frontline/assets/site.css:224-226` — `body.scroll` のときだけ固定を外す（現在は出典ページのみ）。
+- `frontline/tools/build.py:759` — `meta viewport` は `width=device-width`（メディアクエリは CSS px のレイアウト幅で効く）。
+- `tests/frontline/test_pages.py:24-30` — 検査対象は 1920×945 / 1920×912 / 1920×1080 / 1536×801 の4つ。狭い画面は未検査。
+- `tests/frontline/test_pages.py:42-90` — 文字の下限は `CSS px × scale × devicePixelRatio` で 24px 以上。
+- `.agents/skills/frontline-maintenance/SKILL.md` 規約10、`frontline/README.md:3` — 「どのページもスクロールなしで1画面」を不変条件にしている（D1 に合わせて改訂する）。
+
+### 1.1 縮小方式では足りない理由
+
+`wide` 用キャンバスの最小文字は 24px。縮小後の実効値は `24 × min(w/1920, h/912)` CSS px。
+
+| レイアウト幅（CSS px） | scale | 最小文字（CSS px） |
+|---|---|---|
+| 1920×945 | 1.000 | 24.0 |
+| 1536×801 | 0.800 | 19.2 |
+| 1280×720 | 0.667 | 16.0 |
+| 1024×768 | 0.533 | 12.8 |
+| 844×390 | 0.428 | 10.3 |
+| 390×844 | 0.203 | 4.9 |
+
+→ 390px 幅では 4.9 CSS px。**縮小では解決せず、組み替えが必要。**
+
+---
+
+## 2. 「スマホの解像度が低い」のではない
+
+物理解像度は高いが、ブラウザのレイアウト幅（CSS px）は 360〜440px 程度。
+
+| 端末 | 物理解像度 | dpr | レイアウト幅（CSS px） |
+|---|---|---|---|
+| iPhone SE（第3世代） | 750×1334 | 2 | 375×667 |
+| iPhone 15 Pro | 1179×2556 | 3 | 393×852 |
+| iPhone 15 Pro Max | 1290×2796 | 3 | 430×932 |
+| Pixel 8 | 1080×2400 | 約2.625 | 411×914 |
+| Galaxy S24 Ultra | 1440×3120 | 約3.5 | 約411×891 |
+| iPad Pro 12.9 | 2048×2732 | 2 | 1024×1366 |
+
+- メディアクエリは **CSS px** を見る。物理解像度と dpr はレイアウトに直接は効かない。
+- 既存検査の `× devicePixelRatio` は「物理ピクセルで 24px」を見ている。スマホでは物理 14.6px（dpr3）でも CSS 4.9px で読めないため、**compact の判定は CSS px で行う**。
+- 端末の比率（orientation）だけでは足りない。1280×720 と 1920×1080 は同じ比率だが、必要なモードが違う。
+
+---
+
+## 3. モードの決め方（幾何から導出）
+
+### 3.1 定義
+
+```
+CANVAS_W, CANVAS_H   = 1920, 912      # 既存
+DESIGN_MIN_FONT      = 24             # 既存の最小文字（wide）
+COMPACT_MIN_FONT     = 16             # compact の下限（CSS px）
+READABLE_SCALE       = 16 / 24 = 2/3
+WIDE_MIN_W           = 1920 × 2/3 = 1280
+WIDE_MIN_H           =  912 × 2/3 =  608
+```
+
+- `wide` ⇔ `min(vw/1920, vh/912) ≥ 2/3` ⇔ **`vw ≥ 1280 かつ vh ≥ 608`**
+- `compact` ⇔ それ以外。
+
+`min(a, b) ≥ t` ⇔ `a ≥ t かつ b ≥ t` なので、メディアクエリで厳密に表現できる。
+
+### 3.2 CSS と JS で同じ条件を使う
+
+```css
+/* base は wide（現行）のまま。wide でないときだけ組み替える */
+@media not all and (min-width: 1280px) and (min-height: 608px) {
+  /* compact */
+}
+```
+
+```js
+var WIDE = matchMedia('(min-width: ' + __WIDE_MIN_W__ + 'px) and (min-height: ' + __WIDE_MIN_H__ + 'px)');
+function fit() {
+  if (!WIDE.matches) {            // compact: 縮小しない
+    st.style.transform = '';
+    st.style.left = '';
+    document.documentElement.style.setProperty('--scale', 1);
+    return;
+  }
+  /* 以下は現行の wide の処理をそのまま */
+}
+```
+
+`__WIDE_MIN_W__` / `__WIDE_MIN_H__` は `build.py` の定数から埋める。CSS は静的ファイルなので数値を直接書くが、**テストで build.py の定数から計算した値と一致することを検査する**（定数の二重管理を防ぐ。AGENTS.md 規約1）。
+
+### 3.3 判定表
+
+| ウィンドウ（CSS px） | モード | transform |
+|---|---|---|
+| 1920×945 / 1920×912 / 1920×1080 | wide | あり（現行） |
+| 1536×801（表示スケール125%） | wide | あり（現行） |
+| 1280×720 / 1280×900 | wide | あり |
+| 1279×1080 | compact | なし |
+| 1920×607 | compact | なし（高さ不足） |
+| 1024×768 / 844×390 / 390×844 / 360×800 | compact | なし |
+
+> 既知の差: 1280×720 は wide の境界で、最小文字は 16 CSS px。現行の「画面上 24px」検査は dpr≥1.5 を前提にしているため、dpr1 の 1280×720 をその検査に追加しない（別の境界テストでモードだけを見る）。
+
+---
+
+## 4. compact のレイアウト
+
+基本は **1列・縦スクロール**。v1 では 2列化を行わない（複雑さと検査コストを避ける。必要になったら段階2）。
+
+| 部品 | compact での扱い |
+|---|---|
+| `html, body` | `height:auto; overflow-y:auto; overflow-x:hidden; overflow-x:clip; -webkit-text-size-adjust:100%` |
+| `#stage` | `position:static; width:auto; height:auto; transform:none !important; left:0 !important` |
+| `.panel` | `display:block; width:auto; height:auto; min-height:100vh; min-height:100svh; padding:0 max(12px, env(safe-area-inset-left)) env(safe-area-inset-bottom)` |
+| `.hdr` | `flex-wrap:wrap`。タイトル → 勝利条件・撃破 → タブ・メタの順 |
+| `.nav` | 横スクロール（`overflow-x:auto`）＋タップ領域 44px。パネル切替時に先頭へスクロール |
+| `.main` | `display:block`。ルール固有 → 共通欄 |
+| `.ranks` | 1列。図形は 96px |
+| `.chart`（拠点） | 親 `.bases` を横スクロール。棒・ラベルの文字を潰さない |
+| `.events.n2/n3/n4` | 1列。`.ev .nm` は折り返し可 |
+| `.events.wide` | 2列のまま、説明は折り返し |
+| `.band` | 横スクロールのラッパー。目盛り・印を潰さない |
+| `.rules.c2` | 1列 |
+| `.flow` | 1列。矢印（`::before`）の向き・位置を縦用に調整 |
+| `.lbrank` | 3列（入らなければ1列） |
+| `.bh`（戦意高揚の表） | 横スクロールのラッパー。ヘッダ画像は縮小 |
+| `.picker` | `repeat(auto-fit, minmax(40px, 1fr))`、ボタン 44px 以上 |
+| `.jobtable` / `.jobtables` | 1列。各表を横スクロール。LB 名は折り返し |
+| `.srcwrap` | 横スクロール |
+| `.ftr` | 折り返し。言語リンクはタップ領域 44px |
+| `body.entry` | `.entry-langs` を `flex-wrap:wrap`。見出しを縮小 |
+| 文字 | `--fs-min:16 / s:17 / m:18 / l:21 / xl:26 / num:36` 程度 |
+| セーフエリア | `viewport-fit=cover` と `env(safe-area-inset-*)` |
+
+**構造の追加は `div.hscroll`（横スクロール用ラッパー）1種類だけ**に限定する。テキストと `data-src` は変えない。`wide` では `.hscroll` にスタイルを当てないため描画は同一（ブロックが1段増えるだけ）。
+
+### 4.1 CSS の詳細度の注意
+
+既存の言語別上書き（`html:not(:lang(ja)) .nav a` など、`site.css:235-293`）は詳細度が高い。compact 側で同じプロパティを上書きするときは、既存の祖先クラス（`.navbox`, `.card`, `.panel` など）を使って詳細度を上げ、同点なら後置で勝たせる。`!important` は `#stage` の transform/left だけに限定する。
+
+---
+
+## 5. 変更するファイル
+
+| ファイル | 変更 |
+|---|---|
+| `frontline/assets/site.css` | 末尾に compact 用メディアブロックを追加（既存宣言は変更しない）。冒頭コメント更新 |
+| `frontline/tools/build.py` | `JS` の `fit()` に compact 分岐。定数 `COMPACT_MIN_FONT` / `WIDE_MIN_W` / `WIDE_MIN_H`。`meta viewport` に `initial-scale=1, viewport-fit=cover`。必要時のみ `hscroll` ラッパー |
+| `tests/frontline/test_pages.py` | compact 検査・境界検査・変異テストを追加 |
+| `tests/frontline/test_build.py` | CSS と JS の境界値が build.py の定数と一致することの検査 |
+| `frontline/README.md` | 「1画面」を「wide は1画面／compact は1列で縦スクロール」に更新（日英） |
+| `.agents/skills/frontline-maintenance/SKILL.md` | 規約10 を D1/D4/D5 に合わせて改訂 |
+| `frontline/<lang>/**/index.html` | 生成物。`build.py` で再生成（手で直さない） |
+
+影響しないもの: `frontline/data/**`（台帳・訳・出典）、`pages.py` の表示内容、`ledger.py` / `check_official.py`。
+
+---
+
+## 6. リグレッションテスト計画
+
+### 6.1 変更前のベースライン
+
+- `python -m pytest tests/frontline -q` が変更前に緑であることと件数を記録する。
+- 同一マシン・同一ブラウザで、wide 4領域 × 代表ページのスクリーンショットを一時保存。実装後に再撮影し、差分 0（許容 0.1%）を確認する。フォント差異で不安定になるため CI には入れない。
+
+### 6.2 既存スイート（そのまま通す）
+
+- `test_fits_one_screen`（wide 4領域 × 全言語・全ページ）、変異テスト4本、リンク・言語切替・CSS ハッシュ・生成物一致。
+- wide はメディアクエリの外なので computed style は変わらない。**既存検査を変更しないことが退行防止の本体。**
+
+### 6.3 compact の新規検査
+
+`MEASURE` は「キャンバスが viewport に収まる」前提なので流用せず、`MEASURE_COMPACT` を別に作る。
+
+対象ビューポート:
+
+| 目的 | viewport（CSS px） |
+|---|---|
+| スマホ縦 | 390×844 dpr3、360×800 dpr3 |
+| スマホ横 | 844×390 dpr3 |
+| タブレット縦 | 768×1024 dpr2、1024×768 dpr2 |
+| 幅の境界直下 | 1279×1080 dpr1 |
+| 高さの境界直下 | 1920×607 dpr1 |
+
+対象ページ:
+- 全7言語: `index.html`、`jobs/index.html`、文字量の多いルール（`triumph`、無い言語は `naadam`）
+- ja/en: 全8ページ＋`sources/index.html`
+
+検査内容:
+1. **横スクロールなし**: `documentElement.scrollWidth <= innerWidth + 1`、`body` も同様。
+2. **縮小していない**: `#stage` の computed transform が `none`。
+3. **1列**: `.main` の `grid-template-columns` が `none`／単一。
+4. **文字の下限**: 可視テキストの CSS px が **16px 以上**（dpr を掛けない）。
+5. **タップ領域**: `.nav a`, `.meta a`, `.langs a`, `.pick`, `.more`, `tr[data-job]` が **44×44px 以上**。
+6. **欠け・はみ出しなし**: 既存の `outside` / `cut` 検査を再利用。`.hscroll` の内部だけ例外。
+7. **JS エラーなし**。
+8. **機能**: タブ切替、ジョブ3つまでの選択と記憶。
+9. **出典ページ**: 縦スクロール可、横スクロールなし。
+10. **入口ページ**: 言語一覧が折り返し、横スクロールなし。
+
+### 6.4 境界の検査
+
+- 1280×900 → wide（transform あり）
+- 1279×900 → compact（transform なし）
+- 1920×608 → wide
+- 1920×607 → compact
+- CSS の `1280` / `608` と `build.py` の `WIDE_MIN_W` / `WIDE_MIN_H` が一致する（単体テスト）。
+
+### 6.5 検査器の変異テスト
+
+- 幅 2000px の要素を注入 → 横スクロール検査が検出する。
+- 文字を 10px に変更 → 文字下限検査が検出する。
+- タップ領域を 20px に変更 → タップ検査が検出する。
+- `#stage` に `width:1920px` を強制 → 組み替えが効いていないことを検出する。
+
+### 6.6 手元の実機確認
+
+iOS Safari / Android Chrome で、URL バーの伸縮、回転（縦↔横）、セーフエリア、ピンチズーム、タブ切替、ジョブ選択。
+
+### 6.7 完了条件
+
+```sh
+python frontline/tools/build.py
+python frontline/tools/build.py --check
+python frontline/tools/ledger.py validate
+python -m pytest tests/frontline
+```
+
+---
+
+## 7. 実装手順
+
+1. compact のテスト（6.3–6.5）を先に追加し、現状のページで **失敗する**ことを確認する。
+2. `build.py` に定数と `fit()` の compact 分岐を追加。
+3. `site.css` に compact ブロックを追加（既存宣言は触らない）。
+4. 密度の高い表・帯だけ `hscroll` ラッパーを追加（CSS だけで収まるなら追加しない）。
+5. `build.py` で再生成し、`--check` を通す。
+6. `README.md`・`SKILL.md` 規約10・CSS 冒頭コメントを更新。
+7. 全検査と wide のスクリーンショット差分確認。
+
+---
+
+## 8. リスク・未決
+
+| 項目 | 内容 |
+|---|---|
+| 境界の妥当性 | `16/24 = 2/3` を採る。より大きくしたい（例: 18px 下限）なら `WIDE_MIN_H/W` も変わる。決めたら build.py の定数だけ変え、テストで CSS を縛る |
+| 1025–1279px の PC ウィンドウ | compact になる。wide より読みやすいが、1列で縦に長くなる。現行より改善する想定 |
+| 1280×720 | wide の境界。最小 16 CSS px。現行の「画面上24px」検査の対象外にする |
+| 表・帯の横スクロール | 情報を削らずに読ませるための例外。縦スクロール（D1）とは別扱い。文書ページ全体の横スクロールは禁止 |
+| 既存テストの意味 | `× devicePixelRatio` は物理ピクセル基準。compact は CSS px 基準の別検査にする。既存検査は wide 専用として維持 |
+| 収束の主張 | 実装後に何を確かめ、何を確かめていないかを報告する。実機は自動検査に含めない |
+
+---
+
+## 9. 用語
+
+- **wide**: 1920×912 の固定キャンバスを縮小して1画面に収めるモード（現行）。
+- **compact**: 縮小をやめ、1列に組み替えて縦スクロールするモード。
+- **CSS px**: ブラウザのレイアウト単位。メディアクエリと `font-size` はこれ。
+- **dpr**: devicePixelRatio。物理ピクセルと CSS px の比。レイアウトの判定には使わない。
+
+---
+
+## 10. 実装後の検証（2026-12-08）
+
+### 実装したもの
+
+- `frontline/tools/build.py`: 境界の定数（`DESIGN_MIN_FONT` / `COMPACT_MIN_FONT` / `WIDE_MIN_W` / `WIDE_MIN_H`）、`fit()` の compact 分岐、`matchMedia` の change 購読、タブ切替時の先頭スクロール、viewport meta、`hscroll` ラッパー（戦意高揚の表・残り時間の帯・ジョブ補正の表）。
+- `frontline/assets/site.css`: 末尾の `@media not all and (min-width: 1280px) and (min-height: 608px)`。wide の宣言は変更していない。
+- `tests/frontline/`: `MEASURE_COMPACT`、compact 69件（全言語の縦 31、代表ページの他領域 25、境界 6、機能 3、変異 4）、境界値の一致テスト。
+- `frontline/README.md`、`.agents/skills/frontline-maintenance/SKILL.md` 規約10。
+
+### 実行した検査と結果
+
+| 命令 | 結果 |
+|---|---|
+| `python frontline/tools/build.py` | 63ファイルを生成 |
+| `python frontline/tools/build.py --check` | 生成物は最新 |
+| `python -m pytest tests/frontline/test_build.py -q` | 66 passed |
+| `python -m pytest tests/frontline/test_pages.py -q` | 492 passed（wide 4領域 × 全言語・全ページを含む） |
+| `python -m ruff check frontline/tools/build.py tests/frontline/test_pages.py` | 0 |
+
+`tests/frontline/test_build.py:637` の PIE810 は今回の差分の外にある既存の指摘。
+
+### 確かめていないこと
+
+- 実機（iOS Safari / Android Chrome）での表示、URL バーの伸縮、回転、セーフエリア、ピンチズーム。自動検査は Playwright の Chromium のみ。
+- wide のスクリーンショット差分（§6.1）。代わりに、既存の wide 検査（4領域 × 全言語・全ページ × ジョブ有無）がすべて通ることを確認した。
+- `(pointer: coarse)` によるタップ領域の切替は入れず、compact では常に44px以上にした。
+
+### 既知の挙動
+
+- 幅1280px以上かつ高さ608px以上が wide、それ以外が compact。
+- compact では `.nav` / `.bases` / `.band` / `.hscroll` の中だけ横スクロールできる。ページ全体は横スクロールしない。
+- 1025〜1279px の PC ウィンドウは compact（1列）。

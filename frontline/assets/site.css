@@ -1,6 +1,7 @@
 /* フロントライン早見表のスタイル。
-   キャンバスは 1920×912 の固定で、表示領域に合わせて全体を拡大縮小する（build.py の JS）。
-   文字はモック（2026-10-27）の倍を基準にした。最小 24px（tests/frontline が下限を検査する）。
+   wide（幅1280px以上かつ高さ608px以上）は 1920×912 の固定キャンバスを表示領域に合わせて縮小する（build.py の JS）。
+   それより狭い compact は縮小をやめ、1列に組み替えて縦にスクロールする（末尾の @media。reports/20261208_1/plan.md）。
+   文字は wide が画面上24px以上、compact が CSS px で16px以上（tests/frontline が下限を検査する）。
    色は dataviz の既定パレットから選び、検証スクリプトで確かめた（ランクSの黄は plan.md §14）。 */
 :root {
   color-scheme: dark;
@@ -291,3 +292,132 @@ html:lang(ko), html:lang(ko) body { line-height: 1.2; }
 html:lang(ko) .wxfx { gap: 12px; }
 html:lang(ko) .wxfx .fx { padding: 6px 10px 8px; gap: 10px; }
 html:lang(ko) .wxfx .ln { line-height: 1.2; }
+
+/* ---------------------------------------------------------------- compact
+   幅1280px以上かつ高さ608px以上でないとき（スマホ・タブレット・小さいウィンドウ）。
+   固定キャンバスを縮小せず、1列に組み替えて縦にスクロールする。
+   条件は build.py の WIDE_MIN_W / WIDE_MIN_H と同じ（tests/frontline が一致を検査する）。
+   幅と高さの両方を見るので、横向き・縦向きの比率も間接的に効く。
+   既存の wide の宣言は変えない。ここは compact のときだけ適用される。 */
+@media not all and (min-width: 1280px) and (min-height: 608px) {
+  /* 文字。html:not(:lang(ja)) の上書き（L237）と同じ詳細度にして、後置で勝たせる */
+  html[lang] {
+    --fs-min: 16px;
+    --fs-s: 17px;
+    --fs-m: 18px;
+    --fs-l: 21px;
+    --fs-xl: 26px;
+    --fs-num: 36px;
+  }
+  html, body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;  /* 横スクロールは出さない。内容が入らないのはテストが検出する */
+    overflow-y: auto;
+    -webkit-text-size-adjust: 100%;
+  }
+  #stage {
+    position: static;
+    width: auto;
+    height: auto;
+    transform: none !important;
+    left: 0 !important;
+  }
+  .panel {
+    display: block;
+    width: auto;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 0 max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-right));
+  }
+  /* 見出しは折り返して縦に積む */
+  #stage .hdr { flex-wrap: wrap; gap: 8px 16px; padding: 10px 0; }
+  #stage .title { flex: 1 1 100%; }
+  #stage .title .badge { width: 52px; height: 52px; }
+  #stage .title h1 { font-size: 26px; white-space: normal; line-height: 1.15; }
+  #stage .title h1 small { display: block; margin-left: 0; font-size: var(--fs-min); }
+  #stage .today { font-size: var(--fs-min); }
+  #stage .goal { gap: 8px; }
+  #stage .goal .gnum { font-size: 44px; }
+  #stage .goal .gcap { font-size: var(--fs-min); }
+  #stage .ko { flex-wrap: wrap; }
+  #stage .ko .k { padding: 2px 8px 4px; }
+  #stage .ko .k .v { font-size: var(--fs-xl); }
+  #stage .navbox { margin-left: 0; width: 100%; align-items: stretch; gap: 8px; }
+  #stage .nav { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  #stage .nav a, #stage .meta a {
+    display: inline-flex; align-items: center;
+    padding: 8px 12px; min-height: 44px;  /* タップ領域 */
+  }
+  #stage .meta { flex-wrap: wrap; white-space: normal; gap: 6px 8px; }
+  /* 本体は1列 */
+  #stage .main { display: block; padding: 10px 0 12px; }
+  #stage .main > .col + .col { margin-top: 12px; }
+  #stage .col { gap: 12px; }
+  #stage .card { padding: 10px 12px 12px; }
+  #stage .card h2 { font-size: 20px; white-space: normal; flex-wrap: wrap; margin-bottom: 8px; }
+  #stage .card h2 .sub { white-space: normal; overflow: visible; }
+  /* ランクのタイル */
+  #stage .ranks { grid-template-columns: 1fr; gap: 10px; }
+  #stage .rk { grid-template-columns: 88px minmax(0, 1fr); padding: 8px 10px; }
+  #stage .rk .shape { width: 88px; height: 88px; }
+  #stage .rk .tot, #stage .rk .ln { white-space: normal; }
+  /* 拠点の棒グラフは、ラベルを潰さずに横スクロール */
+  #stage .bases { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 72px; }
+  #stage .card .bases + * { margin-top: 0; }
+  #stage .chart { grid-template-columns: repeat(9, minmax(64px, 1fr)); gap: 0 6px; height: 150px; min-width: 760px; }
+  #stage .bc .lab .v { font-size: 20px; }
+  #stage .bc .bar { width: 28px; }
+  /* イラストつきのタイル */
+  #stage .events.n2, #stage .events.n3, #stage .events.n4 { grid-template-columns: 1fr; }
+  #stage .ev .nm { white-space: normal; }
+  #stage .ev .ill { width: 48px; height: 48px; }
+  #stage .events.wide .ev { grid-template-columns: 48px minmax(0, 1fr); }
+  /* 帯は横スクロール。区間の文字が切れない幅を確保する */
+  #stage .band { min-width: 660px; }
+  #stage .band .seg { font-size: var(--fs-min); }
+  #stage .band .seg .t { font-size: var(--fs-min); }
+  /* 天候の札は幅が時間の割合で決まる。狭いときは折り返し、上の段を広げて重ねない */
+  #stage .band .wx { height: auto; min-height: 32px; white-space: normal; line-height: 1.1; padding: 2px 8px; overflow: visible; }
+  #stage .band.top { --t: 64px; height: 166px; }
+  #stage .chip { white-space: normal; }
+  #stage .wxfx { grid-template-columns: 1fr; }
+  #stage .wxfx .fx { grid-template-columns: 44px minmax(0, 1fr); }
+  #stage .wxfx .ill { width: 44px; height: 44px; }
+  #stage .wxfx .hd small { display: block; margin-left: 0; }
+  /* 規則・手順 */
+  #stage .rules.c2 { grid-template-columns: 1fr; }
+  #stage .flow { grid-template-columns: 1fr; gap: 18px; }
+  #stage .flow .st + .st::before { content: "↓"; left: 50%; top: -11px; transform: translate(-50%, -50%); }
+  /* 共通の欄 */
+  #stage .lbrank { gap: 6px; }
+  #stage .lbrank .t { padding: 2px 6px; }
+  #stage .bh { min-width: 560px; }
+  #stage .bh th img { width: 20px; height: 27px; }
+  #stage .hscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #stage .myjobs h2 .sub { margin-left: 0; }
+  #stage .picker { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 4px; }
+  #stage .pick { width: 44px; height: 44px; margin: 0 auto; }
+  #stage .pick img { width: 34px; height: 34px; }
+  #stage .more { display: inline-flex; align-items: center; min-height: 44px; }
+  /* ジョブ補正のページ */
+  #stage .jobtables { grid-template-columns: 1fr; gap: 20px; }
+  #stage .jobtable { min-width: 560px; }
+  #stage .jobtable td { white-space: normal; padding: 8px 4px; }
+  #stage .jobtable tr[data-job] td { height: 44px; }
+  #stage .mine tr[data-job] td { height: 44px; }
+  #stage .jobtable td.lbn { white-space: normal; }
+  #stage .srcwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #stage .srcs { min-width: 640px; }
+  /* フッタ */
+  #stage .ftr { flex-wrap: wrap; white-space: normal; gap: 8px 16px; padding: 10px 0 16px; }
+  #stage .ftr .right { margin-left: 0; }
+  #stage .ftr .langs { flex-wrap: wrap; }
+  #stage .ftr .langs a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 8px; }
+  /* 入口（言語の一覧。スクリプトが動かないとき） */
+  body.entry { padding: 24px 16px; }
+  body.entry h1 { font-size: 30px; }
+  body.entry .entry-langs { flex-wrap: wrap; }
+  body.entry .entry-langs a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; font-size: var(--fs-min); }
+}
