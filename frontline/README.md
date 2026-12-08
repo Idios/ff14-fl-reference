@@ -12,6 +12,7 @@ FINAL FANTASY XIV の PvP「フロントライン」の数値を、ルールご�
 - 右上のタブで、ほかのルール・ジョブ補正の一覧・出典の一覧に移れます。スマホでは、ルールを切り替えるタブと「ジョブ補正・出典・データ」の行がページの下（フッタの上）に移ります。
 - スマホなど画面が狭いときは、文字を小さくせず1列に組み替えて縦にスクロールできます（ページ全体の横スクロールは出ません）。
 - スマホでは、補足の「占拠のしかた」「契約のしかた」は畳まれています。見出しを押すと開きます。
+- スマホでは、撃破・被撃破は勝利条件の横に並び、残り時間の帯は横スクロールせず、印・天候の説明は帯の上に一覧で出ます。
 - 右下の「ジョブ補正」で自分のジョブのアイコンを押すと、そのジョブの補正値がすぐ下に出ます（3つまで。選んだジョブはこのブラウザに記憶されます）。
 
 ## データについて
@@ -74,6 +75,7 @@ A one-screen-per-mode cheat sheet for FINAL FANTASY XIV Frontline (PvP). The top
 - Languages: the entry page `/frontline/` opens the version matching your browser language (Chinese is split into Simplified/Traditional by the browser's script; English if unsupported). Switching with JA / EN / DE / FR / KO / 简 / 繁 at the bottom of each page is remembered in your browser.
 - On phones and other narrow screens, the layout becomes a single column with vertical scrolling (the page itself never scrolls sideways).
 - On phones, the supplementary "how to capture" notes are collapsed; tap the heading to open them.
+- On phones, kill values sit beside the win target, and the time band fits the screen without sideways scrolling; mark and weather labels are listed above it.
 - On phones, the rule tabs and the job/sources/data links move to the bottom of the page (above the footer).
 - All non-Japanese pages are machine-translated. Game terms (maps, modes, jobs, Limit Breaks, objects) are copied from each language's official site (Lodestone guides and job guides for English/German/French, the official Korean guide for Korean, the official Chinese guide and job guide at `actff1.web.sdo.com` for Simplified Chinese, and the official Traditional Chinese PvP guide for Traditional Chinese). A few Traditional Chinese Triumph terms remain unconfirmed and are listed in [reports/20261117_i18n](../reports/20261117_i18n/).
 - The Korean, Simplified Chinese and Traditional Chinese pages do not show the "today" badge or auto-select a rule, because the daily rotation has not been confirmed on those services. The Traditional Chinese pages also omit the Triumph mode, which the Taiwan service has not received yet (its patch notes stop at 7.3/7.25).

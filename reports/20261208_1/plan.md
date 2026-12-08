@@ -362,3 +362,16 @@ python -m pytest tests/frontline
 - `python -m pytest tests/frontline -q`: **565 passed**。
 - wide 比較: 直前の `b479f23` と68組。`.navbox` / `.nav` / `.meta` を含む要素矩形は全一致。ピクセル差は再撮影ノイズのみ [Observed]。
 - 実機 iPhone は未検査（ユーザーが確認する）。
+
+---
+
+## 14. 5回目: ヘッダの撃破と、帯の横スクロール解消（2026-12-08）
+
+- compact のヘッダ: 撃破・被撃破を勝利条件（`.goal`）の横に置く。`.ko` は縦2段。幅が足りない言語は次の行に折り返す。ヘッダは 176px → 157px（日本語・390px 幅）。
+- 帯: `min-width: 660px` と横スクロールをやめ、カード幅いっぱいに。区間の文字は折り返す。
+- 印・天候の説明は、帯の上に一覧（`.mklist` / `.wxlist`）で出す。wide は従来どおり帯の上に位置で出す（`.wxt` は `display: contents`、リストは `display: none`）。
+- 天候の帯は色だけにし、説明は一覧へ。帯の高さは 166px → 132px（天候）／132px → 94px（印）。黄色い印はトラックの上（z-index）に残す。
+- テスト: 「撃破が勝利条件と同じ行」「帯の `scrollWidth <= clientWidth`」「目盛りの重なりなし」「区間・天候の縦の見切れなし」を追加。
+- `python -m pytest tests/frontline -q`: **566 passed**。
+- wide 比較: 直前の `a9e0321` と68組。`.goal` / `.ko` / `.band` を含む要素矩形は全一致。ピクセル差は再撮影ノイズのみ [Observed]。
+- 実機 iPhone は未検査（ユーザーが確認する）。

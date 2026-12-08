@@ -350,8 +350,15 @@ def band(d: Data, *, segments: list[tuple[str, int, int]] = (), marks: list[tupl
     wx = []
     for k, a, z, lab, latest in weather:
         light = 100 * (a - latest) / (a - z) if a > z else 0  # 帯のうち、始まりうる時間帯の割合
-        wx.append(f'<div class="wx {k}" style="left:{x(a):.2f}%;width:{x(z) - x(a):.2f}%;--start:{light:.1f}%">{lab}</div>')
+        wx.append(f'<div class="wx {k}" style="left:{x(a):.2f}%;width:{x(z) - x(a):.2f}%;--start:{light:.1f}%"><span class="wxt">{lab}</span></div>')
     wx = "".join(wx)
+    # 狭い画面では、天候の札も帯の上にリストで出す（色の帯は位置だけを示す）
+    wx_list = ""
+    if weather:
+        wx_list = '<div class="wxlist">' + "".join(
+            f'<div class="mki"><span class="mkdot {k}"></span><span class="mklab">{lab}</span></div>'
+            for k, _a, _z, lab, _latest in weather
+        ) + "</div>"
     mk = []
     for lab, rem in marks:
         p = x(rem)
@@ -360,8 +367,16 @@ def band(d: Data, *, segments: list[tuple[str, int, int]] = (), marks: list[tupl
     ticks = "".join(
         f'<span style="left:{x(t):.2f}%" data-src="COM-MATCH-TIME">{mmss(t)}</span>' for t in range(total, -1, -300)
     )
+    # 狭い画面では、印のラベルが重なるので帯の上にリストで出す（wide は帯の上に位置で出す）
+    mk_list = ""
+    if marks:
+        mk_list = '<div class="mklist">' + "".join(
+            f'<div class="mki"><span class="mkdot"></span><span class="mklab">{lab}</span></div>' for lab, _ in marks
+        ) + "</div>"
     top = " top" if (marks or weather) else ""
-    return f'<div class="hscroll"><div class="band{top}">{wx}{"".join(mk)}<div class="track">{segs}</div><div class="ax">{ticks}</div></div></div>'
+    # 天候の帯は上の段が広い（札が折り返す）。試験の帯は印のラベルだけなので、既定の高さのまま
+    wxc = " wxband" if weather else ""
+    return f'{mk_list}{wx_list}<div class="band{top}{wxc}">{wx}{"".join(mk)}<div class="track">{segs}</div><div class="ax">{ticks}</div></div>'
 
 
 # ---------------------------------------------------------------- ルール共通の欄

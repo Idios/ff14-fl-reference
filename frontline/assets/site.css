@@ -149,6 +149,8 @@ h2 .g { width: 28px; height: 28px; vertical-align: -4px; }
 /* 天候の帯: 先頭の --start までが「始まりうる時間帯」（薄い）、残りが「続く時間」（濃い） */
 .band .wx.snow { background: linear-gradient(90deg, rgba(25, 158, 112, .16) 0 var(--start, 0%), rgba(25, 158, 112, .42) var(--start, 0%) 100%); border-left: 4px solid var(--snow); }
 .band .wx.aurora { background: linear-gradient(90deg, rgba(144, 133, 233, .16) 0 var(--start, 0%), rgba(144, 133, 233, .42) var(--start, 0%) 100%); border-left: 4px solid var(--aurora); }
+/* 狭い画面用のリストに出すため、wide では span を無いのと同じにする（折り返しの挙動を変えない） */
+.band .wx .wxt { display: contents; }
 .band .ax { position: absolute; left: 0; right: 0; top: calc(var(--t) + 54px); height: 30px; font-size: var(--fs-min); color: var(--text-3); }
 .band .ax span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .band .ax span:first-child { transform: none; }
@@ -157,6 +159,8 @@ h2 .g { width: 28px; height: 28px; vertical-align: -4px; }
 .band .mk > span { position: absolute; bottom: 60px; left: 0; transform: translateX(-50%); font-size: var(--fs-s); white-space: nowrap; padding: 0 6px; }
 .band .mk.l > span { transform: none; left: -2px; }
 .band .mk.r > span { transform: translateX(-100%); left: 6px; }
+/* compact では印・天候の説明を帯の上にリストで出す（wide では位置で出すので隠す） */
+.mklist, .wxlist { display: none; }
 
 /* 天候の効果（演習戦） */
 .wxfx { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
@@ -338,12 +342,15 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
   #stage .title h1 { font-size: 22px; white-space: normal; line-height: 1.15; }
   #stage .title h1 small { display: block; margin-left: 0; font-size: var(--fs-min); }
   #stage .today { font-size: var(--fs-min); }
-  #stage .goal { gap: 8px; }
+  #stage .goal { flex: 0 1 auto; gap: 8px; }
   #stage .goal .gnum { font-size: 36px; }
   #stage .goal .gcap { font-size: var(--fs-min); }
-  #stage .ko { flex-wrap: wrap; }
-  #stage .ko .k { padding: 2px 8px 4px; }
-  #stage .ko .k .v { font-size: 22px; }
+  /* 撃破・被撃破は「情報値で勝利」の横に縦に積む（幅が足りない言語では折り返す） */
+  #stage .ko { flex: 0 1 auto; flex-direction: column; gap: 2px; }
+  #stage .ko .k { flex-direction: column; align-items: flex-start; gap: 0; padding: 1px 8px 3px; }
+  #stage .ko .k .kv { flex-direction: row; align-items: baseline; gap: 4px; }
+  #stage .ko .k .kv small { margin-left: 0; }
+  #stage .ko .k .v { font-size: 20px; }
   #stage .navbox { margin-left: 0; width: 100%; align-items: stretch; gap: 8px; }
   #stage .nav { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
   /* ルール切替のタブは本文の下（フッタの前）に移す（JS の syncNav）。上との区切りを付ける */
@@ -385,13 +392,24 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
   #stage .ev .nm { white-space: normal; }
   #stage .ev .ill { width: 48px; height: 48px; }
   #stage .events.wide .ev { grid-template-columns: 48px minmax(0, 1fr); }
-  /* 帯は横スクロール。区間の文字が切れない幅を確保する */
-  #stage .band { min-width: 660px; }
-  #stage .band .seg { font-size: var(--fs-min); }
+  /* 帯は横幅いっぱいに置き、横スクロールを出さない。区間・天候の文字は折り返す */
+  #stage .band { margin: 0; min-width: 0; }
+  #stage .band .seg { display: block; padding: 4px; white-space: normal; line-height: 1.1; text-align: center; }
   #stage .band .seg .t { font-size: var(--fs-min); }
   /* 天候の札は幅が時間の割合で決まる。狭いときは折り返し、上の段を広げて重ねない */
-  #stage .band .wx { height: auto; min-height: 32px; white-space: normal; line-height: 1.1; padding: 2px 8px; overflow: visible; }
-  #stage .band.top { --t: 64px; height: 166px; }
+  #stage .band .wx { display: block; height: auto; min-height: 32px; white-space: normal; line-height: 1.1; padding: 2px 6px; overflow: visible; overflow-wrap: anywhere; }
+  /* 印・天候の説明はリストにする（左の黄色い印と色の帯は位置を示す） */
+  #stage .mklist, #stage .wxlist { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0 0 6px; font-size: var(--fs-min); color: var(--text-2); line-height: 1.2; }
+  #stage .mki { display: flex; align-items: baseline; gap: 6px; }
+  #stage .mklab { min-width: 0; }
+  #stage .mkdot { width: 8px; height: 8px; border-radius: 2px; background: var(--warning); flex: none; }
+  #stage .mkdot.snow { background: var(--snow); }
+  #stage .mkdot.aurora { background: var(--aurora); }
+  #stage .band .mk > span, #stage .wxt { display: none; }
+  #stage .band .mk { top: 0; height: 50px; z-index: 2; }
+  #stage .band .track { z-index: 1; }
+  #stage .band.top:not(.wxband) { --t: 0px; height: 94px; }
+  #stage .band .wx { height: 32px; min-height: 0; padding: 0; white-space: normal; }
   #stage .chip { white-space: normal; }
   #stage .wxfx { grid-template-columns: 1fr; }
   #stage .wxfx .fx { grid-template-columns: 44px minmax(0, 1fr); }

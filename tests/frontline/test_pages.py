@@ -158,12 +158,22 @@ MEASURE_COMPACT = """() => {
  const ms = getComputedStyle(main);
  const oneCol = ms.display === 'block' || ms.gridTemplateColumns === 'none' || ms.gridTemplateColumns.split(' ').length <= 1;
  const ranksCols = [...panel.querySelectorAll('.ranks')].map(r => getComputedStyle(r).gridTemplateColumns.split(' ').length);
+ // 残り時間の帯は横スクロールを出さず、目盛りの文字も重ならない
+ const bands = [...panel.querySelectorAll('.band')].map(b => {
+   const ax = [...b.querySelectorAll('.ax span')].map(e => e.getBoundingClientRect());
+   let overlap = false;
+   for (let i = 1; i < ax.length; i++) if (ax[i].left < ax[i - 1].right - 1) overlap = true;
+   return {sw: b.scrollWidth, cw: b.clientWidth, overlap};
+ });
  // 「…」で切れている文字
  const cut = [...panel.querySelectorAll('.sub, .wx, .seg, .chip, .st')].filter(shown)
                .filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim().slice(0, 30));
+ // 縦に見切れている文字（区間・天候の札）
+ const clipped = [...panel.querySelectorAll('.seg, .wx')].filter(shown)
+               .filter(e => e.scrollHeight > e.clientHeight + 1).map(e => e.textContent.trim().slice(0, 30));
  return {scaled, small: small.slice(0, 5), outside: out.slice(0, 5), scrollX,
-         spillX: spillX.slice(0, 5), taps: taps.slice(0, 5), oneCol, ranksCols,
-         cut: cut.slice(0, 5), w: innerWidth, h: innerHeight};
+         spillX: spillX.slice(0, 5), taps: taps.slice(0, 5), oneCol, ranksCols, bands,
+         cut: cut.slice(0, 5), clipped: clipped.slice(0, 5), w: innerWidth, h: innerHeight};
 }""".replace("__MIN__", str(COMPACT_MIN_PX))
 
 
@@ -281,7 +291,9 @@ def assert_compact(page, errors: list[str]) -> None:
     assert r["taps"] == [], f"タップ領域が小さい（44px 未満）: {r['taps']}"
     assert r["oneCol"], "本体が1列になっていない"
     assert all(c == 3 for c in r["ranksCols"]), f"ランクのタイルが3列でない: {r['ranksCols']}"
+    assert all(b["sw"] <= b["cw"] + 1 and not b["overlap"] for b in r["bands"]), f"帯の横はみ出し・目盛りの重なり: {r['bands']}"
     assert r["cut"] == [], f"文字が切れている: {r['cut']}"
+    assert r["clipped"] == [], f"文字が縦に見切れている: {r['clipped']}"
     assert errors == []
 
 
@@ -412,6 +424,23 @@ def test_compact_common_order(browser) -> None:
                     bh: find('bhcard').getBoundingClientRect().top};
         }""")
         assert tops["lb"] < tops["jobs"] < tops["bh"], tops
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_compact_goal_and_ko_same_row(browser) -> None:
+    """撃破・被撃破は、勝利条件（情報値など）の表示の横に並ぶ。"""
+    ctx, page, errors = open_page(browser, "ja/seize/index.html", *COMPACT_VIEWPORTS[0])
+    try:
+        s = page.evaluate("""() => {
+            const q = s => document.querySelector('.panel:not([hidden]) ' + s);
+            const g = q('.goal').getBoundingClientRect();
+            const k = q('.ko').getBoundingClientRect();
+            return {sameRow: k.top < g.bottom - 1 && k.bottom > g.top + 1,
+                    rightOfGoal: k.left >= g.right - 1};
+        }""")
+        assert s["sameRow"] and s["rightOfGoal"], s
         assert errors == []
     finally:
         ctx.close()
