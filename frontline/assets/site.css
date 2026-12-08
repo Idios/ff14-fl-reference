@@ -342,11 +342,11 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
   #stage .title h1 { font-size: 22px; white-space: normal; line-height: 1.15; }
   #stage .title h1 small { display: block; margin-left: 0; font-size: var(--fs-min); }
   #stage .today { font-size: var(--fs-min); }
-  #stage .goal { flex: 0 1 auto; gap: 8px; }
-  #stage .goal .gnum { font-size: 36px; }
-  #stage .goal .gcap { font-size: var(--fs-min); }
-  /* 撃破・被撃破は「情報値で勝利」の横に縦に積む（幅が足りない言語では折り返す） */
-  #stage .ko { flex: 0 1 auto; flex-direction: column; gap: 2px; }
+  #stage .goal { flex: 1 1 auto; min-width: 50%; gap: 6px; white-space: normal; }
+  #stage .goal .gnum { font-size: 36px; white-space: nowrap; }
+  #stage .goal .gcap { font-size: var(--fs-min); min-width: 0; }
+  /* 撃破・被撃破は「情報値で勝利」の横に縦に積む */
+  #stage .ko { flex: 0 0 auto; flex-direction: column; gap: 2px; }
   #stage .ko .k { flex-direction: column; align-items: flex-start; gap: 0; padding: 1px 8px 3px; }
   #stage .ko .k .kv { flex-direction: row; align-items: baseline; gap: 4px; }
   #stage .ko .k .kv small { margin-left: 0; }
@@ -391,7 +391,10 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
   #stage .events.n2, #stage .events.n3, #stage .events.n4 { grid-template-columns: 1fr; }
   #stage .ev .nm { white-space: normal; }
   #stage .ev .ill { width: 48px; height: 48px; }
-  #stage .events.wide .ev { grid-template-columns: 48px minmax(0, 1fr); }
+  /* wide のタイル（砕氷戦）は、狭い画面では縦に積む。数値と説明を同じ列に入れない */
+  #stage .events.wide .ev { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  #stage .events.wide .ev .top { flex-direction: row; align-items: center; gap: 10px; }
+  #stage .events.wide .ev .big { grid-column: auto; }
   /* 帯は横幅いっぱいに置き、横スクロールを出さない。区間・天候の文字は折り返す */
   #stage .band { margin: 0; min-width: 0; }
   #stage .band .seg { display: block; padding: 4px; white-space: normal; line-height: 1.1; text-align: center; }

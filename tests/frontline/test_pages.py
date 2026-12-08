@@ -52,20 +52,20 @@ COMPACT_MIN_PX = 16.0  # CSS px（devicePixelRatio は掛けない）
 
 
 def compact_pages() -> list[str]:
-    """compact を検査するページ。全言語の代表3ページ＋ja/en の全ページ。"""
+    """compact を検査するページ。全言語の全ルール・トップ・ジョブ・出典。"""
     out = []
     for lg in i18n.LANGS:
-        out += [f"{lg}/index.html", f"{lg}/jobs/index.html"]
-        rule = "triumph" if "triumph" in build.rules_for(lg) else "naadam"
-        out.append(f"{lg}/{rule}/index.html")
-    for lg in ("ja", "en"):
         out += [f"{lg}/{p}" for p in PAGE_NAMES if not (p.startswith("triumph/") and "triumph" not in build.rules_for(lg))]
         out.append(f"{lg}/sources/index.html")
     return sorted(set(out))
 
 
 COMPACT_PAGES = compact_pages()
-COMPACT_REPRESENTATIVE = ["ja/index.html", "ja/triumph/index.html", "ja/jobs/index.html", "en/index.html", "ja/sources/index.html"]
+COMPACT_REPRESENTATIVE = [
+    "ja/index.html", "ja/secure/index.html", "ja/seize/index.html", "ja/shatter/index.html",
+    "ja/naadam/index.html", "ja/triumph/index.html", "ja/jobs/index.html",
+    "en/index.html", "en/triumph/index.html", "zh-hant/shatter/index.html", "ja/sources/index.html",
+]
 JST = timezone(timedelta(hours=9))
 
 MEASURE = """() => {
@@ -171,9 +171,35 @@ MEASURE_COMPACT = """() => {
  // 縦に見切れている文字（区間・天候の札）
  const clipped = [...panel.querySelectorAll('.seg, .wx')].filter(shown)
                .filter(e => e.scrollHeight > e.clientHeight + 1).map(e => e.textContent.trim().slice(0, 30));
+ // タイルの中で、数値と説明などが重なっていないか
+ const overlaps = [];
+ for (const g of panel.querySelectorAll('.ev, .rk')) {
+   const kids = [...g.children].filter(shown).map(e => [e, e.getBoundingClientRect()]);
+   for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) {
+     const a = kids[i][1], b = kids[j][1];
+     if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)
+       overlaps.push((g.className || g.tagName) + ': ' + (kids[i][0].className || kids[i][0].tagName) + ' / ' + (kids[j][0].className || kids[j][0].tagName));
+   }
+ }
+ // 拠点グラフのラベルが隣と重なっていないか
+ for (const ch of panel.querySelectorAll('.chart')) {
+   const labs = [...ch.querySelectorAll('.bc .lab')].map(e => e.getBoundingClientRect());
+   for (let i = 1; i < labs.length; i++) if (labs[i].left < labs[i - 1].right - 1) overlaps.push('chart: label ' + i);
+ }
+ // 可視の文字どうしが重なっていないか（インラインの断片は除き、親子も除く）
+ const textOverlaps = [];
+ const blockTexts = texts.filter(e => { const d = getComputedStyle(e).display; return d !== 'inline' && d !== 'contents'; });
+ const tres = blockTexts.map(e => [e, e.getBoundingClientRect()]);
+ for (let i = 0; i < tres.length; i++) for (let j = i + 1; j < tres.length; j++) {
+   const a = tres[i][0], b = tres[j][0], ra = tres[i][1], rb = tres[j][1];
+   if (a.contains(b) || b.contains(a)) continue;
+   if (ra.left < rb.right - 2 && rb.left < ra.right - 2 && ra.top < rb.bottom - 2 && rb.top < ra.bottom - 2)
+     textOverlaps.push(a.textContent.trim().slice(0, 15) + ' / ' + b.textContent.trim().slice(0, 15));
+ }
  return {scaled, small: small.slice(0, 5), outside: out.slice(0, 5), scrollX,
          spillX: spillX.slice(0, 5), taps: taps.slice(0, 5), oneCol, ranksCols, bands,
-         cut: cut.slice(0, 5), clipped: clipped.slice(0, 5), w: innerWidth, h: innerHeight};
+         cut: cut.slice(0, 5), clipped: clipped.slice(0, 5), overlaps: overlaps.slice(0, 5),
+         textOverlaps: textOverlaps.slice(0, 5), w: innerWidth, h: innerHeight};
 }""".replace("__MIN__", str(COMPACT_MIN_PX))
 
 
@@ -294,6 +320,8 @@ def assert_compact(page, errors: list[str]) -> None:
     assert all(b["sw"] <= b["cw"] + 1 and not b["overlap"] for b in r["bands"]), f"帯の横はみ出し・目盛りの重なり: {r['bands']}"
     assert r["cut"] == [], f"文字が切れている: {r['cut']}"
     assert r["clipped"] == [], f"文字が縦に見切れている: {r['clipped']}"
+    assert r["overlaps"] == [], f"タイル・グラフの要素が重なっている: {r['overlaps']}"
+    assert r["textOverlaps"] == [], f"文字どうしが重なっている: {r['textOverlaps']}"
     assert errors == []
 
 

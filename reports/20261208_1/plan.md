@@ -375,3 +375,19 @@ python -m pytest tests/frontline
 - `python -m pytest tests/frontline -q`: **566 passed**。
 - wide 比較: 直前の `a9e0321` と68組。`.goal` / `.ko` / `.band` を含む要素矩形は全一致。ピクセル差は再撮影ノイズのみ [Observed]。
 - 実機 iPhone は未検査（ユーザーが確認する）。
+
+---
+
+## 15. 6回目: 全ルール・全言語の compact 見直し（2026-12-08、台湾ユーザーの報告）
+
+- 報告: 砕氷戦（zh-hans / zh-hant）で、アイスドトームリスの「200 情報值」と「同時最多…」が重なっていた。
+- 原因: compact の `.events.wide .ev` が 48px のアイコン列のまま grid で、`.big` が列幅を超えて `.ln` と重なっていた。日本語版でも同じ状態だった。
+- 修正: compact では `.events.wide .ev` を縦積み（アイコン+名前 → 数値 → 説明）にした。
+- 検査の拡張:
+  - compact の全ページを全言語・全ルール（triumph が無い言語を除く）＋出典で検査（390×844 で56ページ）。
+  - 他の compact 領域も ja の全ルール＋en/zh-hant の代表ページで検査。
+  - `.ev` / `.rk` の直接の子、拠点グラフのラベル、可視のブロック文字同士の重なりを検出。区間・天候の縦の見切れも検出。
+- ヘッダ: 勝利条件の説明が長い言語では KO を横に置くと説明が細く折れすぎるため、自然に収まるときだけ横、収まらないときは次行（`.goal { min-width: 50% }`）。日本語は横。
+- `python -m pytest tests/frontline -q`: **620 passed**。
+- wide 比較: 直前の `8c75364` と68組。要素矩形・ピクセルとも差分 0 [Observed]。
+- 実機 iPhone は未検査（ユーザーが確認する）。
