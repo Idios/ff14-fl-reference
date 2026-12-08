@@ -418,16 +418,21 @@ def test_compact_common_order(browser) -> None:
 
 
 def test_compact_nav_moves_below_content(browser) -> None:
-    """ルール切替のタブは本文の下（フッタの前）に移り、ヘッダから消える。切替は動く。"""
+    """タブと「ジョブ補正・出典・データ」の行は本文の下（フッタの前）に移る。切替は動く。"""
     ctx, page, errors = open_page(browser, "ja/index.html", *COMPACT_VIEWPORTS[0])
     try:
         s = page.evaluate("""() => {
             const panel = document.querySelector('.panel:not([hidden])');
             const nav = panel.querySelector('.nav');
+            const meta = panel.querySelector('.meta');
+            const ftr = panel.querySelector('.ftr');
+            const navbox = panel.querySelector('.hdr .navbox');
             const main = panel.querySelector('.main');
-            return {parentPanel: nav.parentElement === panel,
-                    beforeFooter: nav.nextElementSibling === panel.querySelector('.ftr'),
-                    headerEmpty: !panel.querySelector('.hdr .navbox .nav'),
+            return {navInPanel: nav.parentElement === panel,
+                    metaInPanel: meta.parentElement === panel,
+                    navBeforeMeta: nav.nextElementSibling === meta,
+                    metaBeforeFooter: meta.nextElementSibling === ftr,
+                    navboxEmpty: navbox.children.length === 0 && getComputedStyle(navbox).display === 'none',
                     belowMain: nav.getBoundingClientRect().top >= main.getBoundingClientRect().bottom};
         }""")
         assert all(s.values()), s
@@ -442,16 +447,17 @@ def test_compact_nav_moves_below_content(browser) -> None:
 
 
 def test_wide_nav_stays_in_header(browser) -> None:
-    """wide ではルール切替のタブは従来どおりヘッダ（ジョブ補正・出典の前）にある。"""
+    """wide ではタブとメタの行は従来どおりヘッダ（nav → meta の順）にある。"""
     ctx, page, errors = open_page(browser, "ja/seize/index.html", 1920, 945, 1.0)
     try:
         s = page.evaluate("""() => {
             const nav = document.querySelector('.panel:not([hidden]) .nav');
             const navbox = nav.parentElement;
-            return {inNavbox: navbox.classList.contains('navbox'),
-                    beforeMeta: nav.nextElementSibling === navbox.querySelector('.meta')};
+            const meta = navbox.querySelector('.meta');
+            return {inNavbox: nav.parentElement === navbox && meta.parentElement === navbox,
+                    navBeforeMeta: nav.nextElementSibling === meta};
         }""")
-        assert s["inNavbox"] and s["beforeMeta"], s
+        assert s["inNavbox"] and s["navBeforeMeta"], s
         assert errors == []
     finally:
         ctx.close()

@@ -351,3 +351,14 @@ python -m pytest tests/frontline
 - `python -m pytest tests/frontline -q`: **565 passed**。
 - wide 比較: 直前の `3283ce8` と 68組（全7言語 × 主要5ページ × 2領域）。`.navbox` / `.nav` / `.meta` を含む要素矩形は全一致。ピクセル差は同一ページの再撮影でも出る描画ノイズのみ [Observed]。
 - 実機 iPhone は未検査（ユーザーが確認する）。
+
+---
+
+## 13. 4回目: メタの行も下へ（2026-12-08）
+
+- compact では `.nav` と `.meta`（ジョブ補正・出典・データ）を、`.main` の後ろ・フッタの前へ **nav → meta** の順で移す。空になった `.navbox` は `:empty` で隠す。
+- wide では `.navbox` に nav → meta の順で戻す。
+- テスト: compact で「両方がパネル直下・nav → meta → フッタ・navbox 非表示」、wide で「両方が `.navbox` 内・nav → meta」。
+- `python -m pytest tests/frontline -q`: **565 passed**。
+- wide 比較: 直前の `b479f23` と68組。`.navbox` / `.nav` / `.meta` を含む要素矩形は全一致。ピクセル差は再撮影ノイズのみ [Observed]。
+- 実機 iPhone は未検査（ユーザーが確認する）。

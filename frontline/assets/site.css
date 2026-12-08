@@ -348,6 +348,8 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
   #stage .nav { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
   /* ルール切替のタブは本文の下（フッタの前）に移す（JS の syncNav）。上との区切りを付ける */
   #stage .panel > .nav { margin: 12px 0 4px; padding-top: 10px; border-top: 2px solid var(--line); }
+  #stage .panel > .meta { margin: 0 0 8px; }
+  #stage .hdr .navbox:empty { display: none; }
   #stage .nav a, #stage .meta a {
     display: inline-flex; align-items: center;
     padding: 8px 12px; min-height: 44px;  /* タップ領域 */
