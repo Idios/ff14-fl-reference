@@ -4,6 +4,8 @@
 - 決定: 韓国版の起点を **2026-12-09（外縁遺跡群）** として台帳に足し（`COM-ROT-ANCHOR-KO`）、韓国語ページの「今日」の印と自動選択を出す（`TODAY_LANGS` に `ko`）。
 - 関連: [保守スキル](../../.agents/skills/frontline-maintenance/SKILL.md)、`frontline/data/ledger/common.md`、`frontline/tools/build.py`、[導出スクリプト](check_rotation.py)。
 
+> **2026-12-10 追記**: 12/10＝オンサル・ハカイル と韓国版プレイヤーから申告があり、ユーザーが「信用する」と判断した。起点（12/9）は変わらず、確かめた範囲が 12/7〜10 の4日に伸びた。12/11 以降は引き続き推定。下の「2026-12-10 の追記」を見る。以下の本文は 2026-12-08 時点の記録。
+
 ## 尺度規約（比較の前に宣言する）
 
 | 軸 | 規約 |
@@ -21,7 +23,7 @@
 
 ## 導出（台帳から計算）
 
-`python reports/20261208_2/check_rotation.py` の出力:
+`python reports/20261208_2/check_rotation.py` の出力（2026-12-08 時点。当時は 12/07〜09 まで）:
 
 ```text
 ja: 起点 2026-04-29 = secure / 周期 8日 seize→shatter→naadam→triumph→seize→secure→naadam→triumph
@@ -71,3 +73,25 @@ ko: 起点 2026-12-09 = secure / 周期 8日 seize→shatter→naadam→triumph�
 - `python -m ruff check`（変更した Python） → All checks passed
 
 2ラウンド目の査読はしていない（今回の変更は台帳1行と言語別の行の選択だけで、独立した査読者を置いていない）。
+
+## 2026-12-10 の追記（4日目）
+
+- [Observed] 韓国版プレイヤーの申告（ユーザー経由、2026-12-10）: 2026-12-10 はオンサル・ハカイル。ユーザーが「信用する」と判断した（2026-12-10）。
+- [Observed] 台帳の起点（12/9＝外縁遺跡群）から数えると 12/10 はオンサル・ハカイルで、申告と一致する。確かめた範囲は 12/7〜10 の4日になった（12/9→12/10 の遷移も公式の8日周期と一致）。
+- 起点・周期の順序は変えない。12/11 以降は日本版の公式の順序からの推定のまま（等級は未確認。1系統の伝聞）。
+- 更新: 台帳のコメント・出典（`IG-ROT-KO`）、ゲーム内確認リスト、公開 README（4日分）、テスト（12/10 の検査を追加）。
+- 検証: `check_rotation.py` の出力（下）、`pytest tests/frontline` → 全件通過（手元の作業ツリーで 642 件。未コミットの横向き2列の検査を含む）、`build.py --check` → 生成物は最新。
+
+```text
+ja: 起点 2026-04-29 = secure / 周期 8日 seize→shatter→naadam→triumph→seize→secure→naadam→triumph
+  2026-12-07: triumph
+  2026-12-08: seize
+  2026-12-09: secure
+  2026-12-10: naadam
+ko: 起点 2026-12-09 = secure / 周期 8日 seize→shatter→naadam→triumph→seize→secure→naadam→triumph
+  2026-12-07: triumph
+  2026-12-08: seize
+  2026-12-09: secure
+  2026-12-10: naadam
+起点の差: 224日（周期 8日で割った余り 0）
+```

@@ -669,6 +669,7 @@ def jst_ms(y: int, mo: int, d: int, hh: int = 12, mm: int = 0, ss: int = 0) -> i
         ("ko", jst_ms(2026, 12, 7), "triumph"),
         ("ko", jst_ms(2026, 12, 8), "seize"),
         ("ko", jst_ms(2026, 12, 9), "secure"),
+        ("ko", jst_ms(2026, 12, 10), "naadam"),
     ],
 )
 def test_today_rule(browser, lang: str, when: int, rule: str) -> None:

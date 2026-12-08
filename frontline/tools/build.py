@@ -47,7 +47,7 @@ RULE_ORDER = ["secure", "seize", "shatter", "naadam", "triumph"]
 # 7.5 で追加された演習戦（triumph）がまだ無い。確認できるまで、その言語ではページもタブも出さない。
 RULES_BY_LANG = {"zh-hant": ["secure", "seize", "shatter", "naadam"]}
 
-# 「今日」の印と自動選択を出す言語。日本版と韓国版は位相を確認済み（韓国版は 2026-12-07〜09 の申告。
+# 「今日」の印と自動選択を出す言語。日本版と韓国版は位相を確認済み（韓国版は 2026-12-07〜10 の申告。
 # COM-ROT-ANCHOR-KO）。zh-hans は位相が未確認、zh-hant は周期自体が違う（7.5 未実装）ため出さない。
 TODAY_LANGS = {"ja", "en", "de", "fr", "ko"}
 

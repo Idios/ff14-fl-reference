@@ -1,6 +1,7 @@
 """韓国版の起点（COM-ROT-ANCHOR-KO）の採否を、判定の記録に書く。
 
-2026-12-08 のユーザーの指示（韓国版プレイヤーの申告を採用する）を記録する。
+2026-12-08 のユーザーの指示と、2026-12-10 の追確認（12-10＝オンサル・ハカイル。
+ユーザーが信用すると判断）を記録する。値（2026-12-09）は変わらない。
 使い方: python reports/20261208_2/record_judgment.py
 """
 
@@ -22,16 +23,22 @@ def main() -> int:
         print("COM-ROT-ANCHOR-KO が台帳にない")
         return 2
     old = rows.get("COM-ROT-ANCHOR-KO")
-    if old and old["採否"] == "○" and old["判定時の値"] == row.value:
+    want = {
+        "採否": "○",
+        "判定時の値": row.value,
+        "判定日": "2026-12-10",
+        "判定のもと": "ユーザーの指示（会話。韓国版プレイヤーの申告 2026-12-07〜10）",
+    }
+    if old and all(old[k] == v for k, v in want.items()):
         print("判定の記録は最新（変更なし）")
         return 0
     print(
         ledger.record_judgment(
             "COM-ROT-ANCHOR-KO",
-            "○",
-            row.value,
-            "2026-12-08",
-            "ユーザーの指示（会話。韓国版プレイヤーの申告 2026-12-07〜09）",
+            want["採否"],
+            want["判定時の値"],
+            want["判定日"],
+            want["判定のもと"],
         )
     )
     return 0

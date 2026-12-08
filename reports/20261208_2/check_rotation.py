@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "frontline" / "tools"))
 import build  # noqa: E402
 
-OBSERVED = [date(2026, 12, 7), date(2026, 12, 8), date(2026, 12, 9)]
+OBSERVED = [date(2026, 12, 7), date(2026, 12, 8), date(2026, 12, 9), date(2026, 12, 10)]
 
 
 def main() -> int:
