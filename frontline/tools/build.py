@@ -461,6 +461,7 @@ def common_column(d: Data, prefix: str) -> str:
         bh_table,
         sub=H("戦闘不能: {0}", c2.t("COM-BH-DEATH")),
         badge=c2.badge(),
+        cls="bhcard",
     )
 
     # 自分のジョブ（選んだジョブだけ表示。選ぶまでは選択欄を出す）
@@ -639,7 +640,42 @@ JS = """<script>
     document.documentElement.style.setProperty('--scale', s);
   }
   addEventListener('resize', fit);
-  (WIDE.addEventListener ? WIDE.addEventListener('change', fit) : WIDE.addListener(fit));
+  // compact では「〜のしかた」の補足カードを、共通の欄の後ろに移して畳む。
+  // wide では元の位置（ルールの欄の末尾）に戻し、常に開いた通常のカードにする。
+  function syncRefs() {
+    var wide = WIDE.matches;
+    document.querySelectorAll('.main').forEach(function (main) {
+      var rule = main.querySelector('.col.rule'), common = main.querySelector('.col.common'),
+          ref = main.querySelector('.card.ref');
+      if (!rule || !common || !ref) return;
+      if (wide) {
+        if (ref.parentNode !== rule || ref.nextElementSibling !== null) rule.appendChild(ref);
+      } else if (ref.previousElementSibling !== common) {
+        common.after(ref);
+      }
+      var h2 = ref.querySelector('h2');
+      if (!h2) return;
+      if (wide) {
+        ref.classList.remove('closed');
+        h2.removeAttribute('role'); h2.removeAttribute('tabindex'); h2.removeAttribute('aria-expanded');
+        h2.onclick = null; h2.onkeydown = null;
+      } else {
+        ref.classList.add('closed');
+        h2.setAttribute('role', 'button');
+        h2.tabIndex = 0;
+        h2.setAttribute('aria-expanded', 'false');
+        h2.onclick = function () {
+          var closed = ref.classList.toggle('closed');
+          h2.setAttribute('aria-expanded', String(!closed));
+        };
+        h2.onkeydown = function (e) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); h2.click(); }
+        };
+      }
+    });
+  }
+  function sync() { fit(); syncRefs(); }
+  (WIDE.addEventListener ? WIDE.addEventListener('change', sync) : WIDE.addListener(sync));
   fit();
   var TODAY = __TODAY_ENABLED__, CYCLE = __CYCLE__, ANCHOR = __ANCHOR__, ANCHOR_RULE = __ANCHOR_RULE__;
   function todayRule() {
@@ -698,6 +734,7 @@ JS = """<script>
   document.querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { toggle(b.dataset.pick); }); });
   document.querySelectorAll('.jobtable tr[data-job]').forEach(function (tr) { tr.addEventListener('click', function () { toggle(tr.dataset.job); }); });
   paint();
+  syncRefs();
   document.querySelectorAll('[data-lang]').forEach(function (a) {
     a.addEventListener('click', function () { try { localStorage.setItem('fl-lang', a.dataset.lang); } catch (e) {} });
   });

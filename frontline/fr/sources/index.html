@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sources – Aide-mémoire du Front</title><link rel="stylesheet" href="../../assets/site.css?v=c703f6ce42"><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "09ea8c24274f4e4e9434606ca7e08115"}'></script></head><body class="scroll"><svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sources – Aide-mémoire du Front</title><link rel="stylesheet" href="../../assets/site.css?v=aa387e5035"><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "09ea8c24274f4e4e9434606ca7e08115"}'></script></head><body class="scroll"><svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
   <radialGradient id="gd-body" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#5a6372"/><stop offset=".55" stop-color="#262b33"/><stop offset="1" stop-color="#0f1115"/></radialGradient>
   <radialGradient id="gd-body-gold" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#d9a21b"/><stop offset="1" stop-color="#7a5200"/></radialGradient>
@@ -132,7 +132,42 @@
     document.documentElement.style.setProperty('--scale', s);
   }
   addEventListener('resize', fit);
-  (WIDE.addEventListener ? WIDE.addEventListener('change', fit) : WIDE.addListener(fit));
+  // compact では「〜のしかた」の補足カードを、共通の欄の後ろに移して畳む。
+  // wide では元の位置（ルールの欄の末尾）に戻し、常に開いた通常のカードにする。
+  function syncRefs() {
+    var wide = WIDE.matches;
+    document.querySelectorAll('.main').forEach(function (main) {
+      var rule = main.querySelector('.col.rule'), common = main.querySelector('.col.common'),
+          ref = main.querySelector('.card.ref');
+      if (!rule || !common || !ref) return;
+      if (wide) {
+        if (ref.parentNode !== rule || ref.nextElementSibling !== null) rule.appendChild(ref);
+      } else if (ref.previousElementSibling !== common) {
+        common.after(ref);
+      }
+      var h2 = ref.querySelector('h2');
+      if (!h2) return;
+      if (wide) {
+        ref.classList.remove('closed');
+        h2.removeAttribute('role'); h2.removeAttribute('tabindex'); h2.removeAttribute('aria-expanded');
+        h2.onclick = null; h2.onkeydown = null;
+      } else {
+        ref.classList.add('closed');
+        h2.setAttribute('role', 'button');
+        h2.tabIndex = 0;
+        h2.setAttribute('aria-expanded', 'false');
+        h2.onclick = function () {
+          var closed = ref.classList.toggle('closed');
+          h2.setAttribute('aria-expanded', String(!closed));
+        };
+        h2.onkeydown = function (e) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); h2.click(); }
+        };
+      }
+    });
+  }
+  function sync() { fit(); syncRefs(); }
+  (WIDE.addEventListener ? WIDE.addEventListener('change', sync) : WIDE.addListener(sync));
   fit();
   var TODAY = true, CYCLE = ["seize", "shatter", "naadam", "triumph", "seize", "secure", "naadam", "triumph"], ANCHOR = [2026, 4, 29], ANCHOR_RULE = "secure";
   function todayRule() {
@@ -191,6 +226,7 @@
   document.querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { toggle(b.dataset.pick); }); });
   document.querySelectorAll('.jobtable tr[data-job]').forEach(function (tr) { tr.addEventListener('click', function () { toggle(tr.dataset.job); }); });
   paint();
+  syncRefs();
   document.querySelectorAll('[data-lang]').forEach(function (a) {
     a.addEventListener('click', function () { try { localStorage.setItem('fl-lang', a.dataset.lang); } catch (e) {} });
   });

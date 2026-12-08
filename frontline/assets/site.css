@@ -331,19 +331,19 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
     min-height: 100svh;
     padding: 0 max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-right));
   }
-  /* 見出しは折り返して縦に積む */
-  #stage .hdr { flex-wrap: wrap; gap: 8px 16px; padding: 10px 0; }
+  /* 見出しは折り返して縦に積む。最初の画面に本文を多く入れるため、余白と大きさを詰める */
+  #stage .hdr { flex-wrap: wrap; gap: 6px 14px; padding: 6px 0 8px; }
   #stage .title { flex: 1 1 100%; }
-  #stage .title .badge { width: 52px; height: 52px; }
-  #stage .title h1 { font-size: 26px; white-space: normal; line-height: 1.15; }
+  #stage .title .badge { width: 44px; height: 44px; }
+  #stage .title h1 { font-size: 22px; white-space: normal; line-height: 1.15; }
   #stage .title h1 small { display: block; margin-left: 0; font-size: var(--fs-min); }
   #stage .today { font-size: var(--fs-min); }
   #stage .goal { gap: 8px; }
-  #stage .goal .gnum { font-size: 44px; }
+  #stage .goal .gnum { font-size: 36px; }
   #stage .goal .gcap { font-size: var(--fs-min); }
   #stage .ko { flex-wrap: wrap; }
   #stage .ko .k { padding: 2px 8px 4px; }
-  #stage .ko .k .v { font-size: var(--fs-xl); }
+  #stage .ko .k .v { font-size: 22px; }
   #stage .navbox { margin-left: 0; width: 100%; align-items: stretch; gap: 8px; }
   #stage .nav { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
   #stage .nav a, #stage .meta a {
@@ -358,11 +358,18 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
   #stage .card { padding: 10px 12px 12px; }
   #stage .card h2 { font-size: 20px; white-space: normal; flex-wrap: wrap; margin-bottom: 8px; }
   #stage .card h2 .sub { white-space: normal; overflow: visible; }
-  /* ランクのタイル */
-  #stage .ranks { grid-template-columns: 1fr; gap: 10px; }
-  #stage .rk { grid-template-columns: 88px minmax(0, 1fr); padding: 8px 10px; }
-  #stage .rk .shape { width: 88px; height: 88px; }
-  #stage .rk .tot, #stage .rk .ln { white-space: normal; }
+  /* ランクのタイルは、スマホでも3つを横に並べて比べられるようにする */
+  #stage .ranks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #stage .rk { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 8px 4px; row-gap: 2px; }
+  #stage .rk .shape { grid-row: auto; width: 56px; height: 56px; }
+  #stage .rk .tot { text-align: center; }
+  #stage .rk .tot .v { font-size: 30px; }
+  #stage .rk .tot small { display: block; margin-left: 0; }
+  #stage .rk .tot .ex { display: block; margin-left: 0; }
+  #stage .rk .ln { text-align: center; white-space: normal; font-size: var(--fs-min); line-height: 1.15; }
+  #stage .rk .ln small { display: block; margin-left: 0; }
+  /* 独語などの長い語を、タイルの幅で折り返す */
+  #stage .rk, #stage .rk .tot, #stage .rk .ln { overflow-wrap: anywhere; }
   /* 拠点の棒グラフは、ラベルを潰さずに横スクロール */
   #stage .bases { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 72px; }
   #stage .card .bases + * { margin-top: 0; }
@@ -390,6 +397,17 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
   #stage .rules.c2 { grid-template-columns: 1fr; }
   #stage .flow { grid-template-columns: 1fr; gap: 18px; }
   #stage .flow .st + .st::before { content: "↓"; left: 50%; top: -11px; transform: translate(-50%, -50%); }
+  /* 共通の欄。スマホではリミットゲージ → ジョブ補正 → 戦意高揚の順にする */
+  #stage .col.common > .card { order: 1; }
+  #stage .col.common > .card.myjobs { order: 2; }
+  #stage .col.common > .card.bhcard { order: 3; }
+  /* 「〜のしかた」は補足。共通の欄の後ろに移し、見出しを押すと開く（初期は閉じる） */
+  #stage .main > .card.ref { margin-top: 12px; }
+  #stage .card.ref h2 { margin-bottom: 0; min-height: 44px; align-items: center; cursor: pointer; }
+  #stage .card.ref h2::after { content: "▸"; margin-left: auto; padding-left: 8px; font-size: var(--fs-min); color: var(--text-3); }
+  #stage .card.ref:not(.closed) h2 { margin-bottom: 8px; }
+  #stage .card.ref:not(.closed) h2::after { content: "▾"; }
+  #stage .card.ref.closed > :not(h2) { display: none; }
   /* 共通の欄 */
   #stage .lbrank { gap: 6px; }
   #stage .lbrank .t { padding: 2px 6px; }

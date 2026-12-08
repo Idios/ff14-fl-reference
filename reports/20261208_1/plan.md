@@ -289,7 +289,7 @@ python -m pytest tests/frontline
 
 - `frontline/tools/build.py`: 境界の定数（`DESIGN_MIN_FONT` / `COMPACT_MIN_FONT` / `WIDE_MIN_W` / `WIDE_MIN_H`）、`fit()` の compact 分岐、`matchMedia` の change 購読、タブ切替時の先頭スクロール、viewport meta、`hscroll` ラッパー（戦意高揚の表・残り時間の帯・ジョブ補正の表）。
 - `frontline/assets/site.css`: 末尾の `@media not all and (min-width: 1280px) and (min-height: 608px)`。wide の宣言は変更していない。
-- `tests/frontline/`: `MEASURE_COMPACT`、compact 69件（全言語の縦 31、代表ページの他領域 25、境界 6、機能 3、変異 4）、境界値の一致テスト。
+- `tests/frontline/`: `MEASURE_COMPACT`、compact 73件（全言語の縦 31、代表ページの他領域 25、境界 6、入口 1、機能 5、変異 5）＋ wide の補足カード検査1件、境界値の一致テスト。
 - `frontline/README.md`、`.agents/skills/frontline-maintenance/SKILL.md` 規約10。
 
 ### 実行した検査と結果
@@ -299,7 +299,8 @@ python -m pytest tests/frontline
 | `python frontline/tools/build.py` | 63ファイルを生成 |
 | `python frontline/tools/build.py --check` | 生成物は最新 |
 | `python -m pytest tests/frontline/test_build.py -q` | 66 passed |
-| `python -m pytest tests/frontline/test_pages.py -q` | 492 passed（wide 4領域 × 全言語・全ページを含む） |
+| `python -m pytest tests/frontline/test_pages.py -q` | 497 passed（wide 4領域 × 全言語・全ページを含む） |
+| `python -m pytest tests/frontline -q` | 563 passed |
 | `python -m ruff check frontline/tools/build.py tests/frontline/test_pages.py` | 0 |
 
 `tests/frontline/test_build.py:637` の PIE810 は今回の差分の外にある既存の指摘。
@@ -315,3 +316,27 @@ python -m pytest tests/frontline
 - 幅1280px以上かつ高さ608px以上が wide、それ以外が compact。
 - compact では `.nav` / `.bases` / `.band` / `.hscroll` の中だけ横スクロールできる。ページ全体は横スクロールしない。
 - 1025〜1279px の PC ウィンドウは compact（1列）。
+
+---
+
+## 11. 2回目: スマホの優先順位と折り畳み（2026-12-08、iPhone 実機のスクリーンショットを受けて）
+
+### 変えたこと
+
+- ランクのタイルを compact でも **3列**にし、B/A/S の点数を横並びで比べられるようにした。
+- 見出しの余白・文字（バッジ・目標・撃破）を詰め、最初の画面に「トゥームリスの点数」と「タイムライン」の頭が入りやすくした。
+- compact の並びを **ルールのカード → 共通の欄（リミットゲージ → ジョブ補正 → 戦意高揚）→ 補足** にした。
+- 補足の「占拠のしかた」「契約のしかた」は共通の欄の後ろに移し、見出しを押すと開く折り畳みにした（初期は閉じる）。wide は従来どおりルールの欄の末尾・常に開く。
+- JS `syncRefs()` が compact のときだけ DOM を移し、wide では元に戻す。wide の CSS と DOM の並びは変えない。
+
+### 検証
+
+- `python -m pytest tests/frontline -q`: **563 passed**。
+- wide の比較: 直前のコミット `a651ab2` と、全7言語 × `index` / `secure` / `triumph` / `jobs` / `sources` × 1920×945・1536×801 の **68組**。要素矩形は全一致。ピクセル差は同一ページの再撮影でも出る描画ノイズ（最大1〜10/255、数百px）のみ [Observed]。
+- iPhone 実機は未検査（ユーザーが確認する）。
+
+### 対象外・判断
+
+- `triumph` の「制圧のしかた」は点数タイルと同じカード内にあるため、分離せず折り畳まない（wide の構成を変えないため）。
+- `shatter` の「2Dマップでの表示」はタイムラインのカード内。分離しない。
+- 折り畳みは compact に入ったとき初期は閉じる。同じモード内のリサイズでは、ユーザーが開いた状態を保持する（`matchMedia` の change のときだけ閉じ直す）。

@@ -157,12 +157,12 @@ MEASURE_COMPACT = """() => {
  const main = panel.querySelector('main');
  const ms = getComputedStyle(main);
  const oneCol = ms.display === 'block' || ms.gridTemplateColumns === 'none' || ms.gridTemplateColumns.split(' ').length <= 1;
- const oneColCards = [...panel.querySelectorAll('.ranks')].every(r => getComputedStyle(r).gridTemplateColumns.split(' ').length <= 1);
+ const ranksCols = [...panel.querySelectorAll('.ranks')].map(r => getComputedStyle(r).gridTemplateColumns.split(' ').length);
  // 「…」で切れている文字
  const cut = [...panel.querySelectorAll('.sub, .wx, .seg, .chip, .st')].filter(shown)
                .filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim().slice(0, 30));
  return {scaled, small: small.slice(0, 5), outside: out.slice(0, 5), scrollX,
-         spillX: spillX.slice(0, 5), taps: taps.slice(0, 5), oneCol, oneColCards,
+         spillX: spillX.slice(0, 5), taps: taps.slice(0, 5), oneCol, ranksCols,
          cut: cut.slice(0, 5), w: innerWidth, h: innerHeight};
 }""".replace("__MIN__", str(COMPACT_MIN_PX))
 
@@ -280,7 +280,7 @@ def assert_compact(page, errors: list[str]) -> None:
     assert r["small"] == [], f"文字が小さい（{COMPACT_MIN_PX} CSS px 未満）: {r['small']}"
     assert r["taps"] == [], f"タップ領域が小さい（44px 未満）: {r['taps']}"
     assert r["oneCol"], "本体が1列になっていない"
-    assert r["oneColCards"], "ランクのタイルが1列になっていない"
+    assert all(c == 3 for c in r["ranksCols"]), f"ランクのタイルが3列でない: {r['ranksCols']}"
     assert r["cut"] == [], f"文字が切れている: {r['cut']}"
     assert errors == []
 
@@ -356,6 +356,91 @@ def test_compact_job_picker(browser) -> None:
         }""")
         assert r["shown"] and r["h"] >= 44, r
         assert errors == []
+    finally:
+        ctx.close()
+
+
+REF_STATE = """() => {
+  const main = document.querySelector('.panel:not([hidden]) .main');
+  const ref = main.querySelector('.card.ref');
+  if (!ref) return null;
+  const h2 = ref.querySelector('h2');
+  const body = ref.querySelector('.rules');
+  const common = main.querySelector('.col.common');
+  return {
+    last: main.lastElementChild === ref,
+    inRule: !!ref.closest('.col.rule'),
+    afterCommon: ref.previousElementSibling === common,
+    ruleLast: !!ref.closest('.col.rule') && ref.closest('.col.rule').lastElementChild === ref,
+    closed: ref.classList.contains('closed'),
+    bodyHidden: !body || getComputedStyle(body).display === 'none' || body.getBoundingClientRect().height === 0,
+    expanded: h2.getAttribute('aria-expanded'),
+    role: h2.getAttribute('role'),
+  };
+}"""
+
+
+@pytest.mark.parametrize("rel", ["ja/seize/index.html", "ja/naadam/index.html"])
+def test_compact_reference_is_last_and_collapsed(browser, rel: str) -> None:
+    """補足の「〜のしかた」は共通の欄の後ろに移り、最初は閉じている。押すと開く。"""
+    ctx, page, errors = open_page(browser, rel, *COMPACT_VIEWPORTS[0])
+    try:
+        s = page.evaluate(REF_STATE)
+        assert s is not None
+        assert s["last"] and s["afterCommon"] and not s["inRule"], s
+        assert s["closed"] and s["bodyHidden"], s
+        assert s["expanded"] == "false" and s["role"] == "button", s
+        page.click(".panel:not([hidden]) .card.ref h2")
+        s2 = page.evaluate(REF_STATE)
+        assert not s2["closed"] and not s2["bodyHidden"], s2
+        assert s2["expanded"] == "true", s2
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_compact_common_order(browser) -> None:
+    """共通の欄は、リミットゲージ → ジョブ補正 → 戦意高揚の順に見える。"""
+    ctx, page, errors = open_page(browser, "ja/secure/index.html", *COMPACT_VIEWPORTS[0])
+    try:
+        tops = page.evaluate("""() => {
+            const c = document.querySelector('.panel:not([hidden]) .col.common');
+            const cards = [...c.querySelectorAll(':scope > .card')];
+            const find = cls => cards.find(e => e.classList.contains(cls));
+            return {lb: cards[0].getBoundingClientRect().top,
+                    jobs: find('myjobs').getBoundingClientRect().top,
+                    bh: find('bhcard').getBoundingClientRect().top};
+        }""")
+        assert tops["lb"] < tops["jobs"] < tops["bh"], tops
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_wide_reference_unchanged(browser) -> None:
+    """wide では補足カードはルールの欄の末尾にあり、閉じていない（従来どおり）。"""
+    ctx, page, errors = open_page(browser, "ja/seize/index.html", 1920, 945, 1.0)
+    try:
+        s = page.evaluate(REF_STATE)
+        assert s["inRule"] and s["ruleLast"], s
+        assert not s["closed"] and not s["bodyHidden"], s
+        assert s["expanded"] is None and s["role"] is None, s
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_compact_ref_checker_detects_wrong_placement(browser) -> None:
+    """変異テスト: 補足カードをルールの欄へ戻すと、位置の検査が見つける。"""
+    ctx, page, _ = open_page(browser, "ja/seize/index.html", *COMPACT_VIEWPORTS[0])
+    try:
+        assert page.evaluate(REF_STATE)["last"]
+        page.evaluate("""() => {
+            const main = document.querySelector('.panel:not([hidden]) .main');
+            main.querySelector('.col.rule').appendChild(main.querySelector('.card.ref'));
+        }""")
+        s = page.evaluate(REF_STATE)
+        assert not s["last"] and s["inRule"]
     finally:
         ctx.close()
 

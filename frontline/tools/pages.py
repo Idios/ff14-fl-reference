@@ -248,6 +248,7 @@ def seize(d: Data, prefix: str) -> str:
             co.t("NAA-CLAIM-GUARDIAN"),  # PvP 全般の規則（オブジェクトにアクセス中）。行は終節戦の台帳にある
         ]),
         badge=co.badge(),
+        cls="ref",
     )
     return tomes + timing + rules
 
@@ -379,6 +380,7 @@ def naadam(d: Data, prefix: str) -> str:
         bullets([co.t("NAA-WARN-NOTICE"), co.t("NAA-STATE-WARN"), co.t("NAA-CLAIM-INTERRUPT"), co.t("NAA-CLAIM-LOCK"),
                  co.t("NAA-CLAIM-LOOK"), co.t("NAA-RANK-CENTER"), co.t("NAA-TIME-TREND"), co.t("NAA-CLAIM-GUARDIAN")]),
         badge=co.badge(),
+        cls="ref",
     )
     return lands + timing + rules
 
