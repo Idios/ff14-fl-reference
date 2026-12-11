@@ -484,7 +484,8 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
   body.entry .entry-langs a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; font-size: var(--fs-min); }
 }
 
-/* compact の横向きは、本体を2列にして縦スクロールを減らす（スマホ横・タブレット横）。
+/* compact の横向きは PC と同じ並びにし、本体を2列にして縦スクロールを減らす（スマホ横・タブレット横）。
+   タブ・メタはヘッダに残し、補足は折り畳まず、共通の欄は DOM の順にする。
    2列が窮屈にならない幅に限る（下限は build.py の COMPACT_LANDSCAPE_MIN_W）。
    compact には「幅が足りない」場合と「高さが足りない」場合があるので、条件を2つに分けて書く。
    ジョブ補正・出典のページ（.main.one）は表が広いので1列のまま。 */
@@ -496,8 +497,16 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
     align-items: start;
   }
   #stage .main:not(.one) > .col + .col { margin-top: 0; }
-  /* 補足カードは2列の下に全幅で置く */
-  #stage .main:not(.one) > .card.ref { grid-column: 1 / -1; margin-top: 0; }
+  /* PC と同じ並び: 共通の欄は DOM の順（リミットゲージ → 戦意高揚 → ジョブ補正）、補足は折り畳まない */
+  #stage .col.common > .card { order: 0; }
+  #stage .col.common > .card.bhcard { order: 0; }
+  #stage .col.common > .card.myjobs { order: 0; }
+  #stage .card.ref h2 { min-height: 0; cursor: auto; }
+  #stage .card.ref:not(.closed) h2::after { content: none; }
+  /* タブとメタはヘッダに残し、右寄せにする（JS の syncNav） */
+  #stage .navbox { width: auto; max-width: 100%; margin-left: auto; align-items: flex-end; }
+  #stage .nav { flex-wrap: wrap; justify-content: flex-end; overflow: visible; }
+  #stage .meta { justify-content: flex-end; }
 }
 @media (min-width: 1280px) and (max-height: 607px) and (orientation: landscape) {
   #stage .main:not(.one) {
@@ -507,5 +516,12 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
     align-items: start;
   }
   #stage .main:not(.one) > .col + .col { margin-top: 0; }
-  #stage .main:not(.one) > .card.ref { grid-column: 1 / -1; margin-top: 0; }
+  #stage .col.common > .card { order: 0; }
+  #stage .col.common > .card.bhcard { order: 0; }
+  #stage .col.common > .card.myjobs { order: 0; }
+  #stage .card.ref h2 { min-height: 0; cursor: auto; }
+  #stage .card.ref:not(.closed) h2::after { content: none; }
+  #stage .navbox { width: auto; max-width: 100%; margin-left: auto; align-items: flex-end; }
+  #stage .nav { flex-wrap: wrap; justify-content: flex-end; overflow: visible; }
+  #stage .meta { justify-content: flex-end; }
 }

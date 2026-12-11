@@ -368,21 +368,65 @@ def test_compact_landscape_two_column_threshold(browser, w: int) -> None:
         ctx.close()
 
 
-def test_compact_landscape_columns(browser) -> None:
-    """スマホ横（844×390・dpr3）では、ルールと共通の欄が左右に並び、補足は2列の下に全幅で来る。"""
+def test_compact_landscape_uses_pc_arrangement(browser) -> None:
+    """スマホ横（844×390・dpr3）は PC と同じ並び。2列・タブ/メタはヘッダ・補足は折り畳まずルールの欄・共通欄は DOM の順。"""
     ctx, page, errors = open_page(browser, "ja/seize/index.html", 844, 390, 3.0)
     try:
         s = page.evaluate("""() => {
-            const q = s => document.querySelector('.panel:not([hidden]) ' + s);
-            const r = q('.col.rule').getBoundingClientRect(), c = q('.col.common').getBoundingClientRect();
-            const ref = q('.card.ref').getBoundingClientRect(), main = q('.main').getBoundingClientRect();
-            return {sideBySide: c.left >= r.right - 1, sameTop: Math.abs(c.top - r.top) <= 1,
-                    refBelow: ref.top >= Math.max(r.bottom, c.bottom) - 1,
-                    refFull: Math.abs(ref.left - main.left) <= 1 && Math.abs(ref.right - main.right) <= 1};
+            const panel = document.querySelector('.panel:not([hidden])');
+            const q = s => panel.querySelector(s);
+            const rule = q('.col.rule'), common = q('.col.common');
+            const nav = q('.nav'), meta = q('.meta'), navbox = q('.hdr .navbox');
+            const ref = q('.card.ref'), refH2 = ref.querySelector('h2');
+            const cards = [...common.children].filter(c => c.classList.contains('card'));
+            const kind = c => c.classList.contains('bhcard') ? 'bh' : c.classList.contains('myjobs') ? 'jobs' : 'lb';
+            const tops = cards.map(c => c.getBoundingClientRect().top);
+            return {
+              sideBySide: common.getBoundingClientRect().left >= rule.getBoundingClientRect().right - 1,
+              navInHeader: nav.parentElement === navbox, metaInHeader: meta.parentElement === navbox,
+              refInRule: ref.parentElement === rule, refOpen: !ref.classList.contains('closed'),
+              refRole: refH2.getAttribute('role'),
+              arrow: getComputedStyle(refH2, '::after').content,
+              order: cards.map(kind), domOrder: tops.every((t, i) => i === 0 || t >= tops[i - 1] - 1),
+            };
         }""")
-        assert s["sideBySide"] and s["sameTop"], s
-        assert s["refBelow"] and s["refFull"], s
+        assert s["sideBySide"] and s["domOrder"], s
+        assert s["navInHeader"] and s["metaInHeader"], s
+        assert s["refInRule"] and s["refOpen"] and s["refRole"] is None, s
+        assert "▾" not in s["arrow"] and "▸" not in s["arrow"], s
+        assert s["order"] == ["lb", "bh", "jobs"], s
         assert_compact(page, errors)
+    finally:
+        ctx.close()
+
+
+def test_compact_rotation_switches_arrangement(browser) -> None:
+    """縦→横→縦で、タブ・補足の位置がスマホ縦の並びと PC と同じ並びに切り替わる。"""
+    ctx, page, errors = open_page(browser, "ja/seize/index.html", 390, 844, 3.0)
+    try:
+        state = """() => {
+            const panel = document.querySelector('.panel:not([hidden])');
+            const rule = panel.querySelector('.col.rule'), common = panel.querySelector('.col.common');
+            const ref = panel.querySelector('.card.ref'), nav = panel.querySelector('.nav');
+            return {refInRule: ref.parentElement === rule, refAfterCommon: ref.previousElementSibling === common,
+                    closed: ref.classList.contains('closed'),
+                    navInHeader: nav.parentElement === panel.querySelector('.hdr .navbox'),
+                    navInPanel: nav.parentElement === panel};
+        }"""
+        s = page.evaluate(state)
+        assert s["refAfterCommon"] and s["closed"], s
+        assert s["navInPanel"], s
+        page.set_viewport_size({"width": 844, "height": 390})
+        page.wait_for_timeout(250)
+        s = page.evaluate(state)
+        assert s["refInRule"] and not s["closed"], s
+        assert s["navInHeader"], s
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.wait_for_timeout(250)
+        s = page.evaluate(state)
+        assert s["refAfterCommon"] and s["closed"], s
+        assert s["navInPanel"], s
+        assert errors == []
     finally:
         ctx.close()
 

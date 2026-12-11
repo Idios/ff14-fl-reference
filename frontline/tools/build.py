@@ -14,7 +14,7 @@
     ja/ の同じページへ移る案内のページにする（公開済みの URL を切らない）
 
 画面:
-    wide（幅1280px以上かつ高さ608px以上）は 1920×912 の固定キャンバスを縮小し、compact はページ全体を1列（横向きは2列）に組み替える（ランクのタイルは3列）。
+    wide（幅1280px以上かつ高さ608px以上）は 1920×912 の固定キャンバスを縮小し、compact はページ全体を1列（横向きは PC と同じ並びの2列）に組み替える（ランクのタイルは3列）。
     境界の正典は WIDE_MIN_W / WIDE_MIN_H（site.css と JS が同じ条件。tests/frontline が一致を検査する）。
 
 守ること（frontline-maintenance スキル、リポジトリの AGENTS.md 規約1）:
@@ -67,7 +67,7 @@ DESIGN_MIN_FONT = 24  # wide の最小文字（site.css の --fs-min）
 COMPACT_MIN_FONT = 16  # compact の最小文字（CSS px）
 WIDE_MIN_W = CANVAS_W * COMPACT_MIN_FONT // DESIGN_MIN_FONT  # 1280
 WIDE_MIN_H = CANVAS_H * COMPACT_MIN_FONT // DESIGN_MIN_FONT  # 608
-# compact の横向き（スマホ横・タブレット横）で本体を2列にする最小幅。
+# compact の横向き（スマホ横・タブレット横）で PC と同じ並びにする最小幅。
 # 2列それぞれを、縦向きで実績のある最小幅 360px 以上にする（360×2＋間隔12＋左右の余白24 = 756 以上）
 # これ未満は1列のまま（狭い機種の横向きでも、2列にすると文字が潰れるため）。site.css のメディアクエリと一致をテストが検査する
 COMPACT_LANDSCAPE_MIN_W = 760
@@ -657,6 +657,9 @@ JS = """<script>
   var W = __W__, H = __H__, st = document.getElementById('stage');
   // 固定キャンバスを保てる表示領域か。site.css の compact と厳密に同じ条件（境目は build.py の定数）
   var WIDE = matchMedia('(min-width: __WIDE_MIN_W__px) and (min-height: __WIDE_MIN_H__px)');
+  // 横向きは PC と同じ並びにする（タブ・メタはヘッダ、補足は折り畳まない）。site.css の横向き2列と同じ下限
+  var LAND = matchMedia('(min-width: __LAND_MIN_W__px) and (orientation: landscape)');
+  function pcLike() { return WIDE.matches || LAND.matches; }
   function fit() {
     if (!WIDE.matches) {  // compact: 縮小しない。1列への組み替えは CSS が行う
       st.style.transform = '';
@@ -671,21 +674,21 @@ JS = """<script>
   }
   addEventListener('resize', fit);
   // compact では「〜のしかた」の補足カードを、共通の欄の後ろに移して畳む。
-  // wide では元の位置（ルールの欄の末尾）に戻し、常に開いた通常のカードにする。
+  // wide と横向きは PC と同じく、元の位置（ルールの欄の末尾）で常に開いたままにする。
   function syncRefs() {
-    var wide = WIDE.matches;
+    var pc = pcLike();
     document.querySelectorAll('.main').forEach(function (main) {
       var rule = main.querySelector('.col.rule'), common = main.querySelector('.col.common'),
           ref = main.querySelector('.card.ref');
       if (!rule || !common || !ref) return;
-      if (wide) {
+      if (pc) {
         if (ref.parentNode !== rule || ref.nextElementSibling !== null) rule.appendChild(ref);
       } else if (ref.previousElementSibling !== common) {
         common.after(ref);
       }
       var h2 = ref.querySelector('h2');
       if (!h2) return;
-      if (wide) {
+      if (pc) {
         ref.classList.remove('closed');
         h2.removeAttribute('role'); h2.removeAttribute('tabindex'); h2.removeAttribute('aria-expanded');
         h2.onclick = null; h2.onkeydown = null;
@@ -704,16 +707,17 @@ JS = """<script>
       }
     });
   }
-  // compact ではルール切替のタブと「ジョブ補正・出典・データ」の行を、本文の下（フッタの前）へ移す。
-  // 上部は「今日のルール・勝利条件・撃破」と本文に使う。wide では元の位置（nav → meta）に戻す。
+  // compact の縦向きではルール切替のタブと「ジョブ補正・出典・データ」の行を、本文の下（フッタの前）へ移す。
+  // wide と横向きは PC と同じく、元の位置（ヘッダの nav → meta）に戻す。
   function syncNav() {
     document.querySelectorAll('.panel').forEach(function (panel) {
       var navbox = panel.querySelector('.hdr .navbox');
-      var nav = navbox && navbox.querySelector('.nav');
-      var meta = navbox && navbox.querySelector('.meta');
+      // 縦向きでは nav / meta を navbox の外（パネル直下）へ移すので、パネル全体から探す
+      var nav = panel.querySelector('.nav');
+      var meta = panel.querySelector('.meta');
       var ftr = panel.querySelector('.ftr');
-      if (!nav || !meta || !ftr) return;
-      if (WIDE.matches) {
+      if (!nav || !meta || !navbox || !ftr) return;
+      if (pcLike()) {
         if (nav.parentNode !== navbox) {
           if (meta.parentNode === navbox) navbox.insertBefore(nav, meta);
           else navbox.appendChild(nav);
@@ -726,8 +730,10 @@ JS = """<script>
     });
   }
   function sync() { fit(); syncRefs(); syncNav(); }
-  (WIDE.addEventListener ? WIDE.addEventListener('change', sync) : WIDE.addListener(sync));
-  fit();
+  [WIDE, LAND].forEach(function (m) {
+    if (m.addEventListener) m.addEventListener('change', sync); else m.addListener(sync);
+  });
+  sync();
   var TODAY = __TODAY_ENABLED__, CYCLE = __CYCLE__, ANCHOR = __ANCHOR__, ANCHOR_RULE = __ANCHOR_RULE__;
   function todayRule() {
     if (!TODAY) return null;
@@ -871,6 +877,7 @@ def page(d: Data, title: str, panels_html: str, prefix: str, *, extra_cls: str =
     js = (
         JS.replace("__W__", str(CANVAS_W)).replace("__H__", str(CANVAS_H))
         .replace("__WIDE_MIN_W__", str(WIDE_MIN_W)).replace("__WIDE_MIN_H__", str(WIDE_MIN_H))
+        .replace("__LAND_MIN_W__", str(COMPACT_LANDSCAPE_MIN_W))
         .replace("__CYCLE__", json.dumps(cycle)).replace("__ANCHOR__", json.dumps(anchor))
         .replace("__ANCHOR_RULE__", json.dumps(anchor_rule)).replace("__MAX__", str(MYJOB_MAX))
         .replace("__TODAY_ENABLED__", "true" if show_today() else "false")

@@ -1,6 +1,6 @@
 # FF14 フロントライン早見表
 
-FINAL FANTASY XIV の PvP「フロントライン」の数値を、PC（フルHD）ではルールごとに1画面（スクロールなし）にまとめた早見表です。日本語・英語・ドイツ語・フランス語・韓国語のトップページには、その日のルールが出ます。画面が狭いときは、文字を小さくせずページ全体を1列（横向きで幅が足りるときは2列）に組み替えて縦にスクロールします。
+FINAL FANTASY XIV の PvP「フロントライン」の数値を、PC（フルHD）ではルールごとに1画面（スクロールなし）にまとめた早見表です。日本語・英語・ドイツ語・フランス語・韓国語のトップページには、その日のルールが出ます。画面が狭いときは、文字を小さくせずページ全体を1列（横向きで幅が足りるときは PC と同じ並びの2列）に組み替えて縦にスクロールします。
 
 - ページ: <https://idios.github.io/kobutachan-ffxiv-research/frontline/>
 - 個人が作っている非公式のファンサイトです。スクウェア・エニックスとは関係ありません。
@@ -9,10 +9,10 @@ FINAL FANTASY XIV の PvP「フロントライン」の数値を、PC（フルHD
 ## 使い方
 
 - 日本語・英語・ドイツ語・フランス語・韓国語のトップページは今日のルールです（日本時間・韓国時間の日付で決まります。どちらも UTC+9 なので日付の境目は同じ）。日付が変わったら、再読み込みすると切り替わります。簡体字・繁体字は、日替わりの順番が各サービスで未確認のため、今日のルールを出していません。
-- タブで、ほかのルール・ジョブ補正の一覧・出典の一覧・関連リンクに移れます。スマホでは、ルールを切り替えるタブと「ジョブ補正・出典・関連リンク・データ」の行がページの下（フッタの上）に移ります。
-- スマホなど画面が狭いときは、文字を小さくせずページ全体を1列に組み替えて縦にスクロールできます（ページ全体の横スクロールは出ません）。
-- スマホを横向きにすると、幅が足りる機種（幅760px以上）では本文が2列に並びます（文字は小さくしません。狭い機種は1列のままです）。
-- スマホでは、補足の「占拠のしかた」「契約のしかた」は畳まれています。見出しを押すと開きます。
+- タブで、ほかのルール・ジョブ補正の一覧・出典の一覧・関連リンクに移れます。スマホの縦向きでは、ルールを切り替えるタブと「ジョブ補正・出典・関連リンク・データ」の行がページの下（フッタの上）に移ります（横向きは PC と同じく上に残ります）。
+- スマホなど画面が狭いときは、文字を小さくせずページ全体を1列（横向きの広い機種は PC と同じ並びの2列）に組み替えて縦にスクロールできます（ページ全体の横スクロールは出ません）。
+- スマホを横向きにすると、幅が足りる機種（幅760px以上）では PC と同じ並び（タブとメタは上、補足は折り畳まない）で本文が2列に並びます（文字は小さくしません。狭い機種は1列のままです）。
+- スマホの縦向きでは、補足の「占拠のしかた」「契約のしかた」は畳まれています。見出しを押すと開きます（横向きは PC と同じく開いたままです）。
 - スマホでは、撃破・被撃破は勝利条件の横に並び（幅が足りない言語では次の行）、残り時間の帯は横スクロールせず、印・天候の説明は帯の上に一覧で出ます。
 - 「ジョブ補正」の欄で自分のジョブのアイコンを押すと、そのジョブの補正値がすぐ下に出ます（3つまで。選んだジョブはこのブラウザに記憶されます）。
 
@@ -77,16 +77,16 @@ FINAL FANTASY XIV に関する画像・文章・情報の権利は、スクウ�
 
 ## About this site (English)
 
-On Full HD screens, a one-screen-per-mode cheat sheet for FINAL FANTASY XIV Frontline (PvP). The top page shows today's mode in Japanese, English, German, French and Korean. On narrow screens the page switches to a single column and scrolls vertically instead of shrinking the text.
+On Full HD screens, a one-screen-per-mode cheat sheet for FINAL FANTASY XIV Frontline (PvP). The top page shows today's mode in Japanese, English, German, French and Korean. On narrow screens the page switches to a single column (two columns in landscape when the screen is wide enough) and scrolls vertically instead of shrinking the text.
 
 - Pages: <https://idios.github.io/kobutachan-ffxiv-research/frontline/> (日本語: `/frontline/ja/`, English: `/frontline/en/`, Deutsch: `/frontline/de/`, Français: `/frontline/fr/`, 한국어: `/frontline/ko/`, 简体中文: `/frontline/zh-hans/`, 繁體中文: `/frontline/zh-hant/`)
 - An unofficial, non-commercial fan site by an individual player. Not affiliated with Square Enix. No ads, donations or sponsorship.
 - Languages: the entry page `/frontline/` opens the version matching your browser language (Chinese is split into Simplified/Traditional by the browser's script; English if unsupported). Switching with JA / EN / DE / FR / KO / 简 / 繁 at the bottom of each page is remembered in your browser.
-- On phones and other narrow screens, the layout becomes a single column with vertical scrolling (the page itself never scrolls sideways).
-- On phones held sideways, the body switches to two columns when the screen is wide enough (760px or more); text is not shrunk, and narrower phones stay in one column.
-- On phones, the supplementary "how to capture" notes are collapsed; tap the heading to open them.
+- On phones and other narrow screens, the layout becomes a single column (or two columns in landscape when the screen is wide enough) with vertical scrolling (the page itself never scrolls sideways).
+- On phones held sideways, the page uses the desktop arrangement (tabs at the top, notes not collapsed) in two columns when the screen is wide enough (760px or more); text is not shrunk, and narrower phones stay in one column.
+- On phones held upright, the supplementary "how to capture" notes are collapsed; tap the heading to open them.
 - On phones, kill values sit beside the win target (below it when the language needs more width), and the time band fits the screen without sideways scrolling; mark and weather labels are listed above it.
-- On phones, the rule tabs and the job/sources/links/data links move to the bottom of the page (above the footer).
+- On phones held upright, the rule tabs and the job/sources/links/data line move to the bottom of the page (above the footer).
 - All non-Japanese pages are machine-translated. Game terms (maps, modes, jobs, Limit Breaks, objects) are copied from each language's official site (Lodestone guides and job guides for English/German/French, the official Korean guide for Korean, the official Chinese guide and job guide at `actff1.web.sdo.com` for Simplified Chinese, and the official Traditional Chinese PvP guide for Traditional Chinese). A few Traditional Chinese Triumph terms remain unconfirmed and are listed in [reports/20261117_i18n](../reports/20261117_i18n/).
 - The Simplified Chinese and Traditional Chinese pages do not show the "today" badge or auto-select a rule, because the daily rotation has not been confirmed on those services. The Korean pages show it, based on a Korean player's report for 2026-12-07–10 (the same phase as the Japanese service; only those four days were confirmed, so the rest of the 8-day order uses the official Japanese order). The Traditional Chinese pages also omit the Triumph mode, which the Taiwan service has not received yet (its patch notes stop at 7.3/7.25).
 - All values are generated from a value ledger ([data/](data/)), mostly from official sources; other values are shown only after the maintainer checked them. Sources: the "Sources" page.
