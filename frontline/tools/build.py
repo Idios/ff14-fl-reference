@@ -655,12 +655,25 @@ def footer(d: Data, here: str, prefix: str) -> str:
 SVG_DEFS_PATH = ASSETS / "icons.svg"
 
 
-def css_version() -> str:
-    """site.css の中身の短いハッシュ。URL に付けて、CSS を変えたら閲覧者のブラウザが必ず新しい版を読むようにする
+def asset_version(name: str) -> str:
+    """assets/ 下のファイルの中身の短いハッシュ。URL に付けて、更新後にブラウザが必ず新しい版を読むようにする
     （GitHub Pages は10分キャッシュする。2026-10-29、新しいページと古い CSS の組み合わせで国旗が巨大に表示された）。"""
     import hashlib
 
-    return hashlib.sha256((ASSETS / "site.css").read_bytes()).hexdigest()[:10]
+    return hashlib.sha256((ASSETS / name).read_bytes()).hexdigest()[:10]
+
+
+def css_version() -> str:
+    return asset_version("site.css")
+
+
+def favicon_tags(base: str) -> str:
+    """フロントライン早見表専用の favicon。リポジトリ共通の favicon とは独立に出し分ける。"""
+    return (
+        f'<link rel="icon" type="image/svg+xml" href="{base}assets/favicon.svg?v={asset_version("favicon.svg")}">'
+        f'<link rel="icon" href="{base}assets/favicon.ico?v={asset_version("favicon.ico")}" sizes="32x32">'
+        f'<link rel="apple-touch-icon" href="{base}assets/apple-touch-icon.png?v={asset_version("apple-touch-icon.png")}">'
+    )
 
 JS = """<script>
 (function () {
@@ -897,7 +910,8 @@ def page(d: Data, title: str, panels_html: str, prefix: str, *, extra_cls: str =
     svg = SVG_DEFS_PATH.read_text(encoding="utf-8")
     return (
         f'<!doctype html>\n<html lang="{i18n.lang()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-        f'<title>{esc(title)}</title>{redirect}<link rel="stylesheet" href="{ap(prefix)}assets/site.css?v={css_version()}">'
+        f'<title>{esc(title)}</title>{redirect}{favicon_tags(ap(prefix))}'
+        f'<link rel="stylesheet" href="{ap(prefix)}assets/site.css?v={css_version()}">'
         f"{analytics_tag()}</head>"
         f'<body class="{extra_cls}">{svg}<div id="stage">{panels_html}</div>{js}</body></html>\n'
     )
@@ -1029,6 +1043,7 @@ def entry_page() -> str:
         '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
         '<title>FF14 Frontline</title>'
         + LANG_REDIRECT.replace("__LANGS__", json.dumps(i18n.LANGS))
+        + favicon_tags("")
         + f'<link rel="stylesheet" href="assets/site.css?v={css_version()}"></head>'
         f'<body class="entry">{svg}<main><h1>FF14 Frontline</h1><ul class="entry-langs">{links}</ul>'
         '<p class="ftr-entry">© SQUARE ENIX</p></main>'
@@ -1044,7 +1059,8 @@ def moved_page(path: str) -> str:
         '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8">'
         f'<meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="{to}">'
         '<title>フロントライン早見表</title>'
-        f"<script>location.replace({json.dumps(to)} + location.search + location.hash);</script></head>"
+        + favicon_tags("../")
+        + f"<script>location.replace({json.dumps(to)} + location.search + location.hash);</script></head>"
         f'<body><p><a href="{to}">フロントライン早見表（日本語）へ</a></p></body></html>\n'
     )
 
