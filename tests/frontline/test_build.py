@@ -702,3 +702,25 @@ def test_entry_and_moved_pages(site: dict[Path, str]) -> None:
     for name in build.OLD_JA_PAGES:
         moved = site[FRONT / name / "index.html"]
         assert f'url=../ja/{name}/' in moved and (FRONT / "ja" / name / "index.html") in site
+
+
+def test_favicons_resolve_on_every_page(site: dict[Path, str]) -> None:
+    """全ページの head にフロントライン専用の favicon があり、相対パスがすべて実在するファイルを指す。"""
+    expected = ("favicon.svg", "favicon.ico", "apple-touch-icon.png")
+    for path, text in site.items():
+        head = text[: text.index("</head>")]
+        hrefs = re.findall(r'<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"', head)
+        assert len(hrefs) == len(expected), path
+        for href, name in zip(hrefs, expected, strict=True):
+            rel_path, _, query = href.partition("?")
+            assert query == f"v={build.asset_version(name)}", (path, href)
+            target = (path.parent / rel_path).resolve()
+            assert target == (build.ASSETS / name).resolve() and target.is_file(), (path, href)
+    repo_root = FRONT.parent
+    for name in expected:
+        assert (repo_root / name).is_file(), name
+    assert (repo_root / "favicon.svg").read_bytes() != (build.ASSETS / "favicon.svg").read_bytes()
+    head_custom = (repo_root / "_includes" / "head-custom.html").read_text(encoding="utf-8")
+    for name in expected:
+        assert f"'/{name}'" in head_custom
+
