@@ -84,7 +84,15 @@ MINUS = "−"
 # 2026-10-29 ユーザーの指示: 等級（公式・外部・実測・計算・未確認）は台帳にだけ残し、ページには印も凡例も出さない
 # （情報のノイズになるため。間違いは指摘を受けたら直す）。出すときは True にする
 SHOW_GRADES = False
-README_URL = "https://github.com/Idios/kobutachan-ffxiv-research/blob/main/frontline/README.md"
+# このサイトについて（権利・出典）。frontline/about.md が README.md を取り込み、GitHub Pages が about.html にする
+ABOUT_URL = "https://idios.github.io/kobutachan-ffxiv-research/frontline/about.html"
+# 連絡先（X）。アイコンは X Corp. のブランドツールキットのロゴ（商標）
+X_URL = "https://x.com/idioskobutachan"
+X_ICON = (
+    '<svg class="xi" viewBox="0 0 300 271" aria-hidden="true" focusable="false">'
+    '<path fill="currentColor" d="m236 0h46l-101 115 118 156h-92.6l-72.5-94.8-83 94.8h-46l107-123-113-148h94.9l65.5 86.6zm-16.1 244h25.5l-165-218h-27.4z"/>'
+    "</svg>"
+)
 
 # 関連リンク（同じ作者が作っているツール）。名前は固有名なので訳さない。説明だけ ui.md で訳す。
 RELATED_LINKS = [
@@ -631,13 +639,15 @@ def fetched_range(d: Data) -> str:
 
 
 def footer(d: Data, here: str, prefix: str) -> str:
-    """© SQUARE ENIX（公式の画像・情報を使う条件。著作物利用条件 3-1）と、README（権利・出典・使い方）へのリンク。"""
+    """© SQUARE ENIX（公式の画像・情報を使う条件。著作物利用条件 3-1）、X の連絡先、サイトについてのページへのリンク。"""
     return (
         '<footer class="ftr"><span>© SQUARE ENIX</span>'
         # 日本語以外: 訳は機械翻訳で、ゲームの用語だけが公式の表記（2026-10-29 ユーザーに伝えた既定）
         + lang_switch(here, prefix)
         + ("" if i18n.lang() == "ja" else f'<span class="mt">{H("自動翻訳（ゲームの用語は公式の表記）")}</span>')
-        + f'<span class="right"><a href="{README_URL}" rel="noopener">{H("このサイトについて（権利・出典）")}</a>'
+        + f'<span class="right"><a class="xlink" href="{X_URL}" rel="noopener"'
+        f' aria-label="X (@idioskobutachan)" title="@idioskobutachan">{X_ICON}</a>'
+        f'<a href="{ABOUT_URL}" rel="noopener">{H("このサイトについて（権利・出典）")}</a>'
         f'{i18n.SEP()}{H("確認 {0}", f"<span data-src={chr(34)}sources.md{chr(34)}>{FETCHED_MARK}</span>")}</span></footer>'
     )
 

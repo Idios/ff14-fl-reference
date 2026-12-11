@@ -40,9 +40,11 @@ FINAL FANTASY XIV の PvP「フロントライン」の数値を、PC（フルHD
 
 ## 間違いを見つけたら
 
-[GitHub の Issues](https://github.com/Idios/kobutachan-ffxiv-research/issues) で知らせてください。確かめて直します。
+[X の @idioskobutachan](https://x.com/idioskobutachan) で知らせてください。確かめて直します。
 
 どのページのどの値か、正しいと思う値と、その根拠（公式ページの URL や、ゲーム内で見た状況）があると助かります。
+
+[GitHub の Issues](https://github.com/Idios/kobutachan-ffxiv-research/issues) でも受け付けます。
 
 ## 権利について
 
@@ -59,6 +61,7 @@ FINAL FANTASY XIV に関する画像・文章・情報の権利は、スクウ�
   - 画像: ルールの見出しの画像、ジョブ・ロールのアイコン、リミットブレイクのアイコン、戦意高揚のアイコン。いずれも公式サイトの画像です（取得元の一覧は [assets/img/SOURCES.tsv](assets/img/SOURCES.tsv)）。
   - 文章・情報: 公式サイトのプレイガイド・パッチノートなど（値の根拠にした原文の抜粋は [data/official/](data/official/)）。
 - ランクの図形、中央の中立モンスター・アイスドトームリス・天候の絵は、自作の簡単な図です（[assets/icons.svg](assets/icons.svg)）。
+- X のロゴは [X Corp. のブランドツールキット](https://about.x.com/en/who-we-are/brand-toolkit)のロゴ（商標）で、作者の X アカウント（@idioskobutachan）への連絡先のリンクにだけ使っています。
 - ゲームのクライアントから抜き出したデータ・画像や、外部ツール（ACT・Dalamud など）で得た情報は使っていません。
 - ほかのファンの資料（wiki・Lodestone の日記など）は、数値を確かめるために出典つきで参照しただけです。文章や表は写していません。
 - このリポジトリの MIT ライセンス（[LICENSE](../LICENSE)）は、作者が書いたコード（ページを作るツールなど）に適用されます。スクウェア・エニックスの著作物と、ほかの方の著作物には及びません。
@@ -90,7 +93,7 @@ On Full HD screens, a one-screen-per-mode cheat sheet for FINAL FANTASY XIV Fron
 - All non-Japanese pages are machine-translated. Game terms (maps, modes, jobs, Limit Breaks, objects) are copied from each language's official site (Lodestone guides and job guides for English/German/French, the official Korean guide for Korean, the official Chinese guide and job guide at `actff1.web.sdo.com` for Simplified Chinese, and the official Traditional Chinese PvP guide for Traditional Chinese). A few Traditional Chinese Triumph terms remain unconfirmed and are listed in [reports/20261117_i18n](../reports/20261117_i18n/).
 - The Simplified Chinese and Traditional Chinese pages do not show the "today" badge or auto-select a rule, because the daily rotation has not been confirmed on those services. The Korean pages show it, based on a Korean player's report for 2026-12-07–10 (the same phase as the Japanese service; only those four days were confirmed, so the rest of the 8-day order uses the official Japanese order). The Traditional Chinese pages also omit the Triumph mode, which the Taiwan service has not received yet (its patch notes stop at 7.3/7.25).
 - All values are generated from a value ledger ([data/](data/)), mostly from official sources; other values are shown only after the maintainer checked them. Sources: the "Sources" page.
-- Found a mistake? Please open a [GitHub Issue](https://github.com/Idios/kobutachan-ffxiv-research/issues) (any language).
+- Found a mistake? Please contact [@idioskobutachan on X](https://x.com/idioskobutachan) (any language). You can also open a [GitHub Issue](https://github.com/Idios/kobutachan-ffxiv-research/issues).
 
 ### Related links
 
@@ -116,5 +119,6 @@ Images, text and information about FINAL FANTASY XIV belong to Square Enix.
 
 - Used under Square Enix's materials usage policies for FINAL FANTASY XIV ([Japan](https://support.jp.square-enix.com/rule.php?id=5381&la=0&tag=authc); North America and Europe versions effective October 14, 2026), non-commercially, with "© SQUARE ENIX" on every page. Material will be removed promptly on request from Square Enix.
 - Official materials used: mode header images, job/role icons, the Limit Break icon and Battle High icons from the official site (list: [assets/img/SOURCES.tsv](assets/img/SOURCES.tsv)); text and information from the official guides and patch notes. Rank shapes and illustrations of monsters, tomeliths and weather are simple self-made drawings ([assets/icons.svg](assets/icons.svg)).
+- The X logo is from [X Corp.'s brand toolkit](https://about.x.com/en/who-we-are/brand-toolkit) (trademark) and is used only for the contact link to the author's X account (@idioskobutachan).
 - No datamined client data and no third-party tools (ACT, Dalamud, …) are used. Fan resources were consulted only to check values, with citations; their text is not copied.
 - The repository's MIT license covers only the author's code, not Square Enix's or anyone else's material.

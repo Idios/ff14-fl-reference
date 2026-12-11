@@ -67,7 +67,7 @@ h2 .g { width: 28px; height: 28px; vertical-align: -4px; }
 .meta { display: flex; align-items: center; gap: 6px; font-size: var(--fs-min); color: var(--text-3); white-space: nowrap; }
 .meta > span { margin-left: 6px; }
 .ftr .langs { display: flex; gap: 4px; }
-.ftr .langs a { text-decoration: none; padding: 1px 6px; border-radius: 8px; background: var(--surface-1); color: var(--text-2); }
+.ftr .langs a { text-decoration: none; padding: 1px 4px; border-radius: 8px; background: var(--surface-1); color: var(--text-2); }
 .ftr .langs a.on { background: var(--surface-3); color: var(--text-1); }
 
 /* 本体 */
@@ -242,8 +242,10 @@ body.scroll .panel { height: auto; min-height: 912px; }
 .srcs td.sid { white-space: nowrap; color: var(--text-3); }
 
 /* フッタ */
-.ftr { display: flex; align-items: center; gap: 22px; font-size: var(--fs-min); color: var(--text-3); border-top: 2px solid var(--line); white-space: nowrap; }
+.ftr { display: flex; align-items: center; gap: 14px; font-size: var(--fs-min); color: var(--text-3); border-top: 2px solid var(--line); white-space: nowrap; }
 .ftr .right { margin-left: auto; }
+.ftr .xlink { display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; margin-right: 8px; color: var(--text-2); vertical-align: -.15em; }
+.ftr .xlink .xi { display: block; width: 100%; height: 100%; }
 
 /* 日本語以外（文が長い英・独・仏、字面の変わる韓・簡・繁）。文字は下限の 24px に寄せ、見出しは名前とルール名を2段に積む。
    日本語のページは変えない。wide で1画面に収まることは tests/frontline が全言語で確かめる */
@@ -477,6 +479,7 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
   #stage .ftr .right { margin-left: 0; }
   #stage .ftr .langs { flex-wrap: wrap; }
   #stage .ftr .langs a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 8px; }
+  #stage .ftr .xlink { width: 44px; height: 44px; margin-right: 0; }
   /* 入口（言語の一覧。スクリプトが動かないとき） */
   body.entry { padding: 24px 16px; }
   body.entry h1 { font-size: 30px; }

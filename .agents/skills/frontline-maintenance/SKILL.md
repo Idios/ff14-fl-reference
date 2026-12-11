@@ -34,7 +34,7 @@ FF14 フロントラインの早見表（ルール別5ページ＋今日のル�
 | `frontline/assets/` | 見た目（`site.css`。末尾に compact のメディアクエリ）、自作のアイコン（`icons.svg`）、公式サイトの画像（`img/`、出どころは `img/SOURCES.tsv`） |
 | `frontline/<lang>/` | 生成物（lang は ja / en / de / fr / ko / zh-hans / zh-hant。トップ（今日のルール。印と自動選択は `TODAY_LANGS` の言語だけ）、`<rule>/`、`jobs/`、`links/`、`sources/`）。`frontline/index.html` は言語の振り分けの入口、`frontline/<rule>/` などは前の日本語のページの場所の案内。手で直さない。**zh-hant は演習戦（triumph）を出さない**（台湾版は 7.5 未実装） |
 | `frontline/data/i18n/` | 日本語以外の訳（用語 terms.md・言い回し ui.md・台帳の文 text.md）。`frontline/tools/i18n.py` で検査・足りない行の追加 |
-| `frontline/README.md` | 公開向けの説明（使い方・データの方針・間違いの知らせ方・権利）。各ページの下の「このサイトについて」からリンクする。素材や方針を変えたら直す |
+| `frontline/README.md` | 公開向けの説明（使い方・データの方針・間違いの知らせ方・権利）。`frontline/about.md` が GitHub Pages の `about.html` として取り込み、各ページの下の「このサイトについて」からリンクする。素材や方針を変えたら直す |
 | `tests/frontline/` | 自動検査（数字の出どころ・× の行と旧値の不在・変異テスト・wide のスクロールなしと画面上24px・compact の全言語/全ルールでの横スクロールなし/16px/タップ44px/文字の重なり/帯の見切れ/横向きは PC と同じ並びの2列・今日のルール） |
 | `reports/20261027_1/plan.md` | 設計の経緯（目的、ゴール、決定事項） |
 | `reports/20261208_1/plan.md` | 画面サイズ対応（wide / compact の境界、スマホの並び・折り畳み・帯）の設計と検証 |
