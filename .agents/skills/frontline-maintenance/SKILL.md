@@ -32,7 +32,7 @@ FF14 フロントラインの早見表（ルール別5ページ＋今日のル�
 | `frontline/tools/build.py` | 台帳から公開ページを生成する（○ の行しか使えない。× や空欄の行を参照すると止まる）。画面の wide/compact の境界（`WIDE_MIN_W` / `WIDE_MIN_H`）、compact の横向き2列の下限（`COMPACT_LANDSCAPE_MIN_W`）と、compact の DOM 移動（`syncRefs` / `syncNav`）もここ |
 | `frontline/tools/pages.py` | ルール別のページの中身（どの行をどのカードに出すか）。数を書かない。補足の「〜のしかた」は `cls="ref"`（compact で折り畳み・並び替え） |
 | `frontline/assets/` | 見た目（`site.css`。末尾に compact のメディアクエリ）、自作のアイコン（`icons.svg`）、公式サイトの画像（`img/`、出どころは `img/SOURCES.tsv`） |
-| `frontline/<lang>/` | 生成物（lang は ja / en / de / fr / ko / zh-hans / zh-hant。トップ（今日のルール。印と自動選択は `TODAY_LANGS` の言語だけ）、`<rule>/`、`jobs/`、`sources/`）。`frontline/index.html` は言語の振り分けの入口、`frontline/<rule>/` などは前の日本語のページの場所の案内。手で直さない。**zh-hant は演習戦（triumph）を出さない**（台湾版は 7.5 未実装） |
+| `frontline/<lang>/` | 生成物（lang は ja / en / de / fr / ko / zh-hans / zh-hant。トップ（今日のルール。印と自動選択は `TODAY_LANGS` の言語だけ）、`<rule>/`、`jobs/`、`links/`、`sources/`）。`frontline/index.html` は言語の振り分けの入口、`frontline/<rule>/` などは前の日本語のページの場所の案内。手で直さない。**zh-hant は演習戦（triumph）を出さない**（台湾版は 7.5 未実装） |
 | `frontline/data/i18n/` | 日本語以外の訳（用語 terms.md・言い回し ui.md・台帳の文 text.md）。`frontline/tools/i18n.py` で検査・足りない行の追加 |
 | `frontline/README.md` | 公開向けの説明（使い方・データの方針・間違いの知らせ方・権利）。各ページの下の「このサイトについて」からリンクする。素材や方針を変えたら直す |
 | `tests/frontline/` | 自動検査（数字の出どころ・× の行と旧値の不在・変異テスト・wide のスクロールなしと画面上24px・compact の全言語/全ルールでの横スクロールなし/16px/タップ44px/文字の重なり/帯の見切れ/横向き2列・今日のルール） |

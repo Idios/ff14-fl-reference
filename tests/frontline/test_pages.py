@@ -29,7 +29,7 @@ VIEWPORTS = [
     (1536, 801, 1.25),  # 表示スケール125%・最大化
 ]
 PAGE_NAMES = ["index.html", "secure/index.html", "seize/index.html", "shatter/index.html", "naadam/index.html",
-              "triumph/index.html", "jobs/index.html"]
+              "triumph/index.html", "jobs/index.html", "links/index.html"]
 # 全言語で同じ検査をする。ただし、そのサービスに無いルール（現在は zh-hant の演習戦）のページは開かない
 PAGES = [
     f"{lg}/{p}"

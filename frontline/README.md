@@ -9,12 +9,19 @@ FINAL FANTASY XIV の PvP「フロントライン」の数値を、PC（フルHD
 ## 使い方
 
 - 日本語・英語・ドイツ語・フランス語・韓国語のトップページは今日のルールです（日本時間・韓国時間の日付で決まります。どちらも UTC+9 なので日付の境目は同じ）。日付が変わったら、再読み込みすると切り替わります。簡体字・繁体字は、日替わりの順番が各サービスで未確認のため、今日のルールを出していません。
-- タブで、ほかのルール・ジョブ補正の一覧・出典の一覧に移れます。スマホでは、ルールを切り替えるタブと「ジョブ補正・出典・データ」の行がページの下（フッタの上）に移ります。
+- タブで、ほかのルール・ジョブ補正の一覧・出典の一覧・関連リンクに移れます。スマホでは、ルールを切り替えるタブと「ジョブ補正・出典・関連リンク・データ」の行がページの下（フッタの上）に移ります。
 - スマホなど画面が狭いときは、文字を小さくせずページ全体を1列に組み替えて縦にスクロールできます（ページ全体の横スクロールは出ません）。
 - スマホを横向きにすると、幅が足りる機種（幅760px以上）では本文が2列に並びます（文字は小さくしません。狭い機種は1列のままです）。
 - スマホでは、補足の「占拠のしかた」「契約のしかた」は畳まれています。見出しを押すと開きます。
 - スマホでは、撃破・被撃破は勝利条件の横に並び（幅が足りない言語では次の行）、残り時間の帯は横スクロールせず、印・天候の説明は帯の上に一覧で出ます。
 - 「ジョブ補正」の欄で自分のジョブのアイコンを押すと、そのジョブの補正値がすぐ下に出ます（3つまで。選んだジョブはこのブラウザに記憶されます）。
+
+## 関連リンク
+
+同じ作者が作っている、フロントライン関連のツールです。ページの「関連リンク」からも開けます。
+
+- [Allagan Eye](https://idios.github.io/kobutachan-allaganeye) — FL動画切り抜きツール
+- [FL Stats](https://ff14-fl-stats-web.idios.workers.dev) — FL戦績統計
 
 ## データについて
 
@@ -79,11 +86,18 @@ On Full HD screens, a one-screen-per-mode cheat sheet for FINAL FANTASY XIV Fron
 - On phones held sideways, the body switches to two columns when the screen is wide enough (760px or more); text is not shrunk, and narrower phones stay in one column.
 - On phones, the supplementary "how to capture" notes are collapsed; tap the heading to open them.
 - On phones, kill values sit beside the win target (below it when the language needs more width), and the time band fits the screen without sideways scrolling; mark and weather labels are listed above it.
-- On phones, the rule tabs and the job/sources/data links move to the bottom of the page (above the footer).
+- On phones, the rule tabs and the job/sources/links/data links move to the bottom of the page (above the footer).
 - All non-Japanese pages are machine-translated. Game terms (maps, modes, jobs, Limit Breaks, objects) are copied from each language's official site (Lodestone guides and job guides for English/German/French, the official Korean guide for Korean, the official Chinese guide and job guide at `actff1.web.sdo.com` for Simplified Chinese, and the official Traditional Chinese PvP guide for Traditional Chinese). A few Traditional Chinese Triumph terms remain unconfirmed and are listed in [reports/20261117_i18n](../reports/20261117_i18n/).
 - The Simplified Chinese and Traditional Chinese pages do not show the "today" badge or auto-select a rule, because the daily rotation has not been confirmed on those services. The Korean pages show it, based on a Korean player's report for 2026-12-07–10 (the same phase as the Japanese service; only those four days were confirmed, so the rest of the 8-day order uses the official Japanese order). The Traditional Chinese pages also omit the Triumph mode, which the Taiwan service has not received yet (its patch notes stop at 7.3/7.25).
 - All values are generated from a value ledger ([data/](data/)), mostly from official sources; other values are shown only after the maintainer checked them. Sources: the "Sources" page.
 - Found a mistake? Please open a [GitHub Issue](https://github.com/Idios/kobutachan-ffxiv-research/issues) (any language).
+
+### Related links
+
+Tools related to Frontline, made by the same author. They are also reachable from "Links" on each page.
+
+- [Allagan Eye](https://idios.github.io/kobutachan-allaganeye) — Frontline video clip tool
+- [FL Stats](https://ff14-fl-stats-web.idios.workers.dev) — Frontline stats
 
 ### Analytics
 

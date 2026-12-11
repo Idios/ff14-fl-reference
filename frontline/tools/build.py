@@ -86,6 +86,12 @@ MINUS = "−"
 SHOW_GRADES = False
 README_URL = "https://github.com/Idios/kobutachan-ffxiv-research/blob/main/frontline/README.md"
 
+# 関連リンク（同じ作者が作っているツール）。名前は固有名なので訳さない。説明だけ ui.md で訳す。
+RELATED_LINKS = [
+    ("Allagan Eye", "FL動画切り抜きツール", "https://idios.github.io/kobutachan-allaganeye"),
+    ("FL Stats", "FL戦績統計", "https://ff14-fl-stats-web.idios.workers.dev"),
+]
+
 # 閲覧数の計測（Cloudflare Web Analytics。Cookie を使わない）。frontline/README.md の「アクセス計測について」が方針。
 # トークンは Cloudflare のダッシュボード → Web Analytics でサイトを追加したときの beacon.min.js の
 # data-cf-beacon にある値。ページのソースに載る公開値なので、ここに書いてよい。
@@ -606,6 +612,7 @@ def nav(d: Data, current: str, prefix: str, here: str) -> str:
         f'<div class="navbox"><nav class="nav">{tabs}</nav>'
         f'<div class="meta"><a href="{prefix}jobs/" class="{"on" if current == "jobs" else ""}">{H("ジョブ補正")}</a>'
         f'<a href="{prefix}sources/" class="{"on" if current == "sources" else ""}">{H("出典")}</a>'
+        f'<a href="{prefix}links/" class="{"on" if current == "links" else ""}">{H("関連リンク")}</a>'
         f'<span>{H("データ {0} 時点", f"<span data-src={chr(34)}COM-META-PATCH{chr(34)}>{esc(patch)}</span>")}</span>'
         "</div></div>"
     )
@@ -951,6 +958,25 @@ def sources_page(d: Data, prefix: str) -> str:
     )
     return f'<div class="panel sources">{hdr}<main class="main one">{body}</main>{footer(d, "sources/", prefix)}</div>'
 
+
+def links_page(d: Data, prefix: str) -> str:
+    """関連リンク（同じ作者のツール）。名前は固有名なのでそのまま、説明だけを訳す。"""
+    cards = "".join(
+        f'<a class="linkcard" href="{esc(url)}" rel="noopener">'
+        f'<span class="nm">{esc(name)}</span><span class="ln">{H(desc)}</span></a>'
+        for name, desc, url in RELATED_LINKS
+    )
+    body = (
+        '<p class="lead">' + H("フロントラインに関連するツールです（同じ作者が作っています）。") + "</p>"
+        f'<div class="linklist">{cards}</div>'
+    )
+    hdr = (
+        f'<header class="hdr"><div class="title"><h1>{H("関連リンク")}<small>{H("フロントライン早見表")}</small></h1></div>'
+        f"{nav(d, 'links', prefix, 'links/')}</header>"
+    )
+    return f'<div class="panel linkpage">{hdr}<main class="main one">{body}</main>{footer(d, "links/", prefix)}</div>'
+
+
 def build_lang(d: Data, base: Path) -> dict[Path, str]:
     """今の言語（i18n.lang()）のページ一式。base は frontline/ か frontline/<lang>/。"""
     d.used = set()  # 出典一覧と取得日の範囲は、その言語のページで使った行だけにする
@@ -965,6 +991,7 @@ def build_lang(d: Data, base: Path) -> dict[Path, str]:
         out[base / r / "index.html"] = page(d, F("{0}（{1}）｜フロントライン早見表", name, sub),
                                             rule_panel(d, r, "../", f"{r}/"), "../")
     out[base / "jobs" / "index.html"] = page(d, L("ジョブ補正｜フロントライン早見表"), jobs_page(d, "../"), "../")
+    out[base / "links" / "index.html"] = page(d, L("関連リンク｜フロントライン早見表"), links_page(d, "../"), "../")
     # 出典一覧は最後に作る（ほかのページで使った行の出典を集めるため）
     out[base / "sources" / "index.html"] = page(d, L("出典｜フロントライン早見表"), sources_page(d, "../"), "../", extra_cls="scroll")
     rng = fetched_range(d)

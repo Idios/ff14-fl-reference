@@ -135,3 +135,8 @@
 | {0}か所目で大きく伸びる（青） | Big jumps at {0} locations held (blue) | Große Sprünge bei {0} Stellungen (blau) | Fortes hausses à {0} postes occupés (bleu) | {0}곳째에서 크게 증가 (파란색) | {0}处大幅增长（蓝） | {0}處大幅成長（藍） |  |
 | 数の並び: {0}・{1} | {0} and {1} | {0} und {1} | {0} et {1} | {0}·{1} | 第{0} · 第{1} | 第{0} · 第{1} |  |
 | {0}/{1} | {0} per {1} | {0} je {1} | {0} par {1} | {0}/{1} | 每{1}：{0} | 每{1}：{0} |  |
+| 関連リンク | Links | Links | Liens | 관련 링크 | 相关链接 | 相關連結 |  |
+| 関連リンク｜フロントライン早見表 | Links – Frontline Cheat Sheet | Links – PvP-Front-Spickzettel | Liens – Aide-mémoire du Front | 관련 링크 – 전장 요약표 | 相关链接｜纷争前线速查表 | 相關連結｜紛爭前線速查表 |  |
+| フロントラインに関連するツールです（同じ作者が作っています）。 | Tools related to Frontline, made by the same author. | Werkzeuge rund um Frontline vom selben Autor. | Des outils liés au Front, réalisés par le même auteur. | 전장과 관련된 도구입니다(같은 제작자가 만들었습니다). | 与纷争前线相关的工具（由同一作者制作）。 | 與紛爭前線相關的工具（由同一作者製作）。 |  |
+| FL動画切り抜きツール | Frontline video clip tool | Frontline-Videoclip-Tool | Outil de découpe de vidéos Front | 전장 영상 클립 도구 | 纷争前线视频剪辑工具 | 紛爭前線影片剪輯工具 |  |
+| FL戦績統計 | Frontline stats | Frontline-Statistiken | Statistiques Front | 전장 전적 통계 | 纷争前线战绩统计 | 紛爭前線戰績統計 |  |

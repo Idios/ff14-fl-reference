@@ -225,6 +225,14 @@ table { border-collapse: collapse; width: 100%; }
 .jobtable tr[data-job] { cursor: pointer; }
 .jobtable tr.me td { background: rgba(57, 135, 229, .25); }
 
+/* 関連リンクのページ（同じ作者のツール） */
+.linklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.linkcard { display: flex; flex-direction: column; gap: 6px; padding: 18px 22px; border-radius: 14px; background: var(--surface-1); text-decoration: none; min-width: 0; }
+.linkcard:hover { background: var(--surface-2); }
+.linkcard:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.linkcard .nm { font-size: var(--fs-l); font-weight: 700; }
+.linkcard .ln { font-size: var(--fs-s); color: var(--text-2); overflow-wrap: anywhere; }
+
 /* 出典のページ（スクロールしてよい） */
 body.scroll { overflow: auto; }
 body.scroll #stage { position: static; transform: none !important; height: auto; }
@@ -458,6 +466,10 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
   #stage .jobtable tr[data-job] td { height: 44px; }
   #stage .mine tr[data-job] td { height: 44px; }
   #stage .jobtable td.lbn { white-space: normal; }
+  /* 関連リンクのページ */
+  #stage .linklist { grid-template-columns: 1fr; gap: 12px; }
+  #stage .linkcard { padding: 14px 16px; min-height: 44px; }
+  #stage .linkcard .nm { font-size: var(--fs-l); }
   #stage .srcwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   #stage .srcs { min-width: 640px; }
   /* フッタ */

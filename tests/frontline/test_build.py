@@ -467,7 +467,7 @@ def test_every_language_has_every_page(site: dict[Path, str]) -> None:
     def pages(lg: str) -> set[str]:
         return {p.removeprefix(lg + "/") for p in public_pages(site, include_sources=True) if p.startswith(lg + "/")}
 
-    common = {"index.html", "jobs/index.html", "sources/index.html"}
+    common = {"index.html", "jobs/index.html", "links/index.html", "sources/index.html"}
     assert pages("ja") == common | {f"{r}/index.html" for r in build.RULE_ORDER}
     for lg in FOREIGN:
         assert pages(lg) == common | {f"{r}/index.html" for r in build.rules_for(lg)}
