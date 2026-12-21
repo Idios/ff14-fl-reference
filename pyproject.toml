@@ -1,0 +1,11 @@
+[project]
+name = "ff14-fl-reference"
+version = "0.1.0"
+description = "FF14 Frontline cheat sheet (generated from a value ledger)"
+requires-python = ">=3.12"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "playwright>=1.40",
+]
