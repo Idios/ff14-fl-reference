@@ -2,7 +2,7 @@
 
 FINAL FANTASY XIV の PvP「フロントライン」の数値を、PC（フルHD）ではルールごとに1画面（スクロールなし）にまとめた早見表です。日本語・英語・ドイツ語・フランス語・韓国語のトップページには、その日のルールが出ます。画面が狭いときは、文字を小さくせずページ全体を1列（横向きで幅が足りるときは PC と同じ並びの2列）に組み替えて縦にスクロールします。
 
-- ページ: <https://idios.github.io/kobutachan-ffxiv-research/frontline/>
+- ページ: <https://flref.allaganeye.cc/>
 - 個人が作っている非公式のファンサイトです。スクウェア・エニックスとは関係ありません。
 - 非商用です。広告・寄付の募集・スポンサーのリンクは置いていません。
 
@@ -36,7 +36,7 @@ FINAL FANTASY XIV の PvP「フロントライン」の数値を、PC（フルHD
 - 各ページに計測用の小さなスクリプトを1つ置いています。**このサイトで唯一、外部（Cloudflare）へ通信するもの**です。ページを開くと、そのページの URL・参照元・国・ブラウザや端末の種類・表示速度の概要が Cloudflare に送られます。
 - Cookie は使いません。個人を特定する情報は集めていません。広告や宣伝には使いません。
 - スクリプトをブロックしても、ページの表示も機能も変わりません。
-- 入口のページ（`/frontline/`）と、前の日本語ページの場所に残した案内は、すぐに移るため計測していません（移り先で数えます）。
+- 入口のページ（`/`）と、前の日本語ページの場所に残した案内は、すぐに移るため計測していません（移り先で数えます）。
 
 ## 間違いを見つけたら
 
@@ -44,7 +44,7 @@ FINAL FANTASY XIV の PvP「フロントライン」の数値を、PC（フルHD
 
 どのページのどの値か、正しいと思う値と、その根拠（公式ページの URL や、ゲーム内で見た状況）があると助かります。
 
-[GitHub の Issues](https://github.com/Idios/kobutachan-ffxiv-research/issues) でも受け付けます。
+[GitHub の Issues](https://github.com/Idios/ff14-fl-reference/issues) でも受け付けます。
 
 ## 権利について
 
@@ -69,12 +69,12 @@ FINAL FANTASY XIV に関する画像・文章・情報の権利は、スクウ�
 ## 作り方・保守（開発者向け）
 
 - 台帳の見方・確認のしかた・ページの作り方・検査: [data/README.md](data/README.md)
-- パッチ後の更新手順: [.agents/skills/frontline-maintenance/](../.agents/skills/frontline-maintenance/)
+- パッチ後の更新手順: [.agents/skills/frontline-maintenance/](.agents/skills/frontline-maintenance/)
 - 画面サイズ対応（wide / compact）の設計と検証: [reports/20261208_1/plan.md](../reports/20261208_1/plan.md)
 
 ## 言語（Languages）
 
-日本語・English・Deutsch・Français・한국어・简体中文・繁體中文 で見られます（`/frontline/ja/`・`/en/`・`/de/`・`/fr/`・`/ko/`・`/zh-hans/`・`/zh-hant/`）。入口の `/frontline/` は、ブラウザの言語の版を開きます（中国語はブラウザの字種で簡体字・繁体字を選び、対応していない言語なら英語）。各ページの下の JA / EN / DE / FR / KO / 简 / 繁 で切り替えると、その言語を記憶します。日本語以外の文は自動翻訳で、ゲームの用語だけは各言語の公式サイトの表記を使っています（簡体字は中国版公式ガイド `actff1.web.sdo.com`、繁体字は台湾の公式 PvP ガイド `www.ffxiv.com.tw`。ただし繁体字の一部の演習戦用語は公式に確認できておらず、[reports/20261117_i18n](../reports/20261117_i18n/) に一覧があります）。韓国語は、韓国版プレイヤーの申告（2026-12-07〜10）で日本版と同じ位相だと分かったため、「今日」の印と自動選択を出しています（韓国版の起点は `frontline/data/ledger/common.md` の COM-ROT-ANCHOR-KO。韓国版で確かめたのは4日分で、8日周期の全体は日本版の公式の順序を使っています）。簡体字・繁体字では、日替わりのローテーションが各サービスで確認できていないため、「今日」の印と自動選択を出していません。繁体字は台湾版が 7.5 未実装のため、演習戦のページ・タブも出していません（確認でき次第戻します）。
+日本語・English・Deutsch・Français・한국어・简体中文・繁體中文 で見られます（`/ja/`・`/en/`・`/de/`・`/fr/`・`/ko/`・`/zh-hans/`・`/zh-hant/`）。入口の `/` は、ブラウザの言語の版を開きます（中国語はブラウザの字種で簡体字・繁体字を選び、対応していない言語なら英語）。各ページの下の JA / EN / DE / FR / KO / 简 / 繁 で切り替えると、その言語を記憶します。日本語以外の文は自動翻訳で、ゲームの用語だけは各言語の公式サイトの表記を使っています（簡体字は中国版公式ガイド `actff1.web.sdo.com`、繁体字は台湾の公式 PvP ガイド `www.ffxiv.com.tw`。ただし繁体字の一部の演習戦用語は公式に確認できておらず、[reports/20261117_i18n](reports/20261117_i18n/) に一覧があります）。韓国語は、韓国版プレイヤーの申告（2026-12-07〜10）で日本版と同じ位相だと分かったため、「今日」の印と自動選択を出しています（韓国版の起点は `data/ledger/common.md` の COM-ROT-ANCHOR-KO。韓国版で確かめたのは4日分で、8日周期の全体は日本版の公式の順序を使っています）。簡体字・繁体字では、日替わりのローテーションが各サービスで確認できていないため、「今日」の印と自動選択を出していません。繁体字は台湾版が 7.5 未実装のため、演習戦のページ・タブも出していません（確認でき次第戻します）。
 
 ---
 
@@ -82,18 +82,18 @@ FINAL FANTASY XIV に関する画像・文章・情報の権利は、スクウ�
 
 On Full HD screens, a one-screen-per-mode cheat sheet for FINAL FANTASY XIV Frontline (PvP). The top page shows today's mode in Japanese, English, German, French and Korean. On narrow screens the page switches to a single column (two columns in landscape when the screen is wide enough) and scrolls vertically instead of shrinking the text.
 
-- Pages: <https://idios.github.io/kobutachan-ffxiv-research/frontline/> (日本語: `/frontline/ja/`, English: `/frontline/en/`, Deutsch: `/frontline/de/`, Français: `/frontline/fr/`, 한국어: `/frontline/ko/`, 简体中文: `/frontline/zh-hans/`, 繁體中文: `/frontline/zh-hant/`)
+- Pages: <https://flref.allaganeye.cc/> (日本語: `/ja/`, English: `/en/`, Deutsch: `/de/`, Français: `/fr/`, 한국어: `/ko/`, 简体中文: `/zh-hans/`, 繁體中文: `/zh-hant/`)
 - An unofficial, non-commercial fan site by an individual player. Not affiliated with Square Enix. No ads, donations or sponsorship.
-- Languages: the entry page `/frontline/` opens the version matching your browser language (Chinese is split into Simplified/Traditional by the browser's script; English if unsupported). Switching with JA / EN / DE / FR / KO / 简 / 繁 at the bottom of each page is remembered in your browser.
+- Languages: the entry page `/` opens the version matching your browser language (Chinese is split into Simplified/Traditional by the browser's script; English if unsupported). Switching with JA / EN / DE / FR / KO / 简 / 繁 at the bottom of each page is remembered in your browser.
 - On phones and other narrow screens, the layout becomes a single column (or two columns in landscape when the screen is wide enough) with vertical scrolling (the page itself never scrolls sideways).
 - On phones held sideways, the page uses the desktop arrangement (tabs at the top, notes not collapsed) in two columns when the screen is wide enough (760px or more); text is not shrunk, and narrower phones stay in one column.
 - On phones held upright, the supplementary "how to capture" notes are collapsed; tap the heading to open them.
 - On phones, kill values sit beside the win target (below it when the language needs more width), and the time band fits the screen without sideways scrolling; mark and weather labels are listed above it.
 - On phones held upright, the rule tabs and the job/sources/links/data line move to the bottom of the page (above the footer).
-- All non-Japanese pages are machine-translated. Game terms (maps, modes, jobs, Limit Breaks, objects) are copied from each language's official site (Lodestone guides and job guides for English/German/French, the official Korean guide for Korean, the official Chinese guide and job guide at `actff1.web.sdo.com` for Simplified Chinese, and the official Traditional Chinese PvP guide for Traditional Chinese). A few Traditional Chinese Triumph terms remain unconfirmed and are listed in [reports/20261117_i18n](../reports/20261117_i18n/).
+- All non-Japanese pages are machine-translated. Game terms (maps, modes, jobs, Limit Breaks, objects) are copied from each language's official site (Lodestone guides and job guides for English/German/French, the official Korean guide for Korean, the official Chinese guide and job guide at `actff1.web.sdo.com` for Simplified Chinese, and the official Traditional Chinese PvP guide for Traditional Chinese). A few Traditional Chinese Triumph terms remain unconfirmed and are listed in [reports/20261117_i18n](reports/20261117_i18n/).
 - The Simplified Chinese and Traditional Chinese pages do not show the "today" badge or auto-select a rule, because the daily rotation has not been confirmed on those services. The Korean pages show it, based on a Korean player's report for 2026-12-07–10 (the same phase as the Japanese service; only those four days were confirmed, so the rest of the 8-day order uses the official Japanese order). The Traditional Chinese pages also omit the Triumph mode, which the Taiwan service has not received yet (its patch notes stop at 7.3/7.25).
 - All values are generated from a value ledger ([data/](data/)), mostly from official sources; other values are shown only after the maintainer checked them. Sources: the "Sources" page.
-- Found a mistake? Please contact [@idioskobutachan on X](https://x.com/idioskobutachan) (any language). You can also open a [GitHub Issue](https://github.com/Idios/kobutachan-ffxiv-research/issues).
+- Found a mistake? Please contact [@idioskobutachan on X](https://x.com/idioskobutachan) (any language). You can also open a [GitHub Issue](https://github.com/Idios/ff14-fl-reference/issues).
 
 ### Related links
 
@@ -109,7 +109,7 @@ The site uses [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytic
 - Each page loads one small script from Cloudflare — the only external request the site makes. It sends the page URL, the referrer, the country, the browser/device type, and page speed summaries.
 - No cookies and no personal data. It is not used for advertising.
 - Blocking the script does not change how the pages look or work.
-- The entry page (`/frontline/`) and the notes left at the old Japanese URLs are not measured, because they redirect immediately (the destination page is counted instead).
+- The entry page (`/`) and the notes left at the old Japanese URLs are not measured, because they redirect immediately (the destination page is counted instead).
 
 ### Rights
 

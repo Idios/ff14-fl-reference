@@ -528,3 +528,25 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
   #stage .nav { flex-wrap: wrap; justify-content: flex-end; overflow: visible; }
   #stage .meta { justify-content: flex-end; }
 }
+
+/* このサイトについて（about.html）。README.md の内容を縦にスクロールして読む文書ページ。
+   wide/compact の固定キャンバス（#stage）とは別系なので、独自のレイアウトを持つ。 */
+body.about { height: auto; min-height: 100%; overflow: auto; }
+body.about .about-main { max-width: 880px; margin: 0 auto; padding: 28px 24px 40px; }
+body.about .about-hdr { margin: 0 0 20px; padding: 0 0 14px; border-bottom: 2px solid var(--line); }
+body.about .about-hdr h1 { font-size: var(--fs-xl); font-weight: 700; line-height: 1.15; }
+body.about .about-hdr h1 small { display: block; font-size: var(--fs-s); font-weight: 400; color: var(--text-2); margin-top: 6px; }
+body.about .about-body { color: var(--text-2); line-height: 1.7; word-break: break-word; }
+body.about .about-body h1, body.about .about-body h2, body.about .about-body h3 { color: var(--text-1); margin: 1.4em 0 0.5em; line-height: 1.3; }
+body.about .about-body h1 { font-size: var(--fs-l); }
+body.about .about-body h2 { font-size: var(--fs-m); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+body.about .about-body h3 { font-size: var(--fs-s); }
+body.about .about-body p { margin: 0.7em 0; }
+body.about .about-body ul { margin: 0.7em 0; padding-left: 1.5em; }
+body.about .about-body li { margin: 0.35em 0; }
+body.about .about-body a { color: var(--accent); text-decoration: none; }
+body.about .about-body a:hover { text-decoration: underline; }
+body.about .about-body code { background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 0.05em 0.35em; font-size: 0.9em; }
+body.about .ftr { max-width: 880px; margin: 20px auto 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--text-3); }
+body.about .ftr a { color: var(--accent); text-decoration: none; }
+body.about .ftr a:hover { text-decoration: underline; }

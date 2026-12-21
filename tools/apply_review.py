@@ -1,7 +1,7 @@
 """確認用ページで書き出した判定（JSON）を、値台帳の「採否」「コメント」列に取り込む。
 
 使い方:
-    python frontline/tools/apply_review.py <frontline-review-YYYY-MM-DD.json> [--dry-run]
+    python tools/apply_review.py <frontline-review-YYYY-MM-DD.json> [--dry-run]
 
 - 行 ID の接頭辞（COM- / SEC- / SEI- / SHA- / NAA- / TRI-）で台帳を選ぶ。
 - 判定したときの値（value）が今の台帳の値と違う行は取り込まない（値が変わったので判定し直す）。

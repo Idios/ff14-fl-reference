@@ -5,7 +5,7 @@
 パッチ後の保守では最初にこれを回し、見つからなくなった抜粋（=公式の記述が変わった可能性）を洗い出す。
 
 使い方:
-    python -I frontline/tools/check_official.py [--cache DIR] [--rule RULE]
+    python -I tools/check_official.py [--cache DIR] [--rule RULE]
 
 - 取得したページは信頼できないデータとして扱い、解析するだけで実行しない。
 - 照合は空白・縦棒・全角半角の違いを無視して行う。抜粋が「…」で区切られている場合は、各断片がすべて含まれれば一致とみなす。

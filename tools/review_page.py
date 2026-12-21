@@ -5,7 +5,7 @@ Markdown の表に直接書き込む代わりに、ブラウザで1行ずつ ○
 書き出した JSON は apply_review.py で台帳へ取り込む。
 
 使い方:
-    python frontline/tools/review_page.py [--out PATH] [--only-pending]
+    python tools/review_page.py [--out PATH] [--only-pending]
 """
 
 from __future__ import annotations

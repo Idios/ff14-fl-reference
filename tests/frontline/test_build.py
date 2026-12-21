@@ -3,7 +3,7 @@
 - ページの数字はすべて台帳の ○ の行に辿れる（data-src）。
 - × や空欄の行はページに出ない。生成器は ○ でない行を参照すると止まる。
 - 表示文（短い言い方）は、元の値が変わると検査で止まる。数を足していない。
-- 旧値の登録簿（frontline/data/retired.md）の値がページに残っていない。
+- 旧値の登録簿（data/retired.md）の値がページに残っていない。
 - 検査器そのものの変異テスト: わざと誤りを入れたら検出できること（analysis-integrity スキル）。
 - 派生値は、テストの中で台帳から計算し直して突き合わせる（数をテストに手で書かない）。
 """
@@ -70,7 +70,7 @@ def test_display_text_rejects_new_numbers(tmp_path: Path, monkeypatch: pytest.Mo
 
 def test_generated_pages_are_up_to_date(site: dict[Path, str]) -> None:
     stale = [p.relative_to(FRONT).as_posix() for p, text in site.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
-    assert stale == [], f"python frontline/tools/build.py を実行して作り直す: {stale}"
+    assert stale == [], f"python tools/build.py を実行して作り直す: {stale}"
 
 
 def test_landscape_two_column_media_queries_match_build() -> None:
@@ -446,7 +446,7 @@ def test_signed_uses_true_minus() -> None:
     assert build.signed(0) == "0"
 
 
-# ---------------------------------------------------------------- 多言語（英語・ドイツ語・フランス語・韓国語・中国語（簡体字・繁体字）。frontline/data/i18n/）
+# ---------------------------------------------------------------- 多言語（英語・ドイツ語・フランス語・韓国語・中国語（簡体字・繁体字）。data/i18n/）
 
 import i18n
 
@@ -695,7 +695,7 @@ def test_source_check_detects_wrong_page() -> None:
 
 
 def test_entry_and_moved_pages(site: dict[Path, str]) -> None:
-    """入口は全言語へのリンクと振り分けだけ。前の日本語のページの場所（frontline/secure/ など）は ja/ の同じページへ移る。"""
+    """入口は全言語へのリンクと振り分けだけ。前の日本語のページの場所（secure/ など）は ja/ の同じページへ移る。"""
     entry = site[FRONT / "index.html"]
     assert re.findall(r'<a href="([\w-]+)/" data-lang', entry) == i18n.LANGS
     assert "location.replace" in entry and "© SQUARE ENIX" in entry
@@ -716,11 +716,4 @@ def test_favicons_resolve_on_every_page(site: dict[Path, str]) -> None:
             assert query == f"v={build.asset_version(name)}", (path, href)
             target = (path.parent / rel_path).resolve()
             assert target == (build.ASSETS / name).resolve() and target.is_file(), (path, href)
-    repo_root = FRONT.parent
-    for name in expected:
-        assert (repo_root / name).is_file(), name
-    assert (repo_root / "favicon.svg").read_bytes() != (build.ASSETS / "favicon.svg").read_bytes()
-    head_custom = (repo_root / "_includes" / "head-custom.html").read_text(encoding="utf-8")
-    for name in expected:
-        assert f"'/{name}'" in head_custom
 

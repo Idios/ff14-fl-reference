@@ -24,10 +24,10 @@
 
 表が大きくてエディタでは付けにくいので、ブラウザで1行ずつ付けられるページを用意した。
 
-1. `python frontline/tools/review_page.py` を実行する（台帳から `reports/20261027_1/review/index.html` を作る）。
+1. `python tools/review_page.py` を実行する（台帳から `reports/20261027_1/review/index.html` を作る）。
 2. そのファイルをブラウザで開く。ルールで絞り込み、「未判定だけ」を表示し、行ごとに **○ / ×** を押す。値を直したいときはコメント欄に書く。根拠と出典は各行の「根拠と出典」を開くと見られる。判定はブラウザに自動で保存される（途中でやめてよい）。
 3. 終わったら「判定を書き出す」を押す。`frontline-review-日付.json` がダウンロードされる。
-4. `python frontline/tools/apply_review.py <そのファイル>` で台帳に取り込む（Claude にファイルを渡してもよい）。判定したあとで値が変わった行は取り込まず、警告を出す。
+4. `python tools/apply_review.py <そのファイル>` で台帳に取り込む（Claude にファイルを渡してもよい）。判定したあとで値が変わった行は取り込まず、警告を出す。
 
 ### 表を直接書き換える場合
 
@@ -55,7 +55,7 @@
 文字を大きくしたページに長い文は入らないので、一部の行には「## 表示文」の表で短い言い方を決めてある（確認用ページでは「ページでの表示」として出る）。
 
 - 表示文は値を言い換えただけで、事実を足さない。値にない数は書けない（検査で止まる）。
-- 値を書き換えると、表示文の「元の値」と合わなくなり、検査で止まる。表示文を見直してから `python frontline/tools/ledger.py set-display <ID> <表示文>` で書き直す（元の値は今の値になる）。
+- 値を書き換えると、表示文の「元の値」と合わなくなり、検査で止まる。表示文を見直してから `python tools/ledger.py set-display <ID> <表示文>` で書き直す（元の値は今の値になる）。
 
 ## ゲーム内確認
 
@@ -63,17 +63,17 @@
 
 ## ページの作り方
 
-- `python frontline/tools/build.py` … 台帳から公開ページを作る。各言語（ja・en・de・fr・ko・zh-hans・zh-hant）の `frontline/<言語>/` の下に、トップ（今日のルール。zh-hans・zh-hant は印と自動選択なし）・`<ルール>/`・`jobs/`・`links/`・`sources/`。`frontline/index.html` は言語を振り分ける入口、`frontline/<ルール>/` などは前の日本語のページの場所の案内（`ja/` へ移る）。採否が ○ の行しか使わない。
-- `python frontline/tools/build.py --check` … 生成物が台帳と合っているかだけを確かめる。
-- ページの中身（どの行をどこに出すか）は `frontline/tools/pages.py`、見た目は `frontline/assets/site.css`。
+- `python tools/build.py` … 台帳から公開ページを作る。各言語（ja・en・de・fr・ko・zh-hans・zh-hant）の `<言語>/` の下に、トップ（今日のルール。zh-hans・zh-hant は印と自動選択なし）・`<ルール>/`・`jobs/`・`links/`・`sources/`。`index.html` は言語を振り分ける入口、`<ルール>/` などは前の日本語のページの場所の案内（`ja/` へ移る）。採否が ○ の行しか使わない。
+- `python tools/build.py --check` … 生成物が台帳と合っているかだけを確かめる。
+- ページの中身（どの行をどこに出すか）は `tools/pages.py`、見た目は `assets/site.css`。
 - 等級（公式・外部・実測・未確認）は台帳にだけ残し、ページには印も凡例も出さない（2026-10-29 の指示。情報のノイズになるため。間違いは指摘を受けたら直す。派生値の「計算」は生成時に付く）。出すときは `build.py` の `SHOW_GRADES` を True にする。
-- 閲覧数の計測タグ（Cloudflare Web Analytics）は `build.py` の `CF_BEACON_TOKEN` で出す。空なら出さない。入口（`frontline/index.html`）と移転案内のページには付けない（すぐ移るので、移り先と同じ閲覧を二重に数える）。トークンを変えたら `build.py` を実行して作り直す。方針は [../README.md](../README.md) の「アクセス計測について」。
+- 閲覧数の計測タグ（Cloudflare Web Analytics）は `build.py` の `CF_BEACON_TOKEN` で出す。空なら出さない。入口（`index.html`）と移転案内のページには付けない（すぐ移るので、移り先と同じ閲覧を二重に数える）。トークンを変えたら `build.py` を実行して作り直す。方針は [../README.md](../README.md) の「アクセス計測について」。
 - 計測は 2026-11-16 10:38 JST から（計測タグを入れてページを作り直した日時。公開はこの後の push）。これより前の閲覧数は存在しない。
-- ページの下の「このサイトについて」は [../README.md](../README.md)（公開向けの説明・権利・出典・間違いの知らせ方）を GitHub Pages の [about.html](https://idios.github.io/kobutachan-ffxiv-research/frontline/about.html) として表示する（`frontline/about.md` が README を取り込む）。「© SQUARE ENIX」はスクウェア・エニックスの著作物利用条件 3-1 で各ページに1か所必要なので、ページの下に残す。
+- ページの下の「このサイトについて」は [../README.md](../README.md)（公開向けの説明・権利・出典・間違いの知らせ方）を [about.html](https://flref.allaganeye.cc/about.html) として表示する（`build.py` が README を HTML にして `about.html` を生成する）。「© SQUARE ENIX」はスクウェア・エニックスの著作物利用条件 3-1 で各ページに1か所必要なので、ページの下に残す。
 
 ## 多言語（英語・ドイツ語・フランス語・韓国語・中国語〈簡体字・繁体字〉）
 
-ページは日本語（`frontline/ja/`）・英語（`en/`）・ドイツ語（`de/`）・フランス語（`fr/`）・韓国語（`ko/`）・簡体字（`zh-hans/`）・繁体字（`zh-hant/`）で作る。訳は [i18n/](i18n/) の表に置く。
+ページは日本語（`ja/`）・英語（`en/`）・ドイツ語（`de/`）・フランス語（`fr/`）・韓国語（`ko/`）・簡体字（`zh-hans/`）・繁体字（`zh-hant/`）で作る。訳は [i18n/](i18n/) の表に置く。
 
 | ファイル | 中身 |
 |---|---|
@@ -81,15 +81,15 @@
 | [i18n/ui.md](i18n/ui.md) | 画面の言い回し。キーは日本語の雛形（{0} などに値が入る）。∅ は「その言語では何も出さない」 |
 | [i18n/text.md](i18n/text.md) | 台帳の文章の値（表示文）の訳。行 ID で引き、訳したときの日本語（元の文）を持つ |
 
-- 日本語の表示文や言い回しを変えると、訳が古くなって生成が止まる。`python frontline/tools/i18n.py collect` で足りない行を表に足し、訳を書いてから、`text.md` の「元の文」を今の日本語に書き換える。
-- 訳には元の日本語にない数を書けない。{0} などの差し込みは元と同じものを使う（`python frontline/tools/i18n.py check`）。
+- 日本語の表示文や言い回しを変えると、訳が古くなって生成が止まる。`python tools/i18n.py collect` で足りない行を表に足し、訳を書いてから、`text.md` の「元の文」を今の日本語に書き換える。
+- 訳には元の日本語にない数を書けない。{0} などの差し込みは元と同じものを使う（`python tools/i18n.py check`）。
 - 日本語以外の文は自動翻訳（ページの下に明記）。ゲームの用語だけは各言語の公式の表記。
-- 入口（`frontline/index.html`）は、言語を選んだことがなければブラウザの言語の版に移る（対応していない言語は英語）。各ページの下の JA / EN / DE / FR / KO / 简 / 繁 で選ぶと記憶する。
+- 入口（`index.html`）は、言語を選んだことがなければブラウザの言語の版に移る（対応していない言語は英語）。各ページの下の JA / EN / DE / FR / KO / 简 / 繁 で選ぶと記憶する。
 
 ## 機械検査
 
-- `python frontline/tools/ledger.py validate` … 列・ID・等級・出典の参照・原文抜粋の有無・表示文の古さ・判定の記録との一致（公式でない ○ の行）・値に使えない文字（改行・波括弧）を検査する。
-- `python -I frontline/tools/check_official.py` … 公式の行の原文抜粋が、公式ページに今も載っているかを照合する。
+- `python tools/ledger.py validate` … 列・ID・等級・出典の参照・原文抜粋の有無・表示文の古さ・判定の記録との一致（公式でない ○ の行）・値に使えない文字（改行・波括弧）を検査する。
+- `python -I tools/check_official.py` … 公式の行の原文抜粋が、公式ページに今も載っているかを照合する。
 - `python -m pytest tests/frontline` … ページの数字がすべて ○ の行に辿れるか、× の行と旧値がページにないか、wide の4表示領域でスクロールなし・画面上24px以上か、compact（スマホ）で全言語・全ルールの横スクロールなし・文字16px以上・タップ44px以上・文字の重なりがないか、横向き（幅760px以上）で PC と同じ並びの2列になるか、今日のルールが合っているかなど（ブラウザを使う検査は Chrome か Edge が要る）。
 
 保守の手順（パッチ後の更新）は `.agents/skills/frontline-maintenance/` にある。

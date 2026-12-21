@@ -1,16 +1,17 @@
-"""値台帳から公開ページ（frontline/ の下）を生成する。
+"""値台帳から公開ページ（リポジトリ直下）を生成する。
 
 使い方:
-    python frontline/tools/build.py           # ページを生成する
-    python frontline/tools/build.py --check   # 生成物が台帳と合っているかだけ確かめる（違えば終了コード 1）
+    python tools/build.py           # ページを生成する
+    python tools/build.py --check   # 生成物が台帳と合っているかだけ確かめる（違えば終了コード 1）
 
 生成するもの:
-    frontline/index.html                  入口。ブラウザの言語（選んだ言語があればそれ）の版へ移る
-    frontline/<lang>/index.html           トップ（今日のルール。印と自動選択は TODAY_LANGS の言語だけ。5ルール分を内包し、タブで切り替える）
-    frontline/<lang>/<rule>/index.html    ルール別のページ（secure / seize / shatter / naadam / triumph）
-    frontline/<lang>/jobs/index.html      ジョブ補正の一覧（自分のジョブを選ぶ）
-    frontline/<lang>/sources/index.html   ページに出している値の出典の一覧
-    lang は ja / en / de / fr / ko / zh-hans / zh-hant（訳は frontline/data/i18n/）。2026-10-29 まで日本語版があった frontline/<rule>/ などは、
+    index.html                  入口。ブラウザの言語（選んだ言語があればそれ）の版へ移る
+    about.html                  このサイトについて（権利・出典）。README.md を HTML にして出す（日本語のみ）
+    <lang>/index.html           トップ（今日のルール。印と自動選択は TODAY_LANGS の言語だけ。5ルール分を内包し、タブで切り替える）
+    <lang>/<rule>/index.html    ルール別のページ（secure / seize / shatter / naadam / triumph）
+    <lang>/jobs/index.html      ジョブ補正の一覧（自分のジョブを選ぶ）
+    <lang>/sources/index.html   ページに出している値の出典の一覧
+    lang は ja / en / de / fr / ko / zh-hans / zh-hant（訳は data/i18n/）。2026-10-29 まで日本語版があった <rule>/ などは、
     ja/ の同じページへ移る案内のページにする（公開済みの URL を切らない）
 
 画面:
@@ -18,7 +19,7 @@
     境界の正典は WIDE_MIN_W / WIDE_MIN_H（site.css と JS が同じ条件。tests/frontline が一致を検査する）。
 
 守ること（frontline-maintenance スキル、リポジトリの AGENTS.md 規約1）:
-- 値は値台帳（frontline/data/ledger/*.md）からだけ取る。採否が ○ の行しか使えない。× や空欄の行を参照すると止まる。
+- 値は値台帳（data/ledger/*.md）からだけ取る。採否が ○ の行しか使えない。× や空欄の行を参照すると止まる。
 - 派生値（1分あたり・合計・残り時間・LB の秒数など）はここで計算する。ページに数を手で書かない。
 - 数を出す要素には data-src（元の行 ID を空白区切り）を付ける。tests/frontline がこれで全数字の出どころを確かめる。
 - 文章の値は、台帳の「表示文」（短い言い方）があればそれを、なければ値をそのまま出す。
@@ -39,7 +40,7 @@ import i18n
 import ledger
 from i18n import F, H, L, U
 
-FRONT = ledger.ROOT  # frontline/
+FRONT = ledger.ROOT  # リポジトリ直下
 ASSETS = FRONT / "assets"
 RULE_ORDER = ["secure", "seize", "shatter", "naadam", "triumph"]
 
@@ -84,8 +85,8 @@ MINUS = "−"
 # 2026-10-29 ユーザーの指示: 等級（公式・外部・実測・計算・未確認）は台帳にだけ残し、ページには印も凡例も出さない
 # （情報のノイズになるため。間違いは指摘を受けたら直す）。出すときは True にする
 SHOW_GRADES = False
-# このサイトについて（権利・出典）。frontline/about.md が README.md を取り込み、GitHub Pages が about.html にする
-ABOUT_URL = "https://idios.github.io/kobutachan-ffxiv-research/frontline/about.html"
+# このサイトについて（権利・出典）。build.py が README.md を HTML にして about.html を生成する
+ABOUT_URL = "https://flref.allaganeye.cc/about.html"
 # 連絡先（X）。アイコンは X Corp. のブランドツールキットのロゴ（商標）
 X_URL = "https://x.com/idioskobutachan"
 X_ICON = (
@@ -100,7 +101,7 @@ RELATED_LINKS = [
     ("FL Stats", "FL戦績統計", "https://ff14-fl-stats-web.idios.workers.dev"),
 ]
 
-# 閲覧数の計測（Cloudflare Web Analytics。Cookie を使わない）。frontline/README.md の「アクセス計測について」が方針。
+# 閲覧数の計測（Cloudflare Web Analytics。Cookie を使わない）。README.md の「アクセス計測について」が方針。
 # トークンは Cloudflare のダッシュボード → Web Analytics でサイトを追加したときの beacon.min.js の
 # data-cf-beacon にある値。ページのソースに載る公開値なので、ここに書いてよい。
 # 空にすると計測タグを出さない（ビルドは通る）。変えたら build.py を実行してページを作り直す。
@@ -173,7 +174,7 @@ class Data:
         return vals[0], vals[-1]
 
     def text(self, rid: str) -> str:
-        """文章の値（表示文があればそれ）。日本語以外は訳の表（frontline/data/i18n/text.md）から。"""
+        """文章の値（表示文があればそれ）。日本語以外は訳の表（data/i18n/text.md）から。"""
         r = self.row(rid)
         return i18n.text(rid, r.display or r.value)
 
@@ -552,7 +553,7 @@ def rule_names(rule: str) -> tuple[str, str]:
 
 
 def ap(prefix: str) -> str:
-    """assets/ への道（どの言語のページも frontline/<lang>/ の下にあるので1段深い）。"""
+    """assets/ への道（どの言語のページも <lang>/ の下にあるので1段深い）。"""
     return prefix + "../"
 
 
@@ -575,7 +576,7 @@ def flag(lg: str) -> str:
 
 def lang_switch(here: str, prefix: str) -> str:
     """言語の切り替え（同じページの各言語版へ）。選んだ言語はブラウザに記憶し、トップでの自動の切り替えより優先する。"""
-    root = ap(prefix)  # frontline/ への道
+    root = ap(prefix)  # ルートへの道
     rule = here.rstrip("/")
     out = []
     for lg in i18n.LANGS:
@@ -822,7 +823,7 @@ JS = """<script>
 })();
 </script>"""
 
-# 入口（frontline/index.html）: 言語を選んだことがなければ、ブラウザの言語の版へ移る（対応していない言語なら英語）。
+# 入口（index.html）: 言語を選んだことがなければ、ブラウザの言語の版へ移る（対応していない言語なら英語）。
 # 選んだ言語（記憶）があればそれに従う。本文より先に動かす
 LANG_REDIRECT = """<script>
 (function () {
@@ -1009,7 +1010,7 @@ def links_page(d: Data, prefix: str) -> str:
 
 
 def build_lang(d: Data, base: Path) -> dict[Path, str]:
-    """今の言語（i18n.lang()）のページ一式。base は frontline/ か frontline/<lang>/。"""
+    """今の言語（i18n.lang()）のページ一式。base はルートか <lang>/。"""
     d.used = set()  # 出典一覧と取得日の範囲は、その言語のページで使った行だけにする
     rules = rules_for()
     top_title = L("フロントライン早見表（今日のルール）") if show_today() else L("フロントライン早見表")
@@ -1029,7 +1030,7 @@ def build_lang(d: Data, base: Path) -> dict[Path, str]:
     return {path: text.replace(FETCHED_MARK, esc(rng)) for path, text in out.items()}
 
 
-OLD_JA_PAGES = [*RULE_ORDER, "jobs", "sources"]  # 2026-10-29 まで frontline/ の直下にあった日本語のページ
+OLD_JA_PAGES = [*RULE_ORDER, "jobs", "sources"]  # 2026-10-29 までルート直下にあった日本語のページ
 
 
 def entry_page() -> str:
@@ -1065,9 +1066,89 @@ def moved_page(path: str) -> str:
     )
 
 
+def _md_inline(md: str) -> str:
+    """README.md のインライン要素を HTML に直す（コード・リンク・強勢・強調だけ）。"""
+    import re as _re
+
+    out: list[str] = []
+    i = 0
+    pattern = _re.compile(r"(`[^`]+`|\[[^\]]+\]\([^)]*\)|\*\*[^*]+\*\*)")
+    for m in pattern.finditer(md):
+        out.append(esc(md[i:m.start()]))
+        tok = m.group(0)
+        if tok.startswith("`"):
+            out.append(f"<code>{esc(tok[1:-1])}</code>")
+        elif tok.startswith("["):
+            text, _, url = tok[1:-1].rpartition("](")
+            url = url.rstrip(")")
+            out.append(f'<a href="{esc(url)}" rel="noopener">{esc(text)}</a>')
+        else:  # **strong**
+            out.append(f"<strong>{esc(tok[2:-2])}</strong>")
+        i = m.end()
+    out.append(esc(md[i:]))
+    return "".join(out)
+
+
+def _md_blocks(md: str) -> str:
+    """README.md をブロック単位で HTML に直す（見出し・箇条書き・段落）。"""
+    lines = md.split("\n")
+    out: list[str] = []
+    para: list[str] = []
+    ul: list[str] = []
+
+    def flush_para() -> None:
+        nonlocal para
+        if para:
+            out.append("<p>" + _md_inline(" ".join(para)) + "</p>")
+            para = []
+
+    def flush_ul() -> None:
+        nonlocal ul
+        if ul:
+            out.append("<ul>" + "".join(f"<li>{_md_inline(x)}</li>" for x in ul) + "</ul>")
+            ul = []
+
+    for ln in lines:
+        s = ln.strip()
+        if s.startswith("### "):
+            flush_para(); flush_ul(); out.append(f"<h3>{_md_inline(s[4:])}</h3>")
+        elif s.startswith("## "):
+            flush_para(); flush_ul(); out.append(f"<h2>{_md_inline(s[3:])}</h2>")
+        elif s.startswith("# "):
+            flush_para(); flush_ul(); out.append(f"<h1>{_md_inline(s[2:])}</h1>")
+        elif s.startswith("- "):
+            flush_para(); ul.append(s[2:])
+        elif s.startswith("---"):
+            flush_para(); flush_ul()
+        elif not s:
+            flush_para(); flush_ul()
+        else:
+            flush_ul(); para.append(s)
+    flush_para(); flush_ul()
+    return "\n".join(out)
+
+
+def about_page() -> str:
+    """このサイトについて（権利・出典）。README.md を HTML にして出す（日本語のみ。権利の説明の正典は日本語）。"""
+    md = (FRONT / "README.md").read_text(encoding="utf-8")
+    body = _md_blocks(md)
+    return (
+        '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+        '<title>このサイトについて（権利・出典）｜フロントライン早見表</title>'
+        + favicon_tags("")
+        + f'<link rel="stylesheet" href="assets/site.css?v={css_version()}"></head>'
+        f'<body class="about"><main class="about-main"><header class="about-hdr"><h1>このサイトについて<small>権利・出典</small></h1></header>'
+        f'<article class="about-body">{body}</article>'
+        f'<footer class="ftr"><span>© SQUARE ENIX</span><a href="index.html">フロントライン早見表へ</a></footer></main></body></html>\n'
+    )
+
+
 def build(d: Data) -> dict[Path, str]:
-    """生成するファイルの中身を返す（書き込みはしない）。各言語は frontline/<lang>/、入口は frontline/index.html。"""
-    out: dict[Path, str] = {FRONT / "index.html": entry_page()}
+    """生成するファイルの中身を返す（書き込みはしない）。各言語は <lang>/、入口は index.html、サイトについて（権利・出典）は about.html。"""
+    out: dict[Path, str] = {
+        FRONT / "index.html": entry_page(),
+        FRONT / "about.html": about_page(),
+    }
     out.update({FRONT / name / "index.html": moved_page(name) for name in OLD_JA_PAGES})
     try:
         for lg in i18n.LANGS:

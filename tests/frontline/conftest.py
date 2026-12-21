@@ -1,7 +1,7 @@
 """フロントライン早見表の検査の共通部品。
 
 生成は build.build()（ファイルに書かない）で行い、台帳から作ったページを直接調べる。
-ブラウザでの検査（test_pages.py）は、リポジトリに書き出したページ（frontline/ の下）を開く。
+ブラウザでの検査（test_pages.py）は、リポジトリに書き出したページ（ルート直下）を開く。
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-FRONT = ROOT / "frontline"
+FRONT = ROOT  # このリポジトリはフロントライン早見表をルート直下に置く
 sys.path.insert(0, str(FRONT / "tools"))
 
 import build
@@ -35,7 +35,7 @@ def site(data: build.Data) -> dict[Path, str]:
 
 
 def public_pages(site: dict[Path, str], *, include_sources: bool = False) -> dict[str, str]:
-    """公開ページ（frontline/ からの相対パス → HTML）。既定では出典一覧を除く。"""
+    """公開ページ（ルートからの相対パス → HTML）。既定では出典一覧を除く。"""
     out = {}
     for path, text in site.items():
         rel = path.relative_to(FRONT).as_posix()
@@ -99,7 +99,7 @@ RETIRED_COLS = ["行ID", "旧値", "範囲", "使わない理由", "時期"]
 def retired_rows() -> list[dict[str, str]]:
     """旧値の登録簿。行 ID が台帳にあり、範囲が「行」か「全体」であることも確かめる（綴り違いで素通りしないように）。"""
     found = ledger.find_table(ledger.DATA / "retired.md", RETIRED_COLS)
-    assert found is not None, "frontline/data/retired.md の表がない"
+    assert found is not None, "data/retired.md の表がない"
     ledgers, _, _ = ledger.load_all()
     ids = {r.id for led in ledgers for r in led.rows}
     rows = [dict(zip(RETIRED_COLS, c)) for c in found[0]]

@@ -859,8 +859,9 @@ def test_broken_storage_shows_guide(browser) -> None:
 def test_relative_links_exist() -> None:
     missing = []
     for path in FRONT.rglob("index.html"):
-        if "data" in path.relative_to(FRONT).parts:
-            continue
+        parts = path.relative_to(FRONT).parts
+        if "data" in parts or any(p.startswith(".") for p in parts):
+            continue  # 台帳の中と、.venv などの隠しディレクトリ（生成物ではない）は見ない
         html_text = path.read_text(encoding="utf-8")
         # ?v= などを外して比べる。絶対 URL（https: など）は対象外
         for ref in re.findall(r'(?<![\w-])(?:href|src)="(?!\w+:)([^"#:?]+)', html_text):

@@ -4,9 +4,9 @@
 訂正を書き込む。ページはこの表からだけ生成する（派生値は生成時に計算し、台帳には書かない）。
 
 使い方:
-    python frontline/tools/ledger.py validate      # 全台帳を検証（エラーがあれば終了コード 1）
-    python frontline/tools/ledger.py export-json   # 検証済みの全台帳を JSON で標準出力へ
-    python frontline/tools/ledger.py set-display <ID> <表示文>   # ページに出す短い言い方を書く（元の値は今の値）
+    python tools/ledger.py validate      # 全台帳を検証（エラーがあれば終了コード 1）
+    python tools/ledger.py export-json   # 検証済みの全台帳を JSON で標準出力へ
+    python tools/ledger.py set-display <ID> <表示文>   # ページに出す短い言い方を書く（元の値は今の値）
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent  # frontline/
+ROOT = Path(__file__).resolve().parent.parent  # リポジトリ直下
 DATA = ROOT / "data"
 LEDGER_DIR = DATA / "ledger"
 SOURCES_MD = DATA / "sources.md"
@@ -453,7 +453,7 @@ def load_all() -> tuple[list[Ledger], dict[str, dict[str, str]], list[str]]:
 
 DISPLAY_INTRO = (
     "ページに出す短い言い方。「値」を言い換えただけで、事実を足さない（数は値にあるものだけ）。"
-    "値が変わると検査で止まるので、そのときは表示文を見直して `python frontline/tools/ledger.py set-display <ID> <表示文>` で書き直す。"
+    "値が変わると検査で止まるので、そのときは表示文を見直して `python tools/ledger.py set-display <ID> <表示文>` で書き直す。"
 )
 
 
