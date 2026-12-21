@@ -24,3 +24,6 @@ reports/20261027_1/prelim-survey.*
 reports/20261027_1/ledger-build/
 reports/20261027_1/mock/
 reports/20261027_1/review/index.html
+
+# Cloudflare Pages（wrangler）のローカルキャッシュ
+.wrangler/

@@ -70,6 +70,19 @@
 
 - ページの下の「このサイトについて」は [../README.md](../README.md)（公開向けの説明・権利・出典・間違いの知らせ方）を [about.html](https://flref.allaganeye.cc/about.html) として表示する（`build.py` が README を HTML にして `about.html` を生成する）。「© SQUARE ENIX」はスクウェア・エニックスの著作物利用条件 3-1 で各ページに1か所必要なので、ページの下に残す。
 
+## デプロイ（Cloudflare Pages）
+
+公開先は Cloudflare Pages のプロジェクト `flref`（`https://flref.allaganeye.cc/`）。GitHub と Git 連携していない（Git Provider: No）ので、`main` にマージしても自動ではデプロイされない。マージ後、`main` を最新にしてから手元でデプロイする。
+
+1. `git switch main && git pull --ff-only`
+2. `python tools/build.py && python tools/build.py --check`
+3. `npx --yes wrangler@4 pages deploy . --project-name flref --branch main`
+   - リポジトリ直下をそのまま配信する（`dist/` などはない）。
+   - Cloudflare のログイン状態は `npx --yes wrangler@4 whoami` で確認できる。
+4. `npx --yes wrangler@4 pages deployment list --project-name flref` で最新のデプロイの Source が今のコミットになっていることを確かめ、`https://flref.allaganeye.cc/ja/` を開いて反映を確認する。
+
+wrangler のローカルキャッシュ `.wrangler/` はコミットしない。
+
 ## 多言語（英語・ドイツ語・フランス語・韓国語・中国語〈簡体字・繁体字〉）
 
 ページは日本語（`ja/`）・英語（`en/`）・ドイツ語（`de/`）・フランス語（`fr/`）・韓国語（`ko/`）・簡体字（`zh-hans/`）・繁体字（`zh-hant/`）で作る。訳は [i18n/](i18n/) の表に置く。
