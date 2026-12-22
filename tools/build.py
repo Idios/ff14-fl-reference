@@ -34,6 +34,7 @@ import re
 import sys
 from collections.abc import Callable, Iterable
 from pathlib import Path
+from urllib.parse import quote, urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import i18n
@@ -85,13 +86,40 @@ MINUS = "−"
 # 2026-10-29 ユーザーの指示: 等級（公式・外部・実測・計算・未確認）は台帳にだけ残し、ページには印も凡例も出さない
 # （情報のノイズになるため。間違いは指摘を受けたら直す）。出すときは True にする
 SHOW_GRADES = False
+# このサイトの公開 URL（canonical / OGP / 共有リンクで使う）
+SITE_ORIGIN = "https://flref.allaganeye.cc"
 # このサイトについて（権利・出典）。build.py が README.md を HTML にして about.html を生成する
-ABOUT_URL = "https://flref.allaganeye.cc/about.html"
+ABOUT_URL = f"{SITE_ORIGIN}/about.html"
+# OGP（SNS 共有のプレビュー）。画像は tools/generate_ogp.py が作る
+OGP_DIR = ASSETS / "ogp"
+OGP_W, OGP_H = 1200, 630
+OGP_TWITTER_SITE = "@idioskobutachan"
+OGP_LOCALES = {
+    "ja": "ja_JP",
+    "en": "en_US",
+    "de": "de_DE",
+    "fr": "fr_FR",
+    "ko": "ko_KR",
+    "zh-hans": "zh_CN",
+    "zh-hant": "zh_TW",
+}
 # 連絡先（X）。アイコンは X Corp. のブランドツールキットのロゴ（商標）
 X_URL = "https://x.com/idioskobutachan"
 X_ICON = (
-    '<svg class="xi" viewBox="0 0 300 271" aria-hidden="true" focusable="false">'
+    '<svg class="ic" viewBox="0 0 300 271" aria-hidden="true" focusable="false">'
     '<path fill="currentColor" d="m236 0h46l-101 115 118 156h-92.6l-72.5-94.8-83 94.8h-46l107-123-113-148h94.9l65.5 86.6zm-16.1 244h25.5l-165-218h-27.4z"/>'
+    "</svg>"
+)
+# 共有（X へのポスト、Discord 用テキストのコピー、URL のコピー）。Discord のロゴは Discord Inc. の商標
+DISCORD_ICON = (
+    '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'
+    '<path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>'
+    "</svg>"
+)
+LINK_ICON = (
+    '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+    '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>'
+    '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
     "</svg>"
 )
 
@@ -632,16 +660,98 @@ def fetched_range(d: Data) -> str:
     return days[0] if days[0] == days[-1] else F("{0}〜{1}", days[0], days[-1][5:])
 
 
+def page_title(here: str) -> str:
+    """そのページの題名（<title> と共有の文面で同じものを使う）。"""
+    if here == "":
+        return L("フロントライン早見表（今日のルール）") if show_today() else L("フロントライン早見表")
+    rule = here.rstrip("/")
+    if rule in RULE_ORDER:
+        name, sub = rule_names(rule)
+        return F("{0}（{1}）｜フロントライン早見表", name, sub)
+    fixed = {
+        "jobs/": "ジョブ補正｜フロントライン早見表",
+        "links/": "関連リンク｜フロントライン早見表",
+        "sources/": "出典｜フロントライン早見表",
+    }
+    if here in fixed:
+        return L(fixed[here])
+    raise BuildError(f"題名が決まらないページ: {here!r}")
+
+
+def share_url(here: str) -> str:
+    """共有するページの正規 URL（言語とページのパスを含む）。"""
+    return f"{SITE_ORIGIN}/{i18n.lang()}/{here}"
+
+
+def og_description(here: str) -> str:
+    """OGP / Twitter Card の説明文。"""
+    rule = here.rstrip("/")
+    if rule in RULE_ORDER:
+        name, sub = rule_names(rule)
+        return F("{0}のルールと数値を1画面にまとめた早見表です。", F("{0}（{1}）", name, sub))
+    return L("フロントラインのルールと数値を1画面にまとめた早見表です。")
+
+
+def og_image_url(here: str) -> str:
+    """OGP 画像の URL（言語ごと・ルールごと。トップ/ジョブ/関連リンク/出典は home）。"""
+    rule = here.rstrip("/")
+    scope = rule if rule in RULE_ORDER else "home"
+    return f"{SITE_ORIGIN}/assets/ogp/{i18n.lang()}-{scope}.png"
+
+
+def ogp_tags(*, url: str, title: str, description: str, image: str, locale: str) -> str:
+    """canonical と OGP / Twitter Card のメタ。値はすべて属性としてエスケープする。"""
+    t, desc, u, img = esc(title), esc(description), esc(url), esc(image)
+    return "".join([
+        f'<link rel="canonical" href="{u}">',
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:site_name" content="{esc(L("フロントライン早見表"))}">',
+        f'<meta property="og:locale" content="{locale}">',
+        f'<meta property="og:title" content="{t}">',
+        f'<meta property="og:description" content="{desc}">',
+        f'<meta property="og:url" content="{u}">',
+        f'<meta property="og:image" content="{img}">',
+        f'<meta property="og:image:width" content="{OGP_W}">',
+        f'<meta property="og:image:height" content="{OGP_H}">',
+        f'<meta property="og:image:alt" content="{t}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:site" content="{OGP_TWITTER_SITE}">',
+        f'<meta name="twitter:title" content="{t}">',
+        f'<meta name="twitter:description" content="{desc}">',
+        f'<meta name="twitter:image" content="{img}">',
+    ])
+
+
 def footer(d: Data, here: str, prefix: str) -> str:
-    """© SQUARE ENIX（公式の画像・情報を使う条件。著作物利用条件 3-1）、X の連絡先、サイトについてのページへのリンク。"""
+    """© SQUARE ENIX（公式の画像・情報を使う条件。著作物利用条件 3-1）、共有（X・Discord・URL）、X の連絡先、サイトについてのページへのリンク。"""
+    title = page_title(here)
+    url = share_url(here)
+    x_intent = "https://x.com/intent/tweet?" + urlencode({"text": title, "url": url}, quote_via=quote)
+    share_label = esc(L("共有"))
+    copied = esc(L("コピーしました"))
+    failed = esc(L("コピーできませんでした"))
+    post_x = esc(L("Xでポスト"))
+    copy_discord = esc(L("Discord用にコピー"))
+    copy_url_label = esc(L("URLをコピー"))
+    share = (
+        f'<span class="share" role="group" aria-label="{share_label}"'
+        f' data-copied="{copied}" data-failed="{failed}">'
+        f'<a class="sbtn" href="{esc(x_intent)}" target="_blank" rel="noopener noreferrer"'
+        f' aria-label="{post_x}" title="{post_x}">{X_ICON}</a>'
+        f'<button type="button" class="sbtn" data-copy="discord"'
+        f' aria-label="{copy_discord}" title="{copy_discord}">{DISCORD_ICON}</button>'
+        f'<button type="button" class="sbtn" data-copy="url"'
+        f' aria-label="{copy_url_label}" title="{copy_url_label}">{LINK_ICON}</button>'
+        '<span class="share-toast" role="status" aria-live="polite"></span></span>'
+    )
     return (
         '<footer class="ftr"><span>© SQUARE ENIX</span>'
         # 日本語以外: 訳は機械翻訳で、ゲームの用語だけが公式の表記（2026-10-29 ユーザーに伝えた既定）
         + lang_switch(here, prefix)
         + ("" if i18n.lang() == "ja" else f'<span class="mt">{H("自動翻訳（ゲームの用語は公式の表記）")}</span>')
-        + f'<span class="right"><a class="xlink" href="{X_URL}" rel="noopener"'
+        + f'<span class="right">{share}<a class="xlink" href="{X_URL}" rel="noopener"'
         f' aria-label="X (@idioskobutachan)" title="@idioskobutachan">{X_ICON}</a>'
-        f'<a href="{ABOUT_URL}" rel="noopener">{H("このサイトについて（権利・出典）")}</a>'
+        f'<a href="{ABOUT_URL}" rel="noopener" aria-label="{esc(L("このサイトについて（権利・出典）"))}">{H("このサイトについて")}</a>'
         f'{i18n.SEP()}{H("確認 {0}", f"<span data-src={chr(34)}sources.md{chr(34)}>{FETCHED_MARK}</span>")}</span></footer>'
     )
 
@@ -813,6 +923,36 @@ JS = """<script>
   document.querySelectorAll('[data-lang]').forEach(function (a) {
     a.addEventListener('click', function () { try { localStorage.setItem('fl-lang', a.dataset.lang); } catch (e) {} });
   });
+  // フッタの共有: X はリンク、Discord 用テキストと URL はクリップボードへコピー
+  document.querySelectorAll('.ftr .share').forEach(function (g) {
+    var toast = g.querySelector('.share-toast'), timer = 0;
+    function say(msg) {
+      if (!toast) return;
+      toast.textContent = msg; toast.classList.add('on');
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () { toast.classList.remove('on'); }, 2000);
+    }
+    function fallback(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+    g.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = btn.dataset.copy === 'discord' ? '**' + document.title + '**\\n' + location.href : location.href;
+        function done(ok) { say(ok ? g.dataset.copied : g.dataset.failed); }
+        function legacy() { done(fallback(text)); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, legacy);
+        } else legacy();
+      });
+    });
+  });
 })();
 </script>"""
 
@@ -881,7 +1021,8 @@ def rotation(d: Data, lang: str | None = None) -> tuple[list[str], list[int], st
 
 
 
-def page(d: Data, title: str, panels_html: str, prefix: str, *, extra_cls: str = "", top: bool = False) -> str:
+def page(d: Data, title: str, panels_html: str, prefix: str, *, extra_cls: str = "", top: bool = False,
+         here: str = "") -> str:
     cycle, anchor, anchor_rule = rotation(d)
     js = (
         JS.replace("__W__", str(CANVAS_W)).replace("__H__", str(CANVAS_H))
@@ -894,9 +1035,16 @@ def page(d: Data, title: str, panels_html: str, prefix: str, *, extra_cls: str =
     )
     redirect = ""  # 言語の振り分けは入口のページ（entry_page）だけ
     svg = SVG_DEFS_PATH.read_text(encoding="utf-8")
+    meta = ogp_tags(
+        url=share_url(here),
+        title=title,
+        description=og_description(here),
+        image=og_image_url(here),
+        locale=OGP_LOCALES[i18n.lang()],
+    )
     return (
         f'<!doctype html>\n<html lang="{i18n.lang()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-        f'<title>{esc(title)}</title>{redirect}{favicon_tags(ap(prefix))}'
+        f'<title>{esc(title)}</title>{meta}{redirect}{favicon_tags(ap(prefix))}'
         f'<link rel="stylesheet" href="{ap(prefix)}assets/site.css?v={css_version()}"></head>'
         f'<body class="{extra_cls}">{svg}<div id="stage">{panels_html}</div>{js}</body></html>\n'
     )
@@ -997,19 +1145,18 @@ def build_lang(d: Data, base: Path) -> dict[Path, str]:
     """今の言語（i18n.lang()）のページ一式。base はルートか <lang>/。"""
     d.used = set()  # 出典一覧と取得日の範囲は、その言語のページで使った行だけにする
     rules = rules_for()
-    top_title = L("フロントライン早見表（今日のルール）") if show_today() else L("フロントライン早見表")
     out: dict[Path, str] = {}
     out[base / "index.html"] = page(
-        d, top_title, "".join(rule_panel(d, r, "", "") for r in rules), "", top=True
+        d, page_title(""), "".join(rule_panel(d, r, "", "") for r in rules), "", top=True, here=""
     )
     for r in rules:
-        name, sub = rule_names(r)
-        out[base / r / "index.html"] = page(d, F("{0}（{1}）｜フロントライン早見表", name, sub),
-                                            rule_panel(d, r, "../", f"{r}/"), "../")
-    out[base / "jobs" / "index.html"] = page(d, L("ジョブ補正｜フロントライン早見表"), jobs_page(d, "../"), "../")
-    out[base / "links" / "index.html"] = page(d, L("関連リンク｜フロントライン早見表"), links_page(d, "../"), "../")
+        here = f"{r}/"
+        out[base / r / "index.html"] = page(d, page_title(here), rule_panel(d, r, "../", here), "../", here=here)
+    out[base / "jobs" / "index.html"] = page(d, page_title("jobs/"), jobs_page(d, "../"), "../", here="jobs/")
+    out[base / "links" / "index.html"] = page(d, page_title("links/"), links_page(d, "../"), "../", here="links/")
     # 出典一覧は最後に作る（ほかのページで使った行の出典を集めるため）
-    out[base / "sources" / "index.html"] = page(d, L("出典｜フロントライン早見表"), sources_page(d, "../"), "../", extra_cls="scroll")
+    out[base / "sources" / "index.html"] = page(d, page_title("sources/"), sources_page(d, "../"), "../",
+                                                 extra_cls="scroll", here="sources/")
     rng = fetched_range(d)
     return {path: text.replace(FETCHED_MARK, esc(rng)) for path, text in out.items()}
 
@@ -1114,11 +1261,20 @@ def _md_blocks(md: str) -> str:
 
 def about_page() -> str:
     """このサイトについて（権利・出典）。README.md を HTML にして出す（日本語のみ。権利の説明の正典は日本語）。"""
+    i18n.set_lang("ja")  # 言語のループの前に作る。about は日本語だけ
     md = (FRONT / "README.md").read_text(encoding="utf-8")
     body = _md_blocks(md)
+    title = "このサイトについて（権利・出典）｜フロントライン早見表"
+    meta = ogp_tags(
+        url=ABOUT_URL,
+        title=title,
+        description=og_description(""),
+        image=og_image_url(""),
+        locale=OGP_LOCALES["ja"],
+    )
     return (
         '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-        '<title>このサイトについて（権利・出典）｜フロントライン早見表</title>'
+        f'<title>{esc(title)}</title>{meta}'
         + favicon_tags("")
         + f'<link rel="stylesheet" href="assets/site.css?v={css_version()}"></head>'
         f'<body class="about"><main class="about-main"><header class="about-hdr"><h1>このサイトについて<small>権利・出典</small></h1></header>'

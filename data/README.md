@@ -66,6 +66,7 @@
 - `python tools/build.py` … 台帳から公開ページを作る。各言語（ja・en・de・fr・ko・zh-hans・zh-hant）の `<言語>/` の下に、トップ（今日のルール。zh-hans・zh-hant は印と自動選択なし）・`<ルール>/`・`jobs/`・`links/`・`sources/`。`index.html` は言語を振り分ける入口、`<ルール>/` などは前の日本語のページの場所の案内（`ja/` へ移る）。採否が ○ の行しか使わない。
 - `python tools/build.py --check` … 生成物が台帳と合っているかだけを確かめる。
 - ページの中身（どの行をどこに出すか）は `tools/pages.py`、見た目は `assets/site.css`。
+- フッタの共有（X へのポスト、Discord 用テキストのコピー、URL のコピー）と canonical・OGP / Twitter Card のメタは `build.py` が作る。OGP 画像（`assets/ogp/`、1200×630、言語×ページ種別）は `python tools/generate_ogp.py` で作る（ImageMagick の `convert` と Noto Sans CJK / DejaVu Sans が必要）。
 - 等級（公式・外部・実測・未確認）は台帳にだけ残し、ページには印も凡例も出さない（2026-10-29 の指示。情報のノイズになるため。間違いは指摘を受けたら直す。派生値の「計算」は生成時に付く）。出すときは `build.py` の `SHOW_GRADES` を True にする。
 
 - ページの下の「このサイトについて」は [../README.md](../README.md)（公開向けの説明・権利・出典・間違いの知らせ方）を [about.html](https://flref.allaganeye.cc/about.html) として表示する（`build.py` が README を HTML にして `about.html` を生成する）。「© SQUARE ENIX」はスクウェア・エニックスの著作物利用条件 3-1 で各ページに1か所必要なので、ページの下に残す。
