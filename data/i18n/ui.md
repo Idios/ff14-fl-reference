@@ -25,6 +25,7 @@
 | {0}（{1}）｜フロントライン早見表 | {0} ({1}) – Frontline Cheat Sheet | {0} ({1}) – PvP-Front-Spickzettel | {0} ({1}) – Aide-mémoire du Front | {0} ({1}) – 전장 요약표 | {0}（{1}）｜纷争前线速查表 | {0}（{1}）｜紛爭前線速查表 |  |
 | か所 | ∅ | ∅ | ∅ | 곳 | 处 | 處 |  |
 | このサイトについて（権利・出典） | About this site (rights, sources) | Über diese Seite (Rechte, Quellen) | À propos (droits · sources) | 이 사이트에 대하여 (권리·출처) | 关于本站（权利·出处） | 關於本站（權利·出處） |  |
+| このサイトについて | About this site | Über diese Seite | À propos | 이 사이트에 대하여 | 关于本站 | 關於本站 |  |
 | このサイトの値の出典（ページに出している値が使うものだけ）。公式は株式会社スクウェア・エニックスの公表、外部はファンの資料（数値の出典として引用。文章は写していない）、ゲーム内は管理者のゲーム内確認。 | Sources of the values on this site (only those the shown values use). Official: published by SQUARE ENIX CO., LTD. External: fan materials (cited for numbers; no text copied). In-game: checked in game by the site admin. | Quellen der Werte dieser Seite (nur die hier genutzten). Offiziell: Veröffentlichungen der SQUARE ENIX CO., LTD.; Extern: Fan-Material (nur als Quelle der Zahlen zitiert, kein Text übernommen); Im Spiel: eigene Prüfung des Betreibers im Spiel. | Sources des valeurs du site (seulement celles affichées). Officiel : publications de SQUARE ENIX CO., LTD. ; externe : documents de fans (cités pour les valeurs, textes non copiés) ; en jeu : vérification en jeu par l'administrateur. | 이 사이트 값의 출처(페이지에 표시하는 값이 쓰는 것만). 공식은 주식회사 스퀘어 에닉스의 공표, 외부는 팬 자료(수치 출처로 인용. 문장은 옮기지 않음), 게임 내는 관리자의 게임 내 확인. | 本站数值的出处（仅限页面所示数值所用）。官方为SQUARE ENIX的公布，外部为玩家资料（仅作数值出处引用，未照抄文字），游戏内为管理员在游戏内的确认。 | 本站數值的出處（僅限頁面所示數值所使用）。官方為SQUARE ENIX公佈的內容，外部為玩家資料（僅作為數值出處引用，未照抄文字），遊戲內為管理員於遊戲內的確認。 |  |
 | その他 | Other | Sonstiges | Autres | 기타 | 其他 | 其他 |  |
 | なし | None | Keine | Aucun | 없음 | 无 | 無 |  |
@@ -140,3 +141,11 @@
 | フロントラインに関連するツールです（同じ作者が作っています）。 | Tools related to Frontline, made by the same author. | Werkzeuge rund um Frontline vom selben Autor. | Des outils liés au Front, réalisés par le même auteur. | 전장과 관련된 도구입니다(같은 제작자가 만들었습니다). | 与纷争前线相关的工具（由同一作者制作）。 | 與紛爭前線相關的工具（由同一作者製作）。 |  |
 | FL動画切り抜きツール | Frontline video clip tool | Frontline-Videoclip-Tool | Outil de découpe de vidéos Front | 전장 영상 클립 도구 | 纷争前线视频剪辑工具 | 紛爭前線影片剪輯工具 |  |
 | FL戦績統計 | Frontline stats | Frontline-Statistiken | Statistiques Front | 전장 전적 통계 | 纷争前线战绩统计 | 紛爭前線戰績統計 |  |
+| 共有 | Share | Teilen | Partager | 공유 | 分享 | 分享 |  |
+| コピーしました | Copied | Kopiert | Copié | 복사했습니다 | 已复制 | 已複製 |  |
+| コピーできませんでした | Could not copy | Kopieren fehlgeschlagen | Impossible de copier | 복사하지 못했습니다 | 复制失败 | 複製失敗 |  |
+| Xでポスト | Post on X | Auf X posten | Publier sur X | X에 게시 | 发布到 X | 發佈到 X |  |
+| Discord用にコピー | Copy for Discord | Für Discord kopieren | Copier pour Discord | Discord용으로 복사 | 复制为 Discord 格式 | 複製為 Discord 格式 |  |
+| URLをコピー | Copy URL | URL kopieren | Copier l'URL | URL 복사 | 复制 URL | 複製 URL |  |
+| フロントラインのルールと数値を1画面にまとめた早見表です。 | A one-screen cheat sheet of Frontline rules and values. | Ein Spickzettel mit den Regeln und Werten von Frontline auf einem Bildschirm. | Aide-mémoire des règles et valeurs du Front, sur un écran. | 전장의 규칙과 수치를 한 화면에 정리한 요약표입니다. | 将纷争前线的规则与数值汇总在一屏内的速查表。 | 將紛爭前線的規則與數值彙總在一屏內的速查表。 |  |
+| {0}のルールと数値を1画面にまとめた早見表です。 | A one-screen cheat sheet of {0} rules and values. | Ein Spickzettel mit den Regeln und Werten zu {0} auf einem Bildschirm. | Aide-mémoire des règles et valeurs de {0}, sur un écran. | {0}의 규칙과 수치를 한 화면에 정리한 요약표입니다. | 将{0}的规则与数值汇总在一屏内的速查表。 | 將{0}的規則與數值彙總在一屏內的速查表。 |  |

@@ -11,9 +11,11 @@
 from __future__ import annotations
 
 import copy
+import html
 import re
 import shutil
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import build
 import ledger
@@ -702,4 +704,53 @@ def test_favicons_resolve_on_every_page(site: dict[Path, str]) -> None:
             assert query == f"v={build.asset_version(name)}", (path, href)
             target = (path.parent / rel_path).resolve()
             assert target == (build.ASSETS / name).resolve() and target.is_file(), (path, href)
+
+
+def test_ogp_meta_and_images(site: dict[Path, str]) -> None:
+    """全ページに canonical・OGP / Twitter Card があり、画像は 1200×630 の実在する PNG を指す。"""
+    for path, text in site.items():
+        rel = path.relative_to(FRONT).as_posix()
+        if rel.split("/")[0] not in i18n.LANGS and rel != "about.html":
+            continue
+        head = text[: text.index("</head>")]
+        canonical = re.search(r'<link rel="canonical" href="([^"]+)">', head)
+        og_url = re.search(r'<meta property="og:url" content="([^"]+)">', head)
+        image = re.search(r'<meta property="og:image" content="([^"]+)">', head)
+        assert canonical and og_url and image, rel
+        expected = f"{build.SITE_ORIGIN}/about.html" if rel == "about.html" else f"{build.SITE_ORIGIN}/{rel.removesuffix('index.html')}"
+        assert canonical.group(1) == expected == og_url.group(1), (rel, canonical.group(1))
+        for tag in ("og:title", "og:description", "og:image:alt"):
+            assert re.search(rf'<meta property="{tag}" content="[^"]+">', head), (rel, tag)
+        for tag in ("twitter:card", "twitter:title", "twitter:description", "twitter:image"):
+            assert re.search(rf'<meta name="{tag}" content="[^"]+">', head), (rel, tag)
+        assert '<meta name="twitter:card" content="summary_large_image">' in head, rel
+        img_rel = image.group(1).removeprefix(build.SITE_ORIGIN + "/")
+        img_path = FRONT / img_rel
+        assert img_path.is_file(), (rel, img_rel)
+        raw = img_path.read_bytes()
+        assert raw[:8] == b"\x89PNG\r\n\x1a\n", img_path
+        assert (int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big")) == (build.OGP_W, build.OGP_H), img_path
+    missing = [f"{lg}-{scope}.png" for lg in i18n.LANGS for scope in ["home", *build.RULE_ORDER]
+               if not (build.OGP_DIR / f"{lg}-{scope}.png").is_file()]
+    assert missing == []
+
+
+def test_footer_share_links(site: dict[Path, str]) -> None:
+    """フッタに X へのポスト（正規 URL と題名つき）、Discord 用コピー、URL コピーがある。"""
+    for path, text in site.items():
+        rel = path.relative_to(FRONT).as_posix()
+        if rel.split("/")[0] not in i18n.LANGS:
+            continue
+        head = text[: text.index("</head>")]
+        canonical = re.search(r'<link rel="canonical" href="([^"]+)">', head).group(1)
+        title = html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
+        assert 'class="share"' in text and 'data-copy="discord"' in text and 'data-copy="url"' in text, rel
+        hrefs = re.findall(r'<a class="sbtn" href="([^"]+)" target="_blank" rel="noopener noreferrer"', text)
+        assert hrefs, rel
+        for raw in hrefs:
+            parts = urlsplit(html.unescape(raw))
+            assert (parts.netloc, parts.path) == ("x.com", "/intent/tweet"), (rel, raw)
+            q = parse_qs(parts.query)
+            assert q.get("url") == [canonical], (rel, q)
+            assert q.get("text") == [title], (rel, q, title)
 

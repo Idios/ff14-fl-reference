@@ -151,7 +151,7 @@ MEASURE_COMPACT = """() => {
                      .filter(e => e.scrollWidth > e.clientWidth + 1)
                      .map(e => (e.className || e.tagName).toString().slice(0, 30));
  // タップ領域（44px 以上）
- const taps = [...document.querySelectorAll('.nav a, .meta a, .langs a, .pick, .more, tr[data-job]')].filter(shown)
+ const taps = [...document.querySelectorAll('.nav a, .meta a, .langs a, .pick, .more, tr[data-job], .share a, .share button')].filter(shown)
                 .map(e => { const r = e.getBoundingClientRect(); return {w: r.width, h: r.height, t: (e.textContent || e.dataset.pick || e.tagName).trim().slice(0, 20)}; })
                 .filter(x => x.w < 43.5 || x.h < 43.5);
  // 本体の列数（compact の横向きだけ2列）
