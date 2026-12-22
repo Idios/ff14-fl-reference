@@ -1,0 +1,4 @@
+# フロントライン早見表（https://flref.allaganeye.cc/）
+# 検索エンジン・SNS のカード取得クローラーを許可する
+User-agent: *
+Allow: /
