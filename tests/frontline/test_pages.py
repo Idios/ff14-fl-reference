@@ -1034,9 +1034,9 @@ def test_sim_js_matches_python_reference(browser, data) -> None:
     cases = [
         sim.default_state(spec),
         sim.SimUrlState(
-            att=sim.AttackerState(job="MNK", battle_high=3, sheer_will=True, buffs=("BUFF-MNK-A09",)),
+            att=sim.AttackerState(job="MNK", battle_high=3, sheer_will=True),
             dfn=sim.DefenderState(job="PLD", battle_high=1, guard="active", snow_blessing=True),
-            steps=[sim.ComboStep("MNK-A01", "base"), sim.ComboStep("MNK-A01", "base"), sim.ComboStep("ROLE-SMITE", "max")],
+            steps=[sim.ComboStep("MNK-A09", "base"), sim.ComboStep("MNK-A01", "base"), sim.ComboStep("MNK-A01", "base"), sim.ComboStep("ROLE-SMITE", "max")],
         ),
         sim.SimUrlState(
             att=sim.AttackerState(job="PLD", battle_high=0),
@@ -1089,9 +1089,9 @@ def test_sim_js_matches_python_reference(browser, data) -> None:
             steps=[sim.ComboStep("NIN-A09", "base"), sim.ComboStep("NIN-A03", "base"), sim.ComboStep("NIN-A03", "base")],
         ),
         sim.SimUrlState(
-            att=sim.AttackerState(job="RDM", battle_high=0, buffs=("BUFF-RDM-A06",)),
+            att=sim.AttackerState(job="RDM", battle_high=0),
             dfn=sim.DefenderState(job="WHM"),
-            steps=[sim.ComboStep("RDM-A05", "base"), sim.ComboStep("RDM-A01", "base"), sim.ComboStep("RDM-LB01", "cross")],
+            steps=[sim.ComboStep("RDM-A06", "base"), sim.ComboStep("RDM-A05", "base"), sim.ComboStep("RDM-A01", "base"), sim.ComboStep("RDM-LB01", "cross")],
         ),
         sim.SimUrlState(
             att=sim.AttackerState(job="DRG", battle_high=0),
@@ -1104,14 +1104,14 @@ def test_sim_js_matches_python_reference(browser, data) -> None:
             steps=[sim.ComboStep("PLD-A08", "full"), sim.ComboStep("PLD-A01", "base")],
         ),
         sim.SimUrlState(
-            att=sim.AttackerState(job="MNK", battle_high=0, buffs=("BUFF-MNK-A09",)),
+            att=sim.AttackerState(job="MNK", battle_high=0),
             dfn=sim.DefenderState(job="WHM"),
             steps=[sim.ComboStep("MNK-A09", "base"), sim.ComboStep("MNK-A13", "base"), sim.ComboStep("MNK-A12", "base")],
         ),
         sim.SimUrlState(
-            att=sim.AttackerState(job="RDM", battle_high=0, buffs=("BUFF-RDM-A06",)),
+            att=sim.AttackerState(job="RDM", battle_high=0),
             dfn=sim.DefenderState(job="WHM"),
-            steps=[sim.ComboStep("RDM-A05", "base"), sim.ComboStep("RDM-A09", "base"), sim.ComboStep("RDM-A12", "base"), sim.ComboStep("RDM-LB01", "base")],
+            steps=[sim.ComboStep("RDM-A06", "base"), sim.ComboStep("RDM-A05", "base"), sim.ComboStep("RDM-A09", "base"), sim.ComboStep("RDM-A12", "base"), sim.ComboStep("RDM-LB01", "base")],
         ),
         sim.SimUrlState(
             att=sim.AttackerState(job="SGE", battle_high=0),
@@ -1281,6 +1281,8 @@ def test_sim_popovers_and_tabs_fit_stage(browser) -> None:
                 allLoaded: imgs.every(i => i.complete && i.naturalWidth > 0),
             };
         }""")
+        all_drg_mods = [x for xs in drg_chk["grps"].values() for x in xs]
+        assert "att:buffs:BUFF-DRG-A06" not in all_drg_mods, drg_chk
         assert "att:buffs:ROLE-BLOODBATH" in drg_chk["grps"]["ロールアクション"], drg_chk
         assert "att:buffs:ROLE-BRAVE-DMG" in drg_chk["grps"]["味方シナジー"], drg_chk
         assert drg_chk["imgCount"] > 0 and drg_chk["allLoaded"], drg_chk
@@ -1328,11 +1330,45 @@ def test_sim_popovers_and_tabs_fit_stage(browser) -> None:
         page.click(".panel.sim .s-tab[data-tab='lr']")
         for _ in range(6):
             page.locator(".panel.sim .sk-add").first.click()
-        pager_shown = page.evaluate("!document.getElementById('sim-cb-pager').hidden")
-        assert pager_shown
+        pager_shown = page.evaluate("""() => {
+            const p = document.getElementById('sim-cb-pager');
+            return {hidden: p.hidden, display: getComputedStyle(p).display, count: p.children.length};
+        }""")
+        assert not pager_shown["hidden"] and pager_shown["display"] != "none" and pager_shown["count"] >= 2, pager_shown
         r = page.evaluate(MEASURE)
         assert r["scroll"] == [False, False], r
         assert r["spill"] == [], r
+        page.click(".panel.sim [data-action='clear']")
+        pager_cleared = page.evaluate("""() => {
+            const p = document.getElementById('sim-cb-pager');
+            return {hidden: p.hidden, display: getComputedStyle(p).display, count: p.children.length};
+        }""")
+        assert pager_cleared == {"hidden": True, "display": "none", "count": 0}, pager_cleared
+
+        # 攻撃スキル付与の self dmgup はモーダル非表示、非攻撃スキル由来（SAM/NIN/BLM）は表示
+        for jb, banned, required in (
+            ("GNB", "att:buffs:BUFF-GNB-A08", None),
+            ("PCT", "att:buffs:BUFF-PCT-A19", None),
+            ("PLD", "att:buffs:BUFF-PLD-A08", None),
+            ("SAM", None, "att:buffs:BUFF-SAM-A06"),
+            ("NIN", None, "att:buffs:EXTRA-NIN-A07"),
+            ("BLM", None, "att:buffs:EXTRA-BLM-A17"),
+        ):
+            page.click(".panel.sim [data-open-pop='job-att']")
+            page.click(f"#sim-pop-body [data-pick-job='att:{jb}']")
+            page.click(".panel.sim [data-open-pop='mods-att']")
+            page.wait_for_timeout(40)
+            jb_mods = page.evaluate("[...document.querySelectorAll('#sim-pop-body .s-chip')].map(c => c.dataset.mod)")
+            if banned:
+                assert banned not in jb_mods, (jb, jb_mods)
+            if required:
+                assert required in jb_mods, (jb, jb_mods)
+            page.keyboard.press("Escape")
+
+        # 旧 URL ハッシュにコンボ専用バフが混入していても att.buffs では無視する
+        page.goto((FRONT / "sim/ja/index.html").resolve().as_uri() + "#a=DRG.0.BUFF-DRG-A06")
+        page.wait_for_timeout(100)
+        assert page.locator("#sim-att-cnt").text_content() == "0"
 
         # VPR: 大空喰らう蛇が mods-att に無く、LB・ロールタブが2ページ分割され1画面に収まる
         page.click(".panel.sim [data-open-pop='job-att']")
@@ -1778,7 +1814,7 @@ def test_sim_share_card(browser, data) -> None:
                 job="DRG",
                 battle_high=5,
                 sheer_will=True,
-                buffs=("BUFF-DRG-A06", "ROLE-BLOODBATH", "BUFF-AST-LB01", "BUFF-SCH-A06"),
+                buffs=("BUFF-BRD-LB01", "ROLE-BLOODBATH", "BUFF-AST-LB01", "BUFF-SCH-A06"),
             ),
             dfn=sim.DefenderState(
                 job="WHM",

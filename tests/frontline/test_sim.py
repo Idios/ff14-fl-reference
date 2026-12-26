@@ -914,10 +914,25 @@ def test_audit_lb_derived_dots_war_release_and_combo_buffs(data: build.Data, sim
     fl_rdm = max(0.0, 1.0 + (sp.jobs["RDM"].dmg_mod_pct + sp.jobs["WHM"].taken_mod_pct) / 100.0)
     assert r_rdm_dot.steps[1].mid_dmg == int(8000 * fl_rdm * disp) + int(4000 * fl_rdm * disp) * 2
 
-    # 7. 鳳凰の舞 -> 夢幻闘舞 で buff_add / buff_rm、コンボ専用自己バフの combo_only フラグ確認
+    # 7. 鳳凰の舞 -> 夢幻闘舞 で buff_add / buff_rm、攻撃スキル付与の self dmgup は構造的にすべて combo_only
     r_mnk_ph = sim.calc_combo(sp, [sim.ComboStep("MNK-A09", "base"), sim.ComboStep("MNK-A07", "base")], sim.AttackerState(job="MNK"), dfn_whm)
     assert "buff_add" in r_mnk_ph.steps[0].transitions
     assert "buff_rm" in r_mnk_ph.steps[1].transitions
-    for mid in sim.COMBO_ONLY_SELF_BUFFS:
-        assert sp.mods[mid].combo_only is True, mid
-    assert sp.mods["BUFF-SAM-A06"].combo_only is False
+    combo_granted = {a.on_hit_att_buff for a in sp.actions.values() if a.on_hit_att_buff}
+    for m in sp.mods.values():
+        if m.kind == "dmgup" and m.scope == "self":
+            assert m.combo_only == (m.id in combo_granted), m.id
+    assert {m.id for m in sp.mods.values() if m.combo_only} == {
+        "BUFF-PLD-A08", "BUFF-GNB-A08", "BUFF-MNK-A09", "BUFF-DRG-A06",
+        "BUFF-SAM-A07", "BUFF-VPR-LB01", "BUFF-RDM-A05", "BUFF-RDM-A06", "BUFF-PCT-A19",
+    }
+    for mid in ("BUFF-SAM-A06", "EXTRA-NIN-A07", "EXTRA-BLM-A17"):
+        assert sp.mods[mid].combo_only is False, mid
+
+    # 8. 新規に combo_only 化した自己バフの自動付与（ラフディバイド +10%・イマジンポンポン +20%）
+    r_gnb = sim.calc_combo(sp, [sim.ComboStep("GNB-A08", "base"), sim.ComboStep("GNB-A09", "max")], sim.AttackerState(job="GNB"), dfn_whm)
+    assert "buff_add" in r_gnb.steps[0].transitions
+    assert r_gnb.steps[1].breakdown["buffs"] == pytest.approx(1.0 + sp.mods["BUFF-GNB-A08"].value / 100.0)
+    r_pct = sim.calc_combo(sp, [sim.ComboStep("PCT-A19", "base"), sim.ComboStep("PCT-A20", "base")], sim.AttackerState(job="PCT"), dfn_whm)
+    assert "buff_add" in r_pct.steps[0].transitions
+    assert r_pct.steps[1].breakdown["buffs"] == pytest.approx(1.0 + sp.mods["BUFF-PCT-A19"].value / 100.0)
