@@ -1273,7 +1273,7 @@ def about_page() -> str:
         locale=OGP_LOCALES["ja"],
     )
     return (
-        '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+        '<!doctype html>\n<html lang="ja" class="about"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
         f'<title>{esc(title)}</title>{meta}'
         + favicon_tags("")
         + f'<link rel="stylesheet" href="assets/site.css?v={css_version()}"></head>'
