@@ -152,15 +152,6 @@ LB_DERIVED_ACTIONS: set[tuple[str, str]] = {
     ("PCT", "A25"),                                  # ウォール・オブ・ファット派生
 }
 
-# 攻撃スキルから付与される自己バフ（バフ・シナジー選択欄には出さずコンボ経由で有効化）
-COMBO_ONLY_SELF_BUFFS: set[str] = {
-    "BUFF-VPR-LB01",  # 大空喰らう蛇（惨毒 +25%・命中付与）
-    "BUFF-MNK-A09",   # 鳳凰の舞（紅蓮の神髄 +50%・次WS1回）
-    "BUFF-RDM-A06",   # デプラスマン（次魔法1回 +15%）
-    "BUFF-RDM-A05",   # コル・ア・コル（モノマキー +15%・命中付与）
-    "BUFF-SAM-A07",   # 峰打ち（崩し［弱］ +15%・命中付与）
-}
-
 # 戦士の原初の解放で威力が上がるアクション
 WAR_RELEASE_ACTIONS: tuple[str, ...] = ("WAR-A04", "WAR-A10", "WAR-A11", "WAR-A12")
 
@@ -717,7 +708,6 @@ def load_sim_spec(d: build.Data, lang: str | None = None) -> SimSpec:
                     scope=scope,
                     one_shot=bool(os_cls),
                     one_shot_cls=os_cls,
-                    combo_only=(mid in COMBO_ONLY_SELF_BUFFS),
                     excl_group=EXCL_GROUPS.get(mid),
                     icon=icon_path,
                 )
@@ -1319,6 +1309,12 @@ def load_sim_spec(d: build.Data, lang: str | None = None) -> SimSpec:
         # ロール攻撃アクションを末尾に連結
         for raid in role_actions[jspec.role]:
             job_actions[code].append(raid)
+
+    # 攻撃スキルから自動付与される自ジョブ限定バフ（scope == "self"）は手動モーダルに出さずコンボ経由で有効化
+    combo_granted_buffs = {a.on_hit_att_buff for a in actions.values() if a.on_hit_att_buff}
+    for mid, m in mods.items():
+        if m.kind == "dmgup" and m.scope == "self" and mid in combo_granted_buffs:
+            m.combo_only = True
 
     return SimSpec(
         lang=lg,
@@ -2985,6 +2981,8 @@ def sim_page(d: build.Data, prefix: str, *, root: str | None = None) -> str:
         if os_mod and os_mod.one_shot:
             os_tmpl = "次WS+{0}%" if os_mod.one_shot_cls == "ws" else "次魔法+{0}%"
             os_hint = f' · <span data-src="{os_mod.src_id}">{build.esc(F(os_tmpl, build.fmt(os_mod.value)))}</span>'
+        elif os_mod and os_mod.combo_only:
+            os_hint = f' · <span data-src="{os_mod.src_id}">{build.esc(L("与ダメ"))}+{build.fmt(os_mod.value)}%</span>'
         meta_txt = (
             sc_badge
             + _fmt_pot_meta(v, a)
@@ -3869,7 +3867,7 @@ SIM_JS = r"""<script>
         else if (DATA.mods[t]) {
           var m = DATA.mods[t];
           if (m.kind === 'dmgdown') { if (out.att.debuffs.indexOf(t) < 0) out.att.debuffs.push(t); }
-          else if ((m.kind === 'dmgup' || m.kind === 'extra') && modEligible(m, aj)) out.att.buffs = applyExcl(out.att.buffs, t);
+          else if ((m.kind === 'dmgup' || m.kind === 'extra') && !m.comboOnly && modEligible(m, aj)) out.att.buffs = applyExcl(out.att.buffs, t);
         }
       });
     }
@@ -4091,10 +4089,14 @@ SIM_JS = r"""<script>
       var meta = potMetaText(v, a);
       if (a.guard === 'ignore') meta += ' · ' + T.guardIgnore;
       if (a.id === 'WAR-LB01') meta += ' · ' + T.guardBreak;
-      if (a.attBuff && DATA.mods[a.attBuff] && DATA.mods[a.attBuff].oneShot) {
+      if (a.attBuff && DATA.mods[a.attBuff]) {
         var om = DATA.mods[a.attBuff];
-        var ot = om.oneShotCls === 'ws' ? T.nextWsBuff : T.nextMagicBuff;
-        meta += ' · ' + ot.replace('{0}', fmt(om.val));
+        if (om.oneShot) {
+          var ot = om.oneShotCls === 'ws' ? T.nextWsBuff : T.nextMagicBuff;
+          meta += ' · ' + ot.replace('{0}', fmt(om.val));
+        } else if (om.comboOnly) {
+          meta += ' · ' + T.dmgDealt + '+' + fmt(om.val) + '%';
+        }
       }
       var vbtn = a.variants.length > 1 ? '<button type="button" class="s-var' + (a.variants.length >= 3 ? ' multi' : '') + '" data-cycle-var="' + esc(aid) + '">' + esc(v.label) + '</button>' : '';
       var altV = altVariantForRow(a, v);
@@ -4161,7 +4163,7 @@ SIM_JS = r"""<script>
         ph += '<button type="button" class="s-tab' + (p === comboPage ? ' on' : '') + '" data-cpage="' + p + '">' + (p * per + 1) + '–' + Math.min(res.hits.length, (p + 1) * per) + '</button>';
       }
       pager.innerHTML = ph;
-    } else pager.hidden = true;
+    } else { pager.hidden = true; pager.innerHTML = ''; }
 
     if (popMode) renderPop();
     syncUrlAndShare();

@@ -434,6 +434,7 @@ button.cb-v { border: 1px solid var(--line); color: var(--text-1); cursor: point
 .cb-btn.del { color: var(--rank-a); }
 .cb-empty { font-size: var(--fs-min); color: var(--text-3); padding: 12px 6px; text-align: center; }
 .cb-pager { display: flex; gap: 6px; flex-wrap: wrap; }
+.cb-pager[hidden] { display: none; }
 .cb-foot { margin-top: auto; display: flex; justify-content: flex-end; }
 .cb-foot .s-pop-btn { width: 100%; }
 
