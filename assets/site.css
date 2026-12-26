@@ -537,8 +537,10 @@ html:lang(ko) .wxfx .ln { line-height: 1.2; }
 }
 
 /* このサイトについて（about.html）。README.md の内容を縦にスクロールして読む文書ページ。
-   wide/compact の固定キャンバス（#stage）とは別系なので、独自のレイアウトを持つ。 */
-body.about { height: auto; min-height: 100%; overflow: auto; }
+   wide/compact の固定キャンバス（#stage）とは別系なので、独自のレイアウトを持つ。
+   html も一緒にスクロール可能にする（html, body の height:100%; overflow:hidden が残ると
+   wide ではルートがスクロールできず、本文が画面の外に切れる）。 */
+html.about, body.about { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
 body.about .about-main { max-width: 880px; margin: 0 auto; padding: 28px 24px 40px; }
 body.about .about-hdr { margin: 0 0 20px; padding: 0 0 14px; border-bottom: 2px solid var(--line); }
 body.about .about-hdr h1 { font-size: var(--fs-xl); font-weight: 700; line-height: 1.15; }

@@ -51,6 +51,14 @@ COMPACT_VIEWPORTS = [
 ]
 COMPACT_MIN_PX = 16.0  # CSS px（devicePixelRatio は掛けない）
 
+# 縦スクロールする文書ページ（サイトについて・出典）。wide / compact の縦横すべてで
+# ホイールで末尾まで読めること（about.html は wide で html が overflow:hidden のままだとスクロールできない）。
+SCROLL_DOC_PAGES = ["about.html", "ja/sources/index.html"]
+SCROLL_DOC_VIEWPORTS = [
+    VIEWPORTS[0], VIEWPORTS[3],
+    COMPACT_VIEWPORTS[0], COMPACT_VIEWPORTS[2], COMPACT_VIEWPORTS[3], COMPACT_VIEWPORTS[6],
+]
+
 
 def compact_pages() -> list[str]:
     """compact を検査するページ。全言語の全ルール・トップ・ジョブ・出典。"""
@@ -260,6 +268,40 @@ def test_fits_one_screen(browser, rel: str, w: int, h: int, dpr: float, jobs: li
         assert r["clash"] == [], f"見出しの欄が重なる・あふれる: {r['clash']}"
         assert r["cut"] == [], f"文字が切れている（…）: {r['cut']}"
         assert r["small"] == [], f"文字が小さすぎる（{MIN_PX}px 未満）: {r['small']}"
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+SCROLL_DOC = """() => {
+  const de = document.documentElement, bd = document.body;
+  let bottom = Math.max(de.scrollHeight, bd.scrollHeight);
+  for (const e of document.querySelectorAll('body *')) {
+    if (e.closest('[hidden]')) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) bottom = Math.max(bottom, r.bottom + scrollY);
+  }
+  return {y: scrollY, bodyY: bd.scrollTop, bottom, sw: de.scrollWidth};
+}"""
+
+
+@pytest.mark.parametrize("rel", SCROLL_DOC_PAGES)
+@pytest.mark.parametrize(("w", "h", "dpr"), SCROLL_DOC_VIEWPORTS)
+def test_document_page_scrolls(browser, rel: str, w: int, h: int, dpr: float) -> None:
+    """サイトについて・出典は、どの向き・モードでも縦スクロールして末尾まで読める。"""
+    ctx, page, errors = open_page(browser, rel, w, h, dpr)
+    try:
+        before = page.evaluate(SCROLL_DOC)
+        assert before["bottom"] > h + 1, "検査の前提: 画面より長い文書"
+        page.mouse.move(w / 2, h / 2)
+        page.mouse.wheel(0, 20000)
+        page.wait_for_timeout(150)
+        after = page.evaluate(SCROLL_DOC)
+        scrolled = max(after["y"], after["bodyY"])
+        assert scrolled > 0, "ホイールでスクロールできない"
+        assert scrolled + h >= before["bottom"] - 2, "末尾までスクロールできない"
+        if rel == "about.html":
+            assert after["sw"] <= w + 1, "横スクロールが出る"
         assert errors == []
     finally:
         ctx.close()
