@@ -713,14 +713,17 @@ def og_image_url(here: str) -> str:
     return f"{SITE_ORIGIN}/assets/ogp/{i18n.lang()}-{scope}.png"
 
 
-def ogp_tags(*, url: str, title: str, description: str, image: str, locale: str) -> str:
+def ogp_tags(*, url: str, title: str, description: str, image: str, locale: str,
+             alternate_locales: Iterable[str] = ()) -> str:
     """canonical と OGP / Twitter Card のメタ。値はすべて属性としてエスケープする。"""
     t, desc, u, img = esc(title), esc(description), esc(url), esc(image)
+    alts = [f'<meta property="og:locale:alternate" content="{esc(loc)}">' for loc in alternate_locales]
     return "".join([
         f'<link rel="canonical" href="{u}">',
         '<meta property="og:type" content="website">',
         f'<meta property="og:site_name" content="{esc(L("フロントライン早見表"))}">',
         f'<meta property="og:locale" content="{locale}">',
+        *alts,
         f'<meta property="og:title" content="{t}">',
         f'<meta property="og:description" content="{desc}">',
         f'<meta property="og:url" content="{u}">',
@@ -1330,8 +1333,18 @@ def build_lang(d: Data, base: Path) -> dict[Path, str]:
 OLD_JA_PAGES = [*RULE_ORDER, "jobs", "sources"]  # 2026-10-29 までルート直下にあった日本語のページ
 
 
-def entry_page(*, base_path: str = "/", asset_prefix: str = "", title: str = "FF14 Frontline") -> str:
+def entry_page(*, base_path: str = "/", asset_prefix: str = "", title: str = "FF14 Frontline",
+               here: str = "", og_title: str | None = None) -> str:
     """入口: 言語を選ぶ（スクリプトが動けば、すぐ選んだ言語かブラウザの言語の版へ移る）。"""
+    i18n.set_lang("ja")
+    meta = ogp_tags(
+        url=f"{SITE_ORIGIN}{base_path}",
+        title=og_title or (page_title("sim/") if here == "sim/" else L("フロントライン早見表")),
+        description=og_description(here),
+        image=og_image_url(here),
+        locale=OGP_LOCALES["ja"],
+        alternate_locales=[loc for lg, loc in OGP_LOCALES.items() if lg != "ja"],
+    )
     svg = SVG_DEFS_PATH.read_text(encoding="utf-8")
     links = "".join(
         f'<li><a href="{lg}/" data-lang="{lg}" lang="{lg}" hreflang="{lg}">{flag(lg)}{esc(i18n.LANG_NAMES[lg])}</a></li>'
@@ -1344,7 +1357,7 @@ def entry_page(*, base_path: str = "/", asset_prefix: str = "", title: str = "FF
     )
     return (
         '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-        f'<title>{esc(title)}</title>'
+        f'<title>{esc(title)}</title>{meta}'
         + redirect
         + favicon_tags(asset_prefix)
         + f'<link rel="stylesheet" href="{asset_prefix}assets/site.css?v={css_version()}"></head>'
@@ -1471,9 +1484,9 @@ def about_page() -> str:
 def build(d: Data) -> dict[Path, str]:
     """生成するファイルの中身を返す（書き込みはしない）。各言語は <lang>/、ダメージ計算は sim/<lang>/、入口は index.html・sim/index.html、404 は 404.html、サイトについて（権利・出典）は about.html。"""
     out: dict[Path, str] = {
-        FRONT / "index.html": entry_page(base_path="/", asset_prefix="", title="FF14 Frontline"),
+        FRONT / "index.html": entry_page(base_path="/", asset_prefix="", title="FF14 Frontline", here=""),
         FRONT / "sim" / "index.html": entry_page(
-            base_path="/sim/", asset_prefix="../", title="FF14 Frontline — Damage Calculator"
+            base_path="/sim/", asset_prefix="../", title="FF14 Frontline — Damage Calculator", here="sim/"
         ),
         FRONT / "404.html": not_found_page(),
         FRONT / "about.html": about_page(),

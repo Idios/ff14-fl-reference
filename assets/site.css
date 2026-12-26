@@ -610,12 +610,12 @@ a.sim-warn:hover { background: var(--surface-2); }
   #stage .ftr .right > a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 2px; }
   #stage .srcwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   #stage .srcs { min-width: 640px; }
-  /* 与ダメージシミュレータ（縦向き1列: 設定 → コンボ合計 → スキル一覧） */
+  /* 与ダメージシミュレータ（縦向き1列: 設定 → スキル一覧 → コンボ合計） */
   #stage .main.sim-main { display: flex; flex-direction: column; gap: 12px; padding: 10px 0 12px; }
   #stage .main.sim-main > .col + .col { margin-top: 0; }
   #stage .col.sim-cfg { order: 1; }
-  #stage .col.sim-combo { order: 2; }
-  #stage .col.sim-skills { order: 3; }
+  #stage .col.sim-skills { order: 2; }
+  #stage .col.sim-combo { order: 3; }
   #stage .sim-warn { white-space: normal; font-size: var(--fs-min); display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
   #stage .sim-card h2 { flex-wrap: wrap; font-size: 20px; }
   #stage .sim-job-btn { margin-left: 0; width: 100%; justify-content: flex-start; min-height: 44px; min-width: 44px; }

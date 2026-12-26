@@ -1041,10 +1041,10 @@ def load_sim_spec(d: build.Data, lang: str | None = None) -> SimSpec:
                     pf = d.num(f"{base_id}-FALLOFF-POT", "威力")
                     variants.append(VariantSpec("falloff", L("減衰"), "potency", pf, src_ids=[f"{base_id}-FALLOFF-POT", *act_srcs]))
                     act_srcs.append(f"{base_id}-FALLOFF-POT")
-                # 至近距離倍率（DRG-LB02）
+                # 至近距離倍率（DRG-LB02）: 相手ジョブ至近（5m以内・2倍）を既定にする
                 if code == "DRG" and tag == "LB02" and f"{base_id}-CLOSE-MULT" in rids:
                     cm = d.num(f"{base_id}-CLOSE-MULT", "倍")
-                    variants.append(VariantSpec("close", L("至近"), "potency", p0 * cm, src_ids=[rid_p, f"{base_id}-CLOSE-MULT", *act_srcs]))
+                    variants.insert(0, VariantSpec("close", L("至近"), "potency", p0 * cm, src_ids=[rid_p, f"{base_id}-CLOSE-MULT", *act_srcs]))
                     act_srcs.append(f"{base_id}-CLOSE-MULT")
                 # 蛇血倍率（VPR-A28）
                 if code == "VPR" and tag == "A28" and f"{base_id}-BLOOD-MULT" in rids:
@@ -2145,7 +2145,7 @@ def default_state(spec: SimSpec) -> SimUrlState:
     att = AttackerState(job=DEFAULT_ATT_JOB, battle_high=0, sheer_will=False)
     dfn = DefenderState(job=DEFAULT_DEF_JOB, battle_high=0, guard="none", snow_blessing=False)
     steps: list[ComboStep] = []
-    for aid, var in (("DRG-A06", "base"), ("DRG-A13", "max"), ("DRG-LB02", "base")):
+    for aid, var in (("DRG-A06", "base"), ("DRG-A13", "max"), ("DRG-LB02", "close")):
         if aid in spec.actions:
             steps.append(ComboStep(aid, var))
     return SimUrlState(att=att, dfn=dfn, steps=steps)

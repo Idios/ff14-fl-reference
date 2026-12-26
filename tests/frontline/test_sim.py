@@ -539,37 +539,38 @@ def test_single_and_aoe_variants(data: build.Data, sim_spec_ja: sim.SimSpec) -> 
         assert act.scope in ("single", "aoe"), aid
         assert act.scope_src in data.rows, (aid, act.scope_src)
 
-    # 竜騎士デフォルトコンボ（DRG-LB02:base）: 外周のみ3種別（円形10m / 直線15m / 直線20m）
+    # 竜騎士デフォルトコンボ（DRG-LB02:close 既定）: 内円5m・外円10mの双方を表示し、単体 ≧ 範囲
+    assert sp.actions["DRG-LB02"].variants[0].key == "close"
     st_drg = sim.default_state(sp)
     r_drg = sim.calc_combo(sp, st_drg.steps, st_drg.att, st_drg.dfn)
-    assert len(r_drg.aoe_variants) == 3
     fl_drg = max(0.0, 1.0 + (sp.jobs["DRG"].dmg_mod_pct + sp.jobs["WHM"].taken_mod_pct) / 100.0)
     buff_drg = 1.0 + sp.mods["BUFF-DRG-A06"].value / 100.0
     p_geir = int(sp.actions["DRG-A06"].variants[0].potency * fl_drg)
     p_wyrm_hi = int(next(v.potency for v in sp.actions["DRG-A13"].variants if v.key == "max") * fl_drg * buff_drg)
     p_sky_lo = int(next(v.potency for v in sp.actions["DRG-LB02"].variants if v.key == "base") * fl_drg * buff_drg)
     p_sky_hi = int(next(v.potency for v in sp.actions["DRG-LB02"].variants if v.key == "close") * fl_drg * buff_drg)
-    assert [av.shape for av in r_drg.aoe_variants] == ["circle", "line", "line"]
+    assert [av.shape for av in r_drg.aoe_variants] == ["circle", "circle", "line", "line"]
     assert [av.label for av in r_drg.aoe_variants] == [
-        f"円形{sp.actions['DRG-LB02'].radius}m",
-        f"直線{sp.actions['DRG-A06'].radius}m",
-        f"直線{sp.actions['DRG-A13'].radius}m",
-    ]
-    assert [av.total_mid for av in r_drg.aoe_variants] == [p_sky_lo, p_geir, p_wyrm_hi]
-    assert r_drg.total_mid == p_geir + p_wyrm_hi + p_sky_lo
-
-    # DRG-LB02:close 選択時は内円5m・外円10mの双方を表示し、単体 ≧ 範囲
-    close_steps = [sim.ComboStep("DRG-A06", "base"), sim.ComboStep("DRG-A13", "max"), sim.ComboStep("DRG-LB02", "close")]
-    r_drg_close = sim.calc_combo(sp, close_steps, st_drg.att, st_drg.dfn)
-    assert [av.shape for av in r_drg_close.aoe_variants] == ["circle", "circle", "line", "line"]
-    assert [av.label for av in r_drg_close.aoe_variants] == [
         f"円形{sp.actions['DRG-LB02'].inner_radius}m",
         f"円形{sp.actions['DRG-LB02'].radius}m",
         f"直線{sp.actions['DRG-A06'].radius}m",
         f"直線{sp.actions['DRG-A13'].radius}m",
     ]
-    assert [av.total_mid for av in r_drg_close.aoe_variants] == [p_sky_hi, p_sky_lo, p_geir, p_wyrm_hi]
-    assert r_drg_close.total_mid == p_geir + p_wyrm_hi + p_sky_hi
+    assert [av.total_mid for av in r_drg.aoe_variants] == [p_sky_hi, p_sky_lo, p_geir, p_wyrm_hi]
+    assert r_drg.total_mid == p_geir + p_wyrm_hi + p_sky_hi
+
+    # DRG-LB02:base 選択時は外周のみ3種別（円形10m / 直線15m / 直線20m）
+    base_steps = [sim.ComboStep("DRG-A06", "base"), sim.ComboStep("DRG-A13", "max"), sim.ComboStep("DRG-LB02", "base")]
+    r_drg_base = sim.calc_combo(sp, base_steps, st_drg.att, st_drg.dfn)
+    assert len(r_drg_base.aoe_variants) == 3
+    assert [av.shape for av in r_drg_base.aoe_variants] == ["circle", "line", "line"]
+    assert [av.label for av in r_drg_base.aoe_variants] == [
+        f"円形{sp.actions['DRG-LB02'].radius}m",
+        f"直線{sp.actions['DRG-A06'].radius}m",
+        f"直線{sp.actions['DRG-A13'].radius}m",
+    ]
+    assert [av.total_mid for av in r_drg_base.aoe_variants] == [p_sky_lo, p_geir, p_wyrm_hi]
+    assert r_drg_base.total_mid == p_geir + p_wyrm_hi + p_sky_lo
 
     # DNC 刃の舞い【終】: auto は外周のみ、auto_c は内円6m＋外円15m
     r_dnc_out = sim.calc_combo(sp, [sim.ComboStep("DNC-A13", "auto")], sim.AttackerState(job="DNC"), sim.DefenderState(job="WHM"))
