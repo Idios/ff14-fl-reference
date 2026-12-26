@@ -29,14 +29,14 @@ VIEWPORTS = [
     (1536, 801, 1.25),  # 表示スケール125%・最大化
 ]
 PAGE_NAMES = ["index.html", "secure/index.html", "seize/index.html", "shatter/index.html", "naadam/index.html",
-              "triumph/index.html", "jobs/index.html", "sim/index.html"]
+              "triumph/index.html", "jobs/index.html"]
 # 全言語で同じ検査をする。ただし、そのサービスに無いルール（現在は zh-hant の演習戦）のページは開かない
 PAGES = [
     f"{lg}/{p}"
     for lg in i18n.LANGS
     for p in PAGE_NAMES
     if not (p.startswith("triumph/") and "triumph" not in build.rules_for(lg))
-]
+] + [f"sim/{lg}/index.html" for lg in i18n.LANGS]
 
 # compact（幅1280px以上かつ高さ608px以上でないとき）の表示領域。
 # 390 / 360 / 844 は物理解像度ではなく CSS のレイアウト幅（スマホの dpr は 2.6〜3.5）。
@@ -61,10 +61,11 @@ SCROLL_DOC_VIEWPORTS = [
 
 
 def compact_pages() -> list[str]:
-    """compact を検査するページ。全言語の全ルール・トップ・ジョブ・出典。"""
+    """compact を検査するページ。全言語の全ルール・トップ・ジョブ・シミュレータ・未確定仕様・出典。"""
     out = []
     for lg in i18n.LANGS:
         out += [f"{lg}/{p}" for p in PAGE_NAMES if not (p.startswith("triumph/") and "triumph" not in build.rules_for(lg))]
+        out.append(f"sim/{lg}/index.html")
         out.append(f"{lg}/unknowns/index.html")
         out.append(f"{lg}/sources/index.html")
     return sorted(set(out))
@@ -73,9 +74,9 @@ def compact_pages() -> list[str]:
 COMPACT_PAGES = compact_pages()
 COMPACT_REPRESENTATIVE = [
     "ja/index.html", "ja/secure/index.html", "ja/seize/index.html", "ja/shatter/index.html",
-    "ja/naadam/index.html", "ja/triumph/index.html", "ja/jobs/index.html", "ja/sim/index.html",
-    "en/index.html", "en/triumph/index.html", "en/sim/index.html", "zh-hant/shatter/index.html",
-    "zh-hant/sim/index.html", "ja/unknowns/index.html", "en/unknowns/index.html", "ja/sources/index.html",
+    "ja/naadam/index.html", "ja/triumph/index.html", "ja/jobs/index.html", "sim/ja/index.html",
+    "en/index.html", "en/triumph/index.html", "sim/en/index.html", "zh-hant/shatter/index.html",
+    "sim/zh-hant/index.html", "ja/unknowns/index.html", "en/unknowns/index.html", "ja/sources/index.html",
 ]
 JST = timezone(timedelta(hours=9))
 
@@ -1148,7 +1149,7 @@ def test_sim_js_matches_python_reference(browser, data) -> None:
     errors: list[str] = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     try:
-        base_uri = (FRONT / "ja/sim/index.html").resolve().as_uri()
+        base_uri = (FRONT / "sim/ja/index.html").resolve().as_uri()
         for st in cases:
             want = sim.calc_combo(spec, st.steps, st.att, st.dfn)
             page.goto(base_uri + sim.encode_hash(st))
@@ -1185,7 +1186,7 @@ def test_sim_js_matches_python_reference(browser, data) -> None:
 
 def test_sim_popovers_and_tabs_fit_stage(browser) -> None:
     """wide 1920×912 でポップオーバー・タブ・6段コンボのページ送りが1画面に収まり Esc で閉じる。"""
-    ctx, page, errors = open_page(browser, "ja/sim/index.html", 1920, 912, 1.0)
+    ctx, page, errors = open_page(browser, "sim/ja/index.html", 1920, 912, 1.0)
     try:
         for mode in ("job-att", "mods-att", "mods-def", "breakdown"):
             page.click(f".panel.sim [data-open-pop='{mode}']")
@@ -1265,7 +1266,7 @@ def test_sim_myjobs_and_url_hash_restore(browser, data) -> None:
 
     i18n.set_lang("ja")
     spec = sim.load_sim_spec(data, "ja")
-    ctx, page, errors = open_page(browser, "ja/sim/index.html", 1920, 912, 1.0, jobs=["BLM", "WHM"])
+    ctx, page, errors = open_page(browser, "sim/ja/index.html", 1920, 912, 1.0, jobs=["BLM", "WHM"])
     try:
         assert page.evaluate("document.getElementById('sim-att-name').textContent") == spec.jobs["BLM"].name
         target = sim.SimUrlState(
@@ -1274,7 +1275,7 @@ def test_sim_myjobs_and_url_hash_restore(browser, data) -> None:
             steps=[sim.ComboStep("NIN-LB01", "base")],
         )
         h = sim.encode_hash(target)
-        page.goto((FRONT / "ja/sim/index.html").resolve().as_uri() + h)
+        page.goto((FRONT / "sim/ja/index.html").resolve().as_uri() + h)
         page.wait_for_timeout(150)
         assert page.evaluate("document.getElementById('sim-att-name').textContent") == spec.jobs["NIN"].name
         assert page.evaluate("document.getElementById('sim-def-name').textContent") == spec.jobs["PLD"].name
@@ -1290,7 +1291,7 @@ def test_sim_myjobs_and_url_hash_restore(browser, data) -> None:
 @pytest.mark.parametrize("lang", i18n.LANGS)
 def test_unknowns_and_footer_fit_all_languages(browser, lang: str) -> None:
     """全7言語でフッタが1行に収まり、unknowns/ が wide で横スクロールなし・文字24px以上・CTA 表示を満たす。"""
-    for rel in (f"{lang}/sim/index.html", f"{lang}/unknowns/index.html"):
+    for rel in (f"sim/{lang}/index.html", f"{lang}/unknowns/index.html"):
         ctx, page, errors = open_page(browser, rel, 1920, 912, 1.0)
         try:
             r = page.evaluate(MEASURE)
@@ -1310,7 +1311,7 @@ def test_unknowns_and_footer_fit_all_languages(browser, lang: str) -> None:
             ctx.close()
 
 
-@pytest.mark.parametrize("rel", ["ja/sim/index.html", "fr/sim/index.html"])
+@pytest.mark.parametrize("rel", ["sim/ja/index.html", "sim/fr/index.html"])
 def test_sim_compact_popups_fit_and_close(browser, rel: str) -> None:
     """スマホ縦（360×800・タッチ）で全5ポップアップが画面内に収まり、× ボタンをタップして閉じられる。"""
     ctx = browser.new_context(
@@ -1407,7 +1408,7 @@ def test_sim_mobile_device_presets(browser, data) -> None:
         page.on("pageerror", lambda e, _e=errors: _e.append(str(e)))
         try:
             for lg in i18n.LANGS:
-                base_uri = (FRONT / f"{lg}/sim/index.html").resolve().as_uri()
+                base_uri = (FRONT / f"sim/{lg}/index.html").resolve().as_uri()
                 for jb in MOBILE_TEST_JOBS:
                     page.goto(base_uri + job_hashes[jb])
                     page.wait_for_timeout(15)
@@ -1424,3 +1425,75 @@ def test_sim_mobile_device_presets(browser, data) -> None:
             assert errors == [], (dev_name, errors)
         finally:
             ctx.close()
+
+
+def test_sim_url_redirects_and_no_recursive_loop(browser) -> None:
+    """HTTP 配信で /sim/・/<lang>/sim/・/・404.html が正しく遷移し、再帰リダイレクトを起こさない。"""
+    import functools
+    import http.server
+    import threading
+
+    class QuietHandler(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, format: str, *args: object) -> None:
+            return
+
+    handler = functools.partial(QuietHandler, directory=str(FRONT))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    port = srv.server_address[1]
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    base = f"http://127.0.0.1:{port}"
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, locale="ja-JP")
+    page = ctx.new_page()
+    errors: list[str] = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        # 1. /sim/ -> /sim/ja/（ハッシュ保持・再帰なし）
+        page.goto(f"{base}/sim/#a=NIN")
+        page.wait_for_url(re.compile(rf"^{re.escape(base)}/sim/ja/"), timeout=5000)
+        page.wait_for_timeout(150)
+        assert page.url.startswith(f"{base}/sim/ja/#") and "a=NIN" in page.url, page.url
+
+        # 2. 旧 URL /ja/sim/ -> /sim/ja/（ハッシュ保持）
+        page.goto(f"{base}/ja/sim/#a=PLD")
+        page.wait_for_url(re.compile(rf"^{re.escape(base)}/sim/ja/"), timeout=5000)
+        page.wait_for_timeout(150)
+        assert page.url.startswith(f"{base}/sim/ja/#") and "a=PLD" in page.url, page.url
+
+        # 3. 言語切替リンク（sim/ja/ -> sim/en/）
+        page.click('.ftr .langs a[data-lang="en"]')
+        page.wait_for_url(re.compile(rf"^{re.escape(base)}/sim/en/"), timeout=5000)
+        assert page.url.startswith(f"{base}/sim/en/"), page.url
+
+        # 4. 記憶された言語 en で /sim/ -> /sim/en/
+        page.goto(f"{base}/sim/")
+        page.wait_for_url(re.compile(rf"^{re.escape(base)}/sim/en/"), timeout=5000)
+        assert page.url.startswith(f"{base}/sim/en/"), page.url
+
+        # 5. 早見表リンク（sim/en/ -> /en/）と早見表からの往復（/en/ -> /sim/en/）
+        page.click('.meta a[href="../../en/"]')
+        page.wait_for_url(f"{base}/en/", timeout=5000)
+        page.click('.panel:not([hidden]) .meta a[href="../sim/en/"]')
+        page.wait_for_url(re.compile(rf"^{re.escape(base)}/sim/en/"), timeout=5000)
+        assert page.url.startswith(f"{base}/sim/en/"), page.url
+
+        # 6. 404.html は自動リダイレクトせず表示される
+        page.goto(f"{base}/404.html")
+        page.wait_for_timeout(150)
+        assert page.url == f"{base}/404.html"
+        assert page.locator('a[href="/"]').is_visible()
+        assert page.locator('a[href="/sim/"]').is_visible()
+
+        # 7. 万一 SPA フォールバックで別パスに index.html の中身が返っても再帰リダイレクトしない
+        def _spa_fallback(route) -> None:
+            route.fulfill(status=200, content_type="text/html; charset=utf-8", body=(FRONT / "index.html").read_text("utf-8"))
+
+        page.route(f"{base}/nonexistent-spa-test/**", _spa_fallback)
+        page.goto(f"{base}/nonexistent-spa-test/")
+        page.wait_for_timeout(200)
+        assert page.url == f"{base}/nonexistent-spa-test/"
+        assert errors == []
+    finally:
+        ctx.close()
+        srv.shutdown()
+        srv.server_close()

@@ -1,7 +1,13 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>FF14 Frontline</title><script>
 (function () {
-  var LANGS = ["ja", "en", "de", "fr", "ko", "zh-hans", "zh-hant"], c = null;
+  var LANGS = ["ja", "en", "de", "fr", "ko", "zh-hans", "zh-hant"], BASE = "/", c = null;
+  var isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  if (isHttp) {
+    var p = location.pathname;
+    var bare = BASE.length > 1 ? BASE.slice(0, -1) : BASE;
+    if (p !== BASE && p !== bare && p !== BASE + 'index.html') return;
+  }
   try { c = localStorage.getItem('fl-lang'); } catch (e) {}
   if (LANGS.indexOf(c) < 0) {
     c = null;
@@ -19,7 +25,8 @@
     }
     if (!c) c = 'en';
   }
-  location.replace(c + '/' + location.search + location.hash);
+  var dest = (isHttp ? BASE : '') + c + '/' + location.search + location.hash;
+  location.replace(dest);
 })();
 </script><link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=be77ba0bee"><link rel="icon" href="assets/favicon.ico?v=fc19a09a23" sizes="32x32"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=0479c45b40"><link rel="stylesheet" href="assets/site.css?v=0a2b079487"></head><body class="entry"><svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>

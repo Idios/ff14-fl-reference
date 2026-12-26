@@ -455,10 +455,12 @@ def test_every_language_has_every_page(site: dict[Path, str]) -> None:
     def pages(lg: str) -> set[str]:
         return {p.removeprefix(lg + "/") for p in public_pages(site, include_sources=True) if p.startswith(lg + "/")}
 
-    common = {"index.html", "jobs/index.html", "unknowns/index.html", "sim/index.html", "sources/index.html"}
+    common = {"index.html", "jobs/index.html", "unknowns/index.html", "sources/index.html"}
     assert pages("ja") == common | {f"{r}/index.html" for r in build.RULE_ORDER}
     for lg in FOREIGN:
         assert pages(lg) == common | {f"{r}/index.html" for r in build.rules_for(lg)}
+    for lg in i18n.LANGS:
+        assert f"sim/{lg}/index.html" in public_pages(site, include_sources=True)
 
 
 def test_unconfirmed_languages_have_no_today_title(site: dict[Path, str]) -> None:
@@ -487,7 +489,8 @@ def test_foreign_pages_have_no_japanese(site: dict[Path, str]) -> None:
     """
     leaks = []
     for name, html_text in public_pages(site, include_sources=True).items():
-        lg = name.split("/")[0]
+        parts = name.split("/")
+        lg = parts[1] if parts[0] == "sim" else parts[0]
         if lg not in FOREIGN:
             continue
         leak_re = JA_RE if lg in ("en", "de", "fr") else KANA_RE
@@ -516,8 +519,15 @@ def test_foreign_pages_keep_every_source(site: dict[Path, str]) -> None:
 
     pages = public_pages(site)
     for name, html_text in pages.items():
-        lg = name.split("/")[0]
+        parts = name.split("/")
+        lg = parts[1] if parts[0] == "sim" else parts[0]
         if lg not in FOREIGN:
+            continue
+        if parts[0] == "sim":
+            if lg == "zh-hant":
+                assert sorted(srcs(html_text) + ["TRI-SNOW-BARRIER-PCT"]) == sorted(srcs(pages["sim/ja/index.html"])), name
+            else:
+                assert sorted(srcs(html_text)) == sorted(srcs(pages["sim/ja/index.html"])), name
             continue
         rel = name.removeprefix(lg + "/")
         if rel == "index.html":
@@ -525,15 +535,13 @@ def test_foreign_pages_keep_every_source(site: dict[Path, str]) -> None:
             for r in build.rules_for(lg):
                 want += srcs(pages[f"{lg}/{r}/index.html"])
             assert sorted(srcs(html_text)) == sorted(want), name
-        elif rel == "sim/index.html" and lg == "zh-hant":
-            assert sorted(srcs(html_text) + ["TRI-SNOW-BARRIER-PCT"]) == sorted(srcs(pages["ja/sim/index.html"])), name
         else:
             assert sorted(srcs(html_text)) == sorted(srcs(pages["ja/" + rel])), name
 
 
 def test_zh_hant_sim_omits_triumph_snow_blessing(site: dict[Path, str]) -> None:
-    """台湾版 sim/index.html は演習戦未実装のため雪精の祝福を出さない。"""
-    text = site[FRONT / "zh-hant" / "sim" / "index.html"]
+    """台湾版 sim/zh-hant/index.html は演習戦未実装のため雪精の祝福を出さない。"""
+    text = site[FRONT / "sim" / "zh-hant" / "index.html"]
     assert "TRI-SNOW-BARRIER-PCT" not in text
     assert '"snowEnabled":false' in text
 
@@ -706,17 +714,34 @@ def test_source_check_detects_wrong_page() -> None:
 
 
 def test_entry_and_moved_pages(site: dict[Path, str]) -> None:
-    """入口は全言語へのリンクと振り分けだけ。前の日本語のページの場所（secure/ など）は ja/ の同じページへ移る。"""
-    entry = site[FRONT / "index.html"]
-    assert re.findall(r'<a href="([\w-]+)/" data-lang', entry) == i18n.LANGS
-    assert "location.replace" in entry and "© SQUARE ENIX" in entry
+    """入口・404・旧 URL からの転送ページがすべて実在する終端ページを指し、再帰リダイレクトを起こさない。"""
+    for rel, base_path in (("index.html", "/"), ("sim/index.html", "/sim/")):
+        entry = site[FRONT / rel]
+        assert re.findall(r'<a href="([\w-]+)/" data-lang', entry) == i18n.LANGS, rel
+        assert "location.replace" in entry and "© SQUARE ENIX" in entry, rel
+        assert f'BASE = "{base_path}"' in entry and "location.pathname" in entry, rel
+        for lg in i18n.LANGS:
+            target = (FRONT / rel).parent / lg / "index.html"
+            assert target in site and "location.replace" not in site[target], (rel, target)
+
+    not_found = site[FRONT / "404.html"]
+    assert "location.replace" not in not_found and 'http-equiv="refresh"' not in not_found
+    assert 'href="/"' in not_found and 'href="/sim/"' in not_found
+    assert 'href="/assets/site.css?' in not_found
+
     for name in build.OLD_JA_PAGES:
         moved = site[FRONT / name / "index.html"]
-        assert f'url=../ja/{name}/' in moved and (FRONT / "ja" / name / "index.html") in site
+        target = FRONT / "ja" / name / "index.html"
+        assert f'url=../ja/{name}/' in moved and target in site and "location.replace" not in site[target]
+
+    for lg in i18n.LANGS:
+        moved = site[FRONT / lg / "sim" / "index.html"]
+        target = FRONT / "sim" / lg / "index.html"
+        assert f'url=../../sim/{lg}/' in moved and target in site and "location.replace" not in site[target]
 
 
 def test_favicons_resolve_on_every_page(site: dict[Path, str]) -> None:
-    """全ページの head にフロントライン専用の favicon があり、相対パスがすべて実在するファイルを指す。"""
+    """全ページの head にフロントライン専用の favicon があり、パスがすべて実在するファイルを指す。"""
     expected = ("favicon.svg", "favicon.ico", "apple-touch-icon.png")
     for path, text in site.items():
         head = text[: text.index("</head>")]
@@ -725,15 +750,16 @@ def test_favicons_resolve_on_every_page(site: dict[Path, str]) -> None:
         for href, name in zip(hrefs, expected, strict=True):
             rel_path, _, query = href.partition("?")
             assert query == f"v={build.asset_version(name)}", (path, href)
-            target = (path.parent / rel_path).resolve()
+            target = (FRONT / rel_path.lstrip("/")).resolve() if rel_path.startswith("/") else (path.parent / rel_path).resolve()
             assert target == (build.ASSETS / name).resolve() and target.is_file(), (path, href)
 
 
 def test_ogp_meta_and_images(site: dict[Path, str]) -> None:
     """全ページに canonical・OGP / Twitter Card があり、画像は 1200×630 の実在する PNG を指す。"""
+    pub = set(public_pages(site, include_sources=True)) | {"about.html"}
     for path, text in site.items():
         rel = path.relative_to(FRONT).as_posix()
-        if rel.split("/")[0] not in i18n.LANGS and rel != "about.html":
+        if rel not in pub:
             continue
         head = text[: text.index("</head>")]
         canonical = re.search(r'<link rel="canonical" href="([^"]+)">', head)
@@ -760,9 +786,10 @@ def test_ogp_meta_and_images(site: dict[Path, str]) -> None:
 
 def test_footer_share_links(site: dict[Path, str]) -> None:
     """フッタに X へのポスト（正規 URL と題名つき）、Discord 用コピー、URL コピーがある。"""
+    pub = set(public_pages(site, include_sources=True))
     for path, text in site.items():
         rel = path.relative_to(FRONT).as_posix()
-        if rel.split("/")[0] not in i18n.LANGS:
+        if rel not in pub:
             continue
         head = text[: text.index("</head>")]
         canonical = re.search(r'<link rel="canonical" href="([^"]+)">', head).group(1)
@@ -780,27 +807,32 @@ def test_footer_share_links(site: dict[Path, str]) -> None:
 
 def test_nav_and_footer_links_structure(site: dict[Path, str]) -> None:
     """ヘッダの整理（早見表⇄ダメージ計算のみ）、関連リンク廃止、フッタへの出典・未確定仕様配置を検証。"""
-    import i18n
-
+    pub = set(public_pages(site, include_sources=True))
     for path, text in site.items():
         rel = path.relative_to(FRONT).as_posix()
         assert "/links/" not in rel, rel
-        if rel.split("/")[0] not in i18n.LANGS:
+        if rel not in pub:
             continue
         assert 'href="../links/"' not in text and 'href="links/"' not in text, rel
         metas = re.findall(r'<div class="meta">(.*?)</div>', text, flags=re.DOTALL)
         assert metas, rel
-        sub = rel.removeprefix(rel.split("/")[0] + "/")
+        parts = rel.split("/")
+        is_sim = parts[0] == "sim"
+        lg = parts[1] if is_sim else parts[0]
+        sub = "sim/index.html" if is_sim else rel.removeprefix(lg + "/")
         for m in metas:
             assert 'jobs/' not in m and 'sources/' not in m and 'links/' not in m, (rel, m)
-            if sub == "sim/index.html":
-                assert 'href="../"' in m and 'sim/' not in m, (rel, m)
+            if is_sim:
+                assert f'href="../../{lg}/"' in m and 'sim/' not in m, (rel, m)
             elif sub in ("index.html", *(f"{r}/index.html" for r in build.RULE_ORDER)):
-                assert 'sim/"' in m, (rel, m)
+                assert f'sim/{lg}/"' in m, (rel, m)
         ftr_m = re.search(r'<footer class="ftr">(.*?)</footer>', text, flags=re.DOTALL)
         assert ftr_m is not None, rel
         ftr = ftr_m.group(1)
         assert 'sources/"' in ftr and 'unknowns/"' in ftr and 'about.html' in ftr, (rel, ftr)
+        if is_sim:
+            assert f'href="../../{lg}/sources/"' in ftr and f'href="../../{lg}/unknowns/"' in ftr, (rel, ftr)
+            assert 'href="../../sim/en/"' in ftr, (rel, ftr)
         if sub == "unknowns/index.html":
             assert build.ISSUES_URL in text, rel
 

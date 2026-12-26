@@ -69,7 +69,7 @@
 
 ## ページの作り方
 
-- `python tools/build.py` … 台帳から公開ページを作る。各言語（ja・en・de・fr・ko・zh-hans・zh-hant）の `<言語>/` の下に、トップ（今日のルール。zh-hans・zh-hant は印と自動選択なし）・`<ルール>/`・`sim/`（与ダメージ計算）・`jobs/`・`links/`・`sources/`。`index.html` は言語を振り分ける入口、`<ルール>/` などは前の日本語のページの場所の案内（`ja/` へ移る）。採否が ○ の行しか使わない。
+- `python tools/build.py` … 台帳から公開ページを作る。各言語（ja・en・de・fr・ko・zh-hans・zh-hant）の `<言語>/` の下に、トップ（今日のルール。zh-hans・zh-hant は印と自動選択なし）・`<ルール>/`・`jobs/`・`unknowns/`・`sources/`、与ダメージ計算は `sim/<言語>/`（入口 `sim/index.html`、旧 `<言語>/sim/` からは転送）。`index.html` は言語を振り分ける入口、`404.html` は存在しない URL 用、`<ルール>/` などは前の日本語のページの場所の案内（`ja/` へ移る）。採否が ○ の行しか使わない。
 - `python tools/build.py --check` … 生成物が台帳と合っているかだけを確かめる。
 - ページの中身（どの行をどこに出すか）は `tools/pages.py`（ルール別）と `tools/sim.py`（与ダメージ計算）、見た目は `assets/site.css`。
 - フッタの共有（X へのポスト、Discord 用テキストのコピー、URL のコピー）と canonical・OGP / Twitter Card のメタは `build.py` が作る。OGP 画像（`assets/ogp/`、1200×630、言語×ページ種別）は `python tools/generate_ogp.py` で作る（ImageMagick の `convert` と Noto Sans CJK / DejaVu Sans が必要）。
