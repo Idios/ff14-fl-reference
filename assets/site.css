@@ -354,7 +354,9 @@ a.sim-warn:hover { background: var(--surface-2); }
 .sim-bhs { display: flex; gap: 4px; flex: 1 1 auto; }
 .s-chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: var(--fs-min); line-height: 1.15; padding: 5px 10px; border-radius: 8px; background: var(--surface-2); color: var(--text-2); border: 1px solid transparent; white-space: nowrap; }
 .s-chip:hover { background: var(--surface-3); }
-.s-chip.bh { flex: 1 1 0; padding: 5px 2px; min-width: 0; }
+.s-chip.bh { flex: 1 1 0; padding: 3px 4px; min-width: fit-content; }
+.s-chip.bh.on { box-shadow: inset 0 0 0 1px var(--accent); }
+.bh-ico { width: 24px; height: 32px; display: block; flex: none; }
 .s-chip.on { background: rgba(57, 135, 229, .28); border-color: var(--accent); color: var(--text-1); font-weight: 700; }
 .s-chip.del { color: var(--rank-a); }
 .s-pop-btn { display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-min); line-height: 1.15; padding: 5px 12px; border-radius: 8px; background: var(--surface-3); color: var(--text-1); border: 1px solid var(--line); white-space: nowrap; }
@@ -421,6 +423,8 @@ a.sim-warn:hover { background: var(--surface-2); }
 .cb-nm { font-size: var(--fs-min); font-weight: 600; min-width: 0; display: flex; align-items: center; gap: 4px; }
 .cb-act { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cb-v, .cb-t { flex: none; padding: 0 6px; border-radius: 6px; background: var(--surface-3); color: var(--text-2); font-size: var(--fs-min); font-weight: 400; white-space: nowrap; }
+button.cb-v { border: 1px solid var(--line); color: var(--text-1); cursor: pointer; line-height: 1.15; }
+.s-var.multi::after, .cb-v.multi::after { content: ' ▾'; font-size: 0.85em; opacity: 0.75; }
 .cb-t { color: var(--warning); }
 .cb-dmg { font-size: var(--fs-min); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cb-btn { width: 36px; height: 36px; border-radius: 8px; background: var(--surface-3); color: var(--text-1); font-size: var(--fs-min); display: grid; place-items: center; }
@@ -445,6 +449,12 @@ a.sim-warn:hover { background: var(--surface-2); }
 .sp-job img { width: 32px; height: 32px; }
 .sp-job small { color: var(--accent); font-weight: 700; font-size: var(--fs-min); }
 .sp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp-hint { font-size: var(--fs-min); color: var(--text-2); }
+.sp-vars { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp-var { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 112px; padding: 8px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-1); font-size: var(--fs-min); line-height: 1.15; }
+.sp-var.on { background: rgba(57, 135, 229, .28); border-color: var(--accent); }
+.sp-var-lbl { color: var(--text-2); font-weight: 600; }
+.sp-var strong { font-variant-numeric: tabular-nums; font-weight: 800; }
 .sp-bd { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-min); color: var(--text-2); }
 .sp-warn { color: var(--warning); }
 .sp-tbl th, .sp-tbl td { font-size: var(--fs-min); padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--line); }
@@ -621,12 +631,13 @@ a.sim-warn:hover { background: var(--surface-2); }
   #stage .sim-job-btn { margin-left: 0; width: 100%; justify-content: flex-start; min-height: 44px; min-width: 44px; }
   #stage .sim-job-btn img { width: 28px; height: 28px; }
   #stage #sim-att-name, #stage #sim-def-name { white-space: normal; overflow-wrap: anywhere; }
-  #stage .s-chip, #stage .s-pop-btn, #stage .s-pill, #stage .sim-swap, #stage .s-tab, #stage .s-var, #stage .sp-job, #stage .sim-pop-close {
+  #stage .s-chip, #stage .s-pop-btn, #stage .s-pill, #stage .sim-swap, #stage .s-tab, #stage .s-var, #stage .cb-v, #stage .sp-var, #stage .sp-job, #stage .sim-pop-close {
     min-height: 44px; min-width: 44px; white-space: normal; overflow-wrap: anywhere;
   }
+  #stage button.cb-v { display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; }
   #stage .s-chip > span { white-space: nowrap; flex: none; }
   #stage .sim-bhs { display: grid; grid-template-columns: minmax(56px, 1.3fr) repeat(5, minmax(44px, 1fr)); gap: 4px; width: 100%; }
-  #stage .s-chip.bh { padding: 8px 2px; min-width: 44px; }
+  #stage .s-chip.bh { padding: 4px 2px; min-width: 44px; }
   #stage .sim-active { max-height: none; overflow: visible; }
   #stage .sk-row { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 6px 10px; padding: 8px 10px; }
   #stage .sk-ico { grid-column: 1; grid-row: 1 / span 2; align-self: center; }

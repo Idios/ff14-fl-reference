@@ -38,3 +38,4 @@
 - （AHLR-SCH-A08-RADIUS）「セラフィックヘイロー … 5m」
 - （AHLR-SCH-A09-BARRIER）「バリア量：回復力8000相当」
 - （AHLR-SCH-A10-BARRIER）「バリア量：回復力6000相当」
+- （AHLR-SCH-A03-DUR）「蠱毒法 … 効果時間：12秒」

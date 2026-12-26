@@ -55,3 +55,5 @@
 - （AHLR-SGE-LB01-CLASS）「メソテース … リミットゲージ」
 - （AHLR-SGE-LB01-SCOPE）「メソテース … 範囲内に入ったパーティメンバーには「メソテース」を、敵には「リュペー」」
 - （AHLR-SGE-LB01-RADIUS）「メソテース … 5m」
+- （AHLR-SGE-A08-DUR）「エウクラシア・ドシスIII … 効果時間：12秒」
+- （AHLR-SGE-LB01-DUR）「メソテース … 効果時間：15秒」

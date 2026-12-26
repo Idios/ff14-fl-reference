@@ -84,3 +84,5 @@
 - （ACST-SMN-LB02-CLASS）「メガフレア … リミットゲージ」
 - （ACST-SMN-LB02-SCOPE）「メガフレア … 周囲の敵に範囲魔法攻撃」
 - （ACST-SMN-LB02-RADIUS）「メガフレア … 15m」
+- （ACST-SMN-A03-DOT-DUR）「スリップストリーム … 効果時間：6秒」
+- （ACST-SMN-A14-DOT-DUR）「火焔 … 効果時間：6秒」

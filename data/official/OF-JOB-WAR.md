@@ -71,3 +71,6 @@
 - （ATNK-WAR-A13-SCOPE）「原初の激震 … 自身の周囲の敵に範囲物理攻撃」
 - （ATNK-WAR-A13-RADIUS）「原初の激震 … 10m」
 - （ATNK-WAR-LB01-MAXHPUP）「自身の最大ＨＰを25％上昇させる」
+- （ATNK-WAR-LB01-GUARD）「原初の怒号 … 防御不可状態にする」
+- （ATNK-WAR-LB01-SCOPE）「原初の怒号 … 対象に向かって前方扇範囲」
+- （ATNK-WAR-LB01-RADIUS）「原初の怒号 … 12m」

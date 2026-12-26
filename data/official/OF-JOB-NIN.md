@@ -85,3 +85,5 @@
 - （AMEL-NIN-LB01-ATYPE）「星遁天誅 … 物理攻撃」
 - （AMEL-NIN-LB01-CLASS）「星遁天誅 … リミットゲージ」
 - （AMEL-NIN-LB01-SCOPE）「星遁天誅 … 対象に急接近して物理攻撃」
+- （AMEL-NIN-A14-DOT-DUR）「劫火滅却の術 … 効果時間：12秒」
+- （AMEL-NIN-A17-DUR）「土遁の術 … 効果時間：10秒」

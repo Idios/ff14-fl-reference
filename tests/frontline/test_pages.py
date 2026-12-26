@@ -1143,6 +1143,71 @@ def test_sim_js_matches_python_reference(browser, data) -> None:
             dfn=sim.DefenderState(job="WHM"),
             steps=[sim.ComboStep("SGE-A02", "base"), sim.ComboStep("SGE-A09", "falloff")],
         ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="DRG", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("DRG-A06", "base"), sim.ComboStep("DRG-A13", "d5"), sim.ComboStep("DRG-A13", "d10")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="WAR", battle_high=0),
+            dfn=sim.DefenderState(job="WHM", guard="active"),
+            steps=[sim.ComboStep("WAR-LB01", "base"), sim.ComboStep("WAR-A04", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="SCH", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("SCH-A03", "base"), sim.ComboStep("SCH-A04", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="NIN", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("NIN-A17", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="VPR", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("VPR-LB01", "base"), sim.ComboStep("VPR-A13", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="MNK", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("MNK-A09", "base"), sim.ComboStep("MNK-A07", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="RDM", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("RDM-A06", "base"), sim.ComboStep("RDM-A11", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="DRG", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("DRG-LB02", "close"), sim.ComboStep("DRG-A12", "auto")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="MNK", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("MNK-LB01", "base"), sim.ComboStep("ROLE-SMITE", "auto")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="RPR", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("RPR-A05", "s4")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="DRK", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("DRK-LB01", "hp50"), sim.ComboStep("DRK-A11", "hp25")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="PLD", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("PLD-A08", "p75")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="MNK", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("MNK-A13", "a50")],
+        ),
     ]
     ctx = browser.new_context(viewport={"width": 1920, "height": 912})
     page = ctx.new_page()
@@ -1221,6 +1286,19 @@ def test_sim_popovers_and_tabs_fit_stage(browser) -> None:
         assert drg_chk["imgCount"] > 0 and drg_chk["allLoaded"], drg_chk
         page.keyboard.press("Escape")
 
+        # 戦意高揚アイコン（攻撃側5 + 防御側5）の読込・alt・クリック選択と復帰
+        bh_imgs = page.evaluate("""() => {
+            const imgs = [...document.querySelectorAll('.panel.sim .s-chip.bh img.bh-ico')];
+            return { n: imgs.length, ok: imgs.every(i => i.complete && i.naturalWidth > 0 && i.alt.length > 0) };
+        }""")
+        assert bh_imgs == {"n": 10, "ok": True}, bh_imgs
+        tot_bh0 = page.locator("#sim-cb-tot").text_content()
+        page.locator(".panel.sim [data-att-bh='5'] img.bh-ico").click()
+        assert page.locator(".panel.sim [data-att-bh='5']").get_attribute("aria-pressed") == "true"
+        assert page.locator("#sim-cb-tot").text_content() != tot_bh0
+        page.locator(".panel.sim [data-att-bh='0']").click()
+        assert page.locator("#sim-cb-tot").text_content() == tot_bh0
+
         # MCH へ変更: ブラッドバス非表示、ブレイブがロールアクション欄
         page.click(".panel.sim [data-open-pop='job-att']")
         page.click("#sim-pop-body [data-pick-job='att:MCH']")
@@ -1255,6 +1333,97 @@ def test_sim_popovers_and_tabs_fit_stage(browser) -> None:
         r = page.evaluate(MEASURE)
         assert r["scroll"] == [False, False], r
         assert r["spill"] == [], r
+
+        # VPR: 大空喰らう蛇が mods-att に無く、LB・ロールタブが2ページ分割され1画面に収まる
+        page.click(".panel.sim [data-open-pop='job-att']")
+        page.click("#sim-pop-body [data-pick-job='att:VPR']")
+        page.click(".panel.sim [data-open-pop='mods-att']")
+        page.wait_for_timeout(80)
+        vpr_mods = page.evaluate("[...document.querySelectorAll('#sim-pop-body .s-chip')].map(c => c.dataset.mod)")
+        assert "att:buffs:BUFF-VPR-LB01" not in vpr_mods, vpr_mods
+        page.keyboard.press("Escape")
+        assert page.locator(".panel.sim .s-tab[data-tab='lr']").count() == 1
+        assert page.locator(".panel.sim .s-tab[data-tab='lr1']").count() == 1
+        page.click(".panel.sim .s-tab[data-tab='lr']")
+        rv = page.evaluate(MEASURE)
+        assert rv["scroll"] == [False, False] and rv["spill"] == [], rv
+
+        # SMN: LB・ロールタブが2ページ分割され1画面に収まる
+        page.click(".panel.sim [data-open-pop='job-att']")
+        page.click("#sim-pop-body [data-pick-job='att:SMN']")
+        assert page.locator(".panel.sim .s-tab[data-tab='lr1']").count() == 1
+        page.click(".panel.sim .s-tab[data-tab='lr1']")
+        rs = page.evaluate(MEASURE)
+        assert rs["scroll"] == [False, False] and rs["spill"] == [], rs
+
+        # MNK: 鳳凰の舞が mods-att に無く、鳳凰の舞 → 夢幻闘舞 で 強化消費 が付く
+        page.click(".panel.sim [data-open-pop='job-att']")
+        page.click("#sim-pop-body [data-pick-job='att:MNK']")
+        page.click(".panel.sim [data-open-pop='mods-att']")
+        page.wait_for_timeout(80)
+        mnk_mods = page.evaluate("[...document.querySelectorAll('#sim-pop-body .s-chip')].map(c => c.dataset.mod)")
+        assert "att:buffs:BUFF-MNK-A09" not in mnk_mods, mnk_mods
+        page.keyboard.press("Escape")
+        page.click(".panel.sim .s-tab[data-tab='n1']")
+        page.locator(".sk-row[data-aid='MNK-A09'] .sk-add").click()
+        page.click(".panel.sim .s-tab[data-tab='n0']")
+        page.locator(".sk-row[data-aid='MNK-A07'] .sk-add").click()
+        assert "強化消費" in page.locator(".cb-step").nth(1).text_content()
+
+        # SAM: 必殺剣・地天がスキル一覧に無く、mods-att には残っている
+        page.click(".panel.sim [data-open-pop='job-att']")
+        page.click("#sim-pop-body [data-pick-job='att:SAM']")
+        assert page.locator(".sk-row[data-aid='SAM-A06']").count() == 0
+        page.click(".panel.sim [data-open-pop='mods-att']")
+        page.wait_for_timeout(80)
+        sam_mods = page.evaluate("[...document.querySelectorAll('#sim-pop-body .s-chip')].map(c => c.dataset.mod)")
+        assert "att:buffs:BUFF-SAM-A06" in sam_mods, sam_mods
+        page.keyboard.press("Escape")
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_sim_variable_damage_picker_interactions(browser) -> None:
+    """コンボ欄・スキル一覧の条件選択（3択以上はポップオーバー＋ライブプレビュー、2択は1クリックトグル）を検証。"""
+    ctx, page, errors = open_page(browser, "sim/ja/index.html", 1920, 912, 1.0)
+    try:
+        # 1. デフォルトコンボ2段目（天竜点睛 4段階）をクリック → ポップオーバーに4択＆プレビュー表示 → 5m 選択
+        tot_before = page.locator("#sim-cb-tot").text_content()
+        page.locator(".cb-step .cb-v[data-step-var='1']").click()
+        page.wait_for_timeout(80)
+        pop_opts = page.evaluate("""() => ({
+            hidden: document.getElementById('sim-pop-bg').hidden,
+            labels: [...document.querySelectorAll('#sim-pop-body .sp-var-lbl')].map(el => el.textContent),
+            dmgs: [...document.querySelectorAll('#sim-pop-body .sp-var strong')].map(el => el.textContent),
+        })""")
+        assert not pop_opts["hidden"]
+        assert pop_opts["labels"] == ["0m", "5m", "10m", "15m+"], pop_opts
+        assert len(set(pop_opts["dmgs"])) == 4, pop_opts
+        page.click("#sim-pop-body .sp-var[data-pick-var='step:1:d5']")
+        page.wait_for_timeout(80)
+        assert page.evaluate("document.getElementById('sim-pop-bg').hidden")
+        assert page.locator(".cb-step .cb-v[data-step-var='1']").text_content() == "5m"
+        assert page.locator("#sim-cb-tot").text_content() != tot_before
+        assert "DRG-A13~d5" in page.url
+
+        # 2. デフォルトコンボ3段目（スカイシャッター 2択）は1クリックで 至近 ↔ 通常 をトグル
+        assert page.locator(".cb-step .cb-v[data-step-var='2']").text_content() == "至近"
+        page.locator(".cb-step .cb-v[data-step-var='2']").click()
+        assert page.evaluate("document.getElementById('sim-pop-bg').hidden")
+        assert page.locator(".cb-step .cb-v[data-step-var='2']").text_content() == "通常"
+        assert "DRG-LB02~base" in page.url
+
+        # 3. スキル一覧の3択以上（ナーストレンド / 天竜点睛）の条件ボタン → ポップオーバー → 追加に反映
+        page.click(".panel.sim .s-tab[data-tab='n1']")
+        page.locator(".sk-row[data-aid='DRG-A13'] .s-var").click()
+        page.wait_for_timeout(80)
+        assert not page.evaluate("document.getElementById('sim-pop-bg').hidden")
+        page.click("#sim-pop-body .sp-var[data-pick-var='skill:DRG-A13:d10']")
+        page.wait_for_timeout(80)
+        assert page.locator(".sk-row[data-aid='DRG-A13'] .s-var").text_content() == "10m"
+        page.locator(".sk-row[data-aid='DRG-A13'] .sk-add").click()
+        assert "DRG-A13~d10" in page.url
         assert errors == []
     finally:
         ctx.close()

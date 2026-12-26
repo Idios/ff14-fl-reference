@@ -78,3 +78,5 @@
 - （ARNG-MCH-LB01-ATYPE）「魔弾の射手 … 物理攻撃」
 - （ARNG-MCH-LB01-CLASS）「魔弾の射手 … リミットゲージ」
 - （ARNG-MCH-LB01-SCOPE）「魔弾の射手 … 対象に遠隔物理攻撃」
+- （ARNG-MCH-A06-DUR）「オートタレット・ビショップ … 稼働時間：10秒」
+- （ARNG-MCH-A09-DOT-DUR）「バイオブラスト … 効果時間：12秒」
