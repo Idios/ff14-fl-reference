@@ -19,6 +19,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger
 
 
+def resolve_rule(rid: str) -> str:
+    """行 ID の接頭辞から台帳キーを返す（最長接頭辞一致）。"""
+    for rule, (prefix, _) in sorted(ledger.RULES.items(), key=lambda kv: len(kv[1][0]), reverse=True):
+        if rid.startswith(prefix):
+            return rule
+    raise KeyError(f"接頭辞から台帳が決まらない: {rid}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("decisions")
@@ -33,7 +41,6 @@ def main() -> int:
             print(" ", e)
         return 2
     rows = {r.id: r for led in ledgers for r in led.rows}
-    prefix_rule = {v[0]: k for k, v in ledger.RULES.items()}
     per_rule: dict[str, dict[str, dict[str, str]]] = {}
     skipped: list[str] = []
     counts = {"○": 0, "×": 0, "": 0}
@@ -51,7 +58,7 @@ def main() -> int:
         if verdict not in ledger.VERDICTS:
             skipped.append(f"{rid}: 採否 {verdict!r} は ○ か × か空欄にする")
             continue
-        rule = prefix_rule[rid.split("-", 1)[0] + "-"]
+        rule = resolve_rule(rid)
         per_rule.setdefault(rule, {})[rid] = {
             "採否": verdict,
             "コメント": d.get("comment", "").strip(),

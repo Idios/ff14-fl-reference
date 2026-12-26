@@ -455,7 +455,7 @@ def test_every_language_has_every_page(site: dict[Path, str]) -> None:
     def pages(lg: str) -> set[str]:
         return {p.removeprefix(lg + "/") for p in public_pages(site, include_sources=True) if p.startswith(lg + "/")}
 
-    common = {"index.html", "jobs/index.html", "links/index.html", "sources/index.html"}
+    common = {"index.html", "jobs/index.html", "unknowns/index.html", "sim/index.html", "sources/index.html"}
     assert pages("ja") == common | {f"{r}/index.html" for r in build.RULE_ORDER}
     for lg in FOREIGN:
         assert pages(lg) == common | {f"{r}/index.html" for r in build.rules_for(lg)}
@@ -525,8 +525,25 @@ def test_foreign_pages_keep_every_source(site: dict[Path, str]) -> None:
             for r in build.rules_for(lg):
                 want += srcs(pages[f"{lg}/{r}/index.html"])
             assert sorted(srcs(html_text)) == sorted(want), name
+        elif rel == "sim/index.html" and lg == "zh-hant":
+            assert sorted(srcs(html_text) + ["TRI-SNOW-BARRIER-PCT"]) == sorted(srcs(pages["ja/sim/index.html"])), name
         else:
             assert sorted(srcs(html_text)) == sorted(srcs(pages["ja/" + rel])), name
+
+
+def test_zh_hant_sim_omits_triumph_snow_blessing(site: dict[Path, str]) -> None:
+    """台湾版 sim/index.html は演習戦未実装のため雪精の祝福を出さない。"""
+    text = site[FRONT / "zh-hant" / "sim" / "index.html"]
+    assert "TRI-SNOW-BARRIER-PCT" not in text
+    assert '"snowEnabled":false' in text
+
+
+def test_sim_sources_appear_in_sources_page(site: dict[Path, str]) -> None:
+    """sim/index.html で使った公式出典が sources/index.html に載る。"""
+    src_ja = site[FRONT / "ja" / "sources" / "index.html"]
+    assert "OF-GUIDE-PVP-SYS" in src_ja
+    assert "OF-JOB-DRG" in src_ja
+    assert "EX-SEFORUM-529825" in src_ja
 
 
 def _foreign_build(data: build.Data, mutate) -> None:
@@ -639,7 +656,9 @@ CN_TERM_PAGE = {
     "term-アイスドトームリス": "4_3",
     "term-無垢の土地": "4_4", "term-撃破": "4_4", "term-被撃破": "4_4",
     "term-戦略値": "4_5", "term-雪": "4_5", "term-オーロラ": "4_5",
+    "term-不退転": "4_1", "term-雪精の祝福": "4_5",
 }
+CN_JOB_SLUG = {k.removeprefix("lb-").split("-", 1)[0]: v for k, v in CN_LB_JOB.items()}
 
 
 def cn_expected_source(key: str) -> str:
@@ -648,6 +667,9 @@ def cn_expected_source(key: str) -> str:
             return CN_EVENT_URL.format(page)
     if key in CN_LB_JOB:
         return CN_JOB_URL.format(CN_LB_JOB[key])
+    if key.startswith(("act-", "buff-", "roleact-", "cmnact-")):
+        job = key.split("-", 2)[1]
+        return CN_JOB_URL.format(CN_JOB_SLUG[job])
     if key.startswith(("job-", "role-")):
         return CN_INDEX_URL
     if key in ("term-リミットゲージ", "term-リミットブレイク"):
@@ -678,8 +700,9 @@ def test_source_check_detects_wrong_page() -> None:
     assert _source_mismatches([("lb-PLD", "zh-hans: " + CN_JOB_URL.format("warrior"))]) == ["lb-PLD"]
     assert _source_mismatches([
         ("lb-PLD", "zh-hans: " + all_4_5),                              # 職違い
+        ("act-PLD-A01", "zh-hans: " + CN_JOB_URL.format("warrior")),    # 職違い
         ("rule-secure-map", "zh-hans: " + CN_EVENT_URL.format("4_1")),  # 正しい
-    ]) == ["lb-PLD"]
+    ]) == ["lb-PLD", "act-PLD-A01"]
 
 
 def test_entry_and_moved_pages(site: dict[Path, str]) -> None:
@@ -730,7 +753,7 @@ def test_ogp_meta_and_images(site: dict[Path, str]) -> None:
         raw = img_path.read_bytes()
         assert raw[:8] == b"\x89PNG\r\n\x1a\n", img_path
         assert (int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big")) == (build.OGP_W, build.OGP_H), img_path
-    missing = [f"{lg}-{scope}.png" for lg in i18n.LANGS for scope in ["home", *build.RULE_ORDER]
+    missing = [f"{lg}-{scope}.png" for lg in i18n.LANGS for scope in ["home", *build.RULE_ORDER, "sim"]
                if not (build.OGP_DIR / f"{lg}-{scope}.png").is_file()]
     assert missing == []
 
@@ -743,7 +766,7 @@ def test_footer_share_links(site: dict[Path, str]) -> None:
             continue
         head = text[: text.index("</head>")]
         canonical = re.search(r'<link rel="canonical" href="([^"]+)">', head).group(1)
-        title = html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
+        title = html.unescape(re.search(r"<title>(.*?)</title>", text, re.DOTALL).group(1))
         assert 'class="share"' in text and 'data-copy="discord"' in text and 'data-copy="url"' in text, rel
         hrefs = re.findall(r'<a class="sbtn" href="([^"]+)" target="_blank" rel="noopener noreferrer"', text)
         assert hrefs, rel
@@ -753,4 +776,31 @@ def test_footer_share_links(site: dict[Path, str]) -> None:
             q = parse_qs(parts.query)
             assert q.get("url") == [canonical], (rel, q)
             assert q.get("text") == [title], (rel, q, title)
+
+
+def test_nav_and_footer_links_structure(site: dict[Path, str]) -> None:
+    """ヘッダの整理（早見表⇄ダメージ計算のみ）、関連リンク廃止、フッタへの出典・未確定仕様配置を検証。"""
+    import i18n
+
+    for path, text in site.items():
+        rel = path.relative_to(FRONT).as_posix()
+        assert "/links/" not in rel, rel
+        if rel.split("/")[0] not in i18n.LANGS:
+            continue
+        assert 'href="../links/"' not in text and 'href="links/"' not in text, rel
+        metas = re.findall(r'<div class="meta">(.*?)</div>', text, flags=re.DOTALL)
+        assert metas, rel
+        sub = rel.removeprefix(rel.split("/")[0] + "/")
+        for m in metas:
+            assert 'jobs/' not in m and 'sources/' not in m and 'links/' not in m, (rel, m)
+            if sub == "sim/index.html":
+                assert 'href="../"' in m and 'sim/' not in m, (rel, m)
+            elif sub in ("index.html", *(f"{r}/index.html" for r in build.RULE_ORDER)):
+                assert 'sim/"' in m, (rel, m)
+        ftr_m = re.search(r'<footer class="ftr">(.*?)</footer>', text, flags=re.DOTALL)
+        assert ftr_m is not None, rel
+        ftr = ftr_m.group(1)
+        assert 'sources/"' in ftr and 'unknowns/"' in ftr and 'about.html' in ftr, (rel, ftr)
+        if sub == "unknowns/index.html":
+            assert build.ISSUES_URL in text, rel
 

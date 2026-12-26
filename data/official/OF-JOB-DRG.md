@@ -9,3 +9,73 @@
 ## 抜粋
 
 - （COM-LBB-DRG）「スカイハイ … 発動条件：「リミットゲージ」最大 / 蓄積時間：90秒」
+
+## PvPアクション抜粋（シミュレータ用）
+
+- （AMEL-DRG-A01-POT）「竜眼雷電 … 威力：5000」
+- （AMEL-DRG-A01-ATYPE）「竜眼雷電 … 物理攻撃」
+- （AMEL-DRG-A01-CLASS）「竜眼雷電 … ウェポンスキル」
+- （AMEL-DRG-A01-SCOPE）「竜眼雷電 … 対象に物理攻撃」
+- （AMEL-DRG-A02-POT）「竜牙竜爪 … 威力：6000」
+- （AMEL-DRG-A02-ATYPE）「竜牙竜爪 … 物理攻撃」
+- （AMEL-DRG-A02-CLASS）「竜牙竜爪 … ウェポンスキル」
+- （AMEL-DRG-A02-SCOPE）「竜牙竜爪 … 対象に物理攻撃」
+- （AMEL-DRG-A03-POT）「竜尾大車輪 … 威力：7000」
+- （AMEL-DRG-A03-ATYPE）「竜尾大車輪 … 物理攻撃」
+- （AMEL-DRG-A03-CLASS）「竜尾大車輪 … ウェポンスキル」
+- （AMEL-DRG-A03-SCOPE）「竜尾大車輪 … 対象に物理攻撃」
+- （AMEL-DRG-A04-POT）「雲蒸竜変 … 威力：8000」
+- （AMEL-DRG-A04-ATYPE）「雲蒸竜変 … 物理攻撃」
+- （AMEL-DRG-A04-CLASS）「雲蒸竜変 … ウェポンスキル」
+- （AMEL-DRG-A04-SCOPE）「雲蒸竜変 … 対象に物理攻撃」
+- （AMEL-DRG-A05-POT）「桜華繚乱 … 威力：9000」
+- （AMEL-DRG-A05-GUARD）「防御の効果を無視」
+- （AMEL-DRG-A05-ATYPE）「桜華繚乱 … 物理攻撃」
+- （AMEL-DRG-A05-CLASS）「桜華繚乱 … ウェポンスキル」
+- （AMEL-DRG-A05-SCOPE）「桜華繚乱 … 対象に物理攻撃」
+- （AMEL-DRG-A06-POT）「ゲイルスコグル … 威力：5000」
+- （AMEL-DRG-A06-DMGUP）「与ダメージを25％」
+- （AMEL-DRG-A06-VULNSELF）「代わりに被ダメージが15％上昇」
+- （AMEL-DRG-A06-ATYPE）「ゲイルスコグル … 物理攻撃」
+- （AMEL-DRG-A06-CLASS）「ゲイルスコグル … アビリティ」
+- （AMEL-DRG-A06-SCOPE）「ゲイルスコグル … 前方直線範囲物理攻撃」
+- （AMEL-DRG-A06-RADIUS）「ゲイルスコグル … 15m」
+- （AMEL-DRG-A07-POT）「ハイジャンプ … 威力：6000」
+- （AMEL-DRG-A07-ATYPE）「ハイジャンプ … 物理攻撃」
+- （AMEL-DRG-A07-CLASS）「ハイジャンプ … アビリティ」
+- （AMEL-DRG-A07-SCOPE）「ハイジャンプ … 対象にジャンプで近づきつつ物理攻撃」
+- （AMEL-DRG-A09-POT）「ホリッドロア … 威力：3000」
+- （AMEL-DRG-A09-MIT）「ホリッドロア … 対象から自身へのダメージを50％減少」
+- （AMEL-DRG-A09-ATYPE）「ホリッドロア … 魔法攻撃」
+- （AMEL-DRG-A09-CLASS）「ホリッドロア … アビリティ」
+- （AMEL-DRG-A09-SCOPE）「ホリッドロア … 自身の周囲の敵に範囲魔法攻撃」
+- （AMEL-DRG-A09-RADIUS）「ホリッドロア … 10m」
+- （AMEL-DRG-A10-POT）「ヘヴンスラスト … 威力：10000」
+- （AMEL-DRG-A10-ATYPE）「ヘヴンスラスト … 物理攻撃」
+- （AMEL-DRG-A10-CLASS）「ヘヴンスラスト … ウェポンスキル」
+- （AMEL-DRG-A10-SCOPE）「ヘヴンスラスト … 対象に物理攻撃」
+- （AMEL-DRG-A11-POT）「スタークロッサー … 威力：12000」
+- （AMEL-DRG-A11-ATYPE）「スタークロッサー … 物理攻撃」
+- （AMEL-DRG-A11-CLASS）「スタークロッサー … ウェポンスキル」
+- （AMEL-DRG-A11-SCOPE）「スタークロッサー … 対象とその周囲の敵に範囲物理攻撃」
+- （AMEL-DRG-A11-RADIUS）「スタークロッサー … 5m」
+- （AMEL-DRG-A12-POT-MIN）「ナーストレンド … 威力：5000～10000」
+- （AMEL-DRG-A12-POT-MAX）「ナーストレンド … 威力：5000～10000」
+- （AMEL-DRG-A12-ATYPE）「ナーストレンド … 物理攻撃」
+- （AMEL-DRG-A12-CLASS）「ナーストレンド … アビリティ」
+- （AMEL-DRG-A12-SCOPE）「ナーストレンド … 前方直線範囲物理攻撃」
+- （AMEL-DRG-A12-RADIUS）「ナーストレンド … 15m」
+- （AMEL-DRG-A13-POT-MIN）「天竜点睛 … 威力：8000～16000」
+- （AMEL-DRG-A13-POT-MAX）「天竜点睛 … 威力：8000～16000」
+- （AMEL-DRG-A13-ATYPE）「天竜点睛 … 物理攻撃」
+- （AMEL-DRG-A13-CLASS）「天竜点睛 … ウェポンスキル」
+- （AMEL-DRG-A13-SCOPE）「天竜点睛 … 前方直線範囲物理攻撃」
+- （AMEL-DRG-A13-RADIUS）「天竜点睛 … 20m」
+- （AMEL-DRG-LB02-POT）「スカイシャッター … 威力：16000」
+- （AMEL-DRG-LB02-BARRIER）「バリア量：回復力24000相当」
+- （AMEL-DRG-LB02-CLOSE-MULT）「スカイシャッター … 威力が2倍になる」
+- （AMEL-DRG-LB02-ATYPE）「スカイシャッター … 物理攻撃」
+- （AMEL-DRG-LB02-CLASS）「スカイシャッター … リミットゲージ」
+- （AMEL-DRG-LB02-SCOPE）「スカイシャッター … 周囲の敵に範囲物理攻撃」
+- （AMEL-DRG-LB02-RADIUS）「スカイシャッター … 10m」
+- （AMEL-DRG-LB02-INNER-RADIUS）「スカイシャッター … 5m以内の場合は、威力が2倍になる」

@@ -9,3 +9,75 @@
 ## 抜粋
 
 - （COM-LBB-MNK）「メテオドライヴ … 発動条件：「リミットゲージ」最大 / 蓄積時間：75秒」
+
+## PvPアクション抜粋（シミュレータ用）
+
+- （AMEL-MNK-A01-POT）「双竜脚 … 威力：6000」
+- （AMEL-MNK-A01-ATYPE）「双竜脚 … 物理攻撃」
+- （AMEL-MNK-A01-CLASS）「双竜脚 … ウェポンスキル」
+- （AMEL-MNK-A01-SCOPE）「双竜脚 … 対象に物理攻撃」
+- （AMEL-MNK-A02-POT）「双掌打 … 威力：6500」
+- （AMEL-MNK-A02-ATYPE）「双掌打 … 物理攻撃」
+- （AMEL-MNK-A02-CLASS）「双掌打 … ウェポンスキル」
+- （AMEL-MNK-A02-SCOPE）「双掌打 … 対象に物理攻撃」
+- （AMEL-MNK-A03-POT）「破砕拳 … 威力：7000」
+- （AMEL-MNK-A03-ATYPE）「破砕拳 … 物理攻撃」
+- （AMEL-MNK-A03-CLASS）「破砕拳 … ウェポンスキル」
+- （AMEL-MNK-A03-SCOPE）「破砕拳 … 対象に物理攻撃」
+- （AMEL-MNK-A04-POT）「猿舞連撃 … 威力：8000」
+- （AMEL-MNK-A04-ATYPE）「猿舞連撃 … 物理攻撃」
+- （AMEL-MNK-A04-CLASS）「猿舞連撃 … ウェポンスキル」
+- （AMEL-MNK-A04-SCOPE）「猿舞連撃 … 対象に物理攻撃」
+- （AMEL-MNK-A05-POT）「竜頷正拳撃 … 威力：8500」
+- （AMEL-MNK-A05-ATYPE）「竜頷正拳撃 … 物理攻撃」
+- （AMEL-MNK-A05-CLASS）「竜頷正拳撃 … ウェポンスキル」
+- （AMEL-MNK-A05-SCOPE）「竜頷正拳撃 … 対象に物理攻撃」
+- （AMEL-MNK-A06-POT）「虎襲崩拳 … 威力：9000」
+- （AMEL-MNK-A06-ATYPE）「虎襲崩拳 … 物理攻撃」
+- （AMEL-MNK-A06-CLASS）「虎襲崩拳 … ウェポンスキル」
+- （AMEL-MNK-A06-SCOPE）「虎襲崩拳 … 対象に物理攻撃」
+- （AMEL-MNK-A07-POT）「夢幻闘舞 … 威力：12000」
+- （AMEL-MNK-A07-ATYPE）「夢幻闘舞 … 物理攻撃」
+- （AMEL-MNK-A07-CLASS）「夢幻闘舞 … ウェポンスキル」
+- （AMEL-MNK-A07-SCOPE）「夢幻闘舞 … 対象とその周囲の敵に範囲物理攻撃」
+- （AMEL-MNK-A07-RADIUS）「夢幻闘舞 … 5m」
+- （AMEL-MNK-A08-POT）「絶空拳 … 威力：8000」
+- （AMEL-MNK-A08-POT2）「絶空拳 … 威力：12000」
+- （AMEL-MNK-A08-ATYPE）「絶空拳 … 物理攻撃」
+- （AMEL-MNK-A08-CLASS）「絶空拳 … ウェポンスキル」
+- （AMEL-MNK-A08-SCOPE）「絶空拳 … 前方直線範囲物理攻撃」
+- （AMEL-MNK-A08-RADIUS）「絶空拳 … 10m」
+- （AMEL-MNK-A09-POT）「鳳凰の舞 … 威力：4000」
+- （AMEL-MNK-A09-DMGUP）「50％上昇」
+- （AMEL-MNK-A09-ATYPE）「鳳凰の舞 … 物理攻撃」
+- （AMEL-MNK-A09-CLASS）「鳳凰の舞 … アビリティ」
+- （AMEL-MNK-A09-SCOPE）「鳳凰の舞 … 自身の周囲の敵に範囲物理攻撃」
+- （AMEL-MNK-A09-RADIUS）「鳳凰の舞 … 6m」
+- （AMEL-MNK-A11-BARRIER）「バリア量：回復力8000相当」
+- （AMEL-MNK-A12-POT）「乾坤闘気弾 … 威力：8000」
+- （AMEL-MNK-A12-ATYPE）「乾坤闘気弾 … 物理攻撃」
+- （AMEL-MNK-A12-CLASS）「乾坤闘気弾 … ウェポンスキル」
+- （AMEL-MNK-A12-SCOPE）「乾坤闘気弾 … 対象とその周囲の敵に範囲物理攻撃」
+- （AMEL-MNK-A12-RADIUS）「乾坤闘気弾 … 5m」
+- （AMEL-MNK-A13-POT）「金剛転輪 … ダメージ量：威力4000＋蓄積されたダメージの25％分」
+- （AMEL-MNK-A13-COMPILE-PCT）「金剛転輪 … 蓄積されたダメージの25％分」
+- （AMEL-MNK-A13-ATYPE）「金剛転輪 … 物理攻撃」
+- （AMEL-MNK-A13-CLASS）「金剛転輪 … アビリティ」
+- （AMEL-MNK-A13-SCOPE）「金剛転輪 … 自身の周囲の敵に範囲物理攻撃」
+- （AMEL-MNK-A13-RADIUS）「金剛転輪 … 6m」
+- （AMEL-MNK-LB01-POT）「メテオドライヴ … 威力：12000」
+- （AMEL-MNK-LB01-GUARD）「防御を解除したうえでダメージを与える」
+- （AMEL-MNK-LB01-ADD-POT）「メテオドライヴ … メテオドライヴによる追加ダメージ量：4000×3」
+- （AMEL-MNK-LB01-ADD-HITS）「メテオドライヴ … メテオドライヴによる追加ダメージ量：4000×3」
+- （AMEL-MNK-LB01-ATYPE）「メテオドライヴ … 物理攻撃」
+- （AMEL-MNK-LB01-CLASS）「メテオドライヴ … リミットゲージ」
+- （AMEL-MNK-LB01-SCOPE）「メテオドライヴ … 対象に急接近して物理攻撃」
+- （SIM-ROLE-BLOODBATH-DMGUP）「与ダメージを25％上昇」
+- （SIM-ROLE-SWIFT-INFO）「スウィフト」
+- （SIM-ROLE-SMITE-POT-MIN）「スマイト … 威力：6000～18000」
+- （SIM-ROLE-SMITE-POT-MAX）「スマイト … 威力：6000～18000」
+- （SIM-ROLE-SMITE-THR）「25％以下だと最大になる」
+- （SIM-ROLE-SMITE-GUARD）「防御の効果を無視してダメージを与える」
+- （SIM-ROLE-SMITE-ATYPE）「スマイト … 物理攻撃」
+- （SIM-ROLE-SMITE-CLASS）「スマイト … アビリティ」
+- （SIM-ROLE-SMITE-SCOPE）「スマイト … 対象に物理攻撃」

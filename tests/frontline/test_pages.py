@@ -29,7 +29,7 @@ VIEWPORTS = [
     (1536, 801, 1.25),  # 表示スケール125%・最大化
 ]
 PAGE_NAMES = ["index.html", "secure/index.html", "seize/index.html", "shatter/index.html", "naadam/index.html",
-              "triumph/index.html", "jobs/index.html", "links/index.html"]
+              "triumph/index.html", "jobs/index.html", "sim/index.html"]
 # 全言語で同じ検査をする。ただし、そのサービスに無いルール（現在は zh-hant の演習戦）のページは開かない
 PAGES = [
     f"{lg}/{p}"
@@ -53,7 +53,7 @@ COMPACT_MIN_PX = 16.0  # CSS px（devicePixelRatio は掛けない）
 
 # 縦スクロールする文書ページ（サイトについて・出典）。wide / compact の縦横すべてで
 # ホイールで末尾まで読めること（about.html は wide で html が overflow:hidden のままだとスクロールできない）。
-SCROLL_DOC_PAGES = ["about.html", "ja/sources/index.html"]
+SCROLL_DOC_PAGES = ["about.html", "ja/sources/index.html", "ja/unknowns/index.html"]
 SCROLL_DOC_VIEWPORTS = [
     VIEWPORTS[0], VIEWPORTS[3],
     COMPACT_VIEWPORTS[0], COMPACT_VIEWPORTS[2], COMPACT_VIEWPORTS[3], COMPACT_VIEWPORTS[6],
@@ -65,6 +65,7 @@ def compact_pages() -> list[str]:
     out = []
     for lg in i18n.LANGS:
         out += [f"{lg}/{p}" for p in PAGE_NAMES if not (p.startswith("triumph/") and "triumph" not in build.rules_for(lg))]
+        out.append(f"{lg}/unknowns/index.html")
         out.append(f"{lg}/sources/index.html")
     return sorted(set(out))
 
@@ -72,8 +73,9 @@ def compact_pages() -> list[str]:
 COMPACT_PAGES = compact_pages()
 COMPACT_REPRESENTATIVE = [
     "ja/index.html", "ja/secure/index.html", "ja/seize/index.html", "ja/shatter/index.html",
-    "ja/naadam/index.html", "ja/triumph/index.html", "ja/jobs/index.html",
-    "en/index.html", "en/triumph/index.html", "zh-hant/shatter/index.html", "ja/sources/index.html",
+    "ja/naadam/index.html", "ja/triumph/index.html", "ja/jobs/index.html", "ja/sim/index.html",
+    "en/index.html", "en/triumph/index.html", "en/sim/index.html", "zh-hant/shatter/index.html",
+    "zh-hant/sim/index.html", "ja/unknowns/index.html", "en/unknowns/index.html", "ja/sources/index.html",
 ]
 JST = timezone(timedelta(hours=9))
 
@@ -159,7 +161,7 @@ MEASURE_COMPACT = """() => {
                      .filter(e => e.scrollWidth > e.clientWidth + 1)
                      .map(e => (e.className || e.tagName).toString().slice(0, 30));
  // タップ領域（44px 以上）
- const taps = [...document.querySelectorAll('.nav a, .meta a, .langs a, .pick, .more, tr[data-job], .share a, .share button')].filter(shown)
+ const taps = [...document.querySelectorAll('.nav a, .meta a, .langs a, .pick, .more, tr[data-job], .share a, .share button, .panel.sim button')].filter(shown)
                 .map(e => { const r = e.getBoundingClientRect(); return {w: r.width, h: r.height, t: (e.textContent || e.dataset.pick || e.tagName).trim().slice(0, 20)}; })
                 .filter(x => x.w < 43.5 || x.h < 43.5);
  // 本体の列数（compact の横向きだけ2列）
@@ -172,6 +174,11 @@ MEASURE_COMPACT = """() => {
  if (ruleCol && commonCol) {
    const a = ruleCol.getBoundingClientRect(), b = commonCol.getBoundingClientRect();
    sideBySide = b.left >= a.right - 1 && Math.abs(b.top - a.top) <= 1;
+ }
+ const simCfg = panel.querySelector('.col.sim-cfg'), simSk = panel.querySelector('.col.sim-skills');
+ if (simCfg && simSk) {
+   const a = simCfg.getBoundingClientRect(), b = simSk.getBoundingClientRect();
+   sideBySide = b.left >= a.right - 1;
  }
  const ranksCols = [...panel.querySelectorAll('.ranks')].map(r => getComputedStyle(r).gridTemplateColumns.split(' ').length);
  // 残り時間の帯は横スクロールを出さず、目盛りの文字も重ならない
@@ -220,9 +227,14 @@ MEASURE_COMPACT = """() => {
 }""".replace("__MIN__", str(COMPACT_MIN_PX))
 
 
+PW_DEVICES: dict[str, dict] = {}
+
+
 @pytest.fixture(scope="module")
 def browser():
     with sync_api.sync_playwright() as p:
+        PW_DEVICES.clear()
+        PW_DEVICES.update(p.devices)
         b = None
         for channel in ("chrome", "msedge", None):
             try:
@@ -902,9 +914,9 @@ def test_relative_links_exist() -> None:
     missing = []
     for path in FRONT.rglob("index.html"):
         parts = path.relative_to(FRONT).parts
-        if "data" in parts or any(p.startswith(".") for p in parts):
-            continue  # 台帳の中と、.venv などの隠しディレクトリ（生成物ではない）は見ない
-        html_text = path.read_text(encoding="utf-8")
+        if "data" in parts or "reports" in parts or any(p.startswith(".") for p in parts):
+            continue  # 台帳・非公開レポート・隠しディレクトリ（生成物ではない）は見ない
+        html_text = re.sub(r"<script\b.*?</script>", "", path.read_text(encoding="utf-8"), flags=re.DOTALL)
         # ?v= などを外して比べる。絶対 URL（https: など）は対象外
         for ref in re.findall(r'(?<![\w-])(?:href|src)="(?!\w+:)([^"#:?]+)', html_text):
             target = (path.parent / ref).resolve()
@@ -1007,3 +1019,408 @@ def test_stylesheet_url_changes_with_css(site) -> None:
     for path, text in site.items():
         if "site.css" in text:  # 前の日本語の URL の案内ページは CSS を読まない
             assert f"site.css?v={build.css_version()}" in text, path
+
+
+# ---------------------------------------------------------------- 与ダメージシミュレータ
+
+
+def test_sim_js_matches_python_reference(browser, data) -> None:
+    """ブラウザ内 JS 計算の結果が Python の基準計算（sim.calc_combo）と完全一致する。"""
+    import sim
+
+    i18n.set_lang("ja")
+    spec = sim.load_sim_spec(data, "ja")
+    cases = [
+        sim.default_state(spec),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="MNK", battle_high=3, sheer_will=True, buffs=("BUFF-MNK-A09",)),
+            dfn=sim.DefenderState(job="PLD", battle_high=1, guard="active", snow_blessing=True),
+            steps=[sim.ComboStep("MNK-A01", "base"), sim.ComboStep("MNK-A01", "base"), sim.ComboStep("ROLE-SMITE", "max")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="PLD", battle_high=0),
+            dfn=sim.DefenderState(job="WHM", guard="active"),
+            steps=[sim.ComboStep("PLD-A04", "base"), sim.ComboStep("ROLE-FULLSWING", "base"), sim.ComboStep("PLD-A01", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="SAM", battle_high=0),
+            dfn=sim.DefenderState(job="WAR", max_hp_up=True, barriers=("BAR-WAR-A08",)),
+            steps=[sim.ComboStep("SAM-LB01", "kuzushi")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="SAM", battle_high=0),
+            dfn=sim.DefenderState(job="PLD", snow_blessing=True),
+            steps=[sim.ComboStep("SAM-LB01", "kuzushi")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="NIN", battle_high=0),
+            dfn=sim.DefenderState(job="WHM", snow_blessing=True),
+            steps=[sim.ComboStep("NIN-LB01", "exec")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="MCH", battle_high=2, buffs=("ROLE-BRAVE-DMG",)),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("MCH-A11", "ana"), sim.ComboStep("MCH-LB01", "base"), sim.ComboStep("MCH-A05", "auto")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="MCH", battle_high=0),
+            dfn=sim.DefenderState(job="PLD", guard="none"),
+            steps=[sim.ComboStep("MCH-A05", "auto"), sim.ComboStep("MCH-A02", "single"), sim.ComboStep("MCH-A04", "main")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="GNB", battle_high=1),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("GNB-LB01", "h5"), sim.ComboStep("GNB-LB02", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="RPR", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("RPR-A07", "base"), sim.ComboStep("RPR-A16", "base"), sim.ComboStep("RPR-A14", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="DNC", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("DNC-A04", "h3"), sim.ComboStep("DNC-A13", "auto_c")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="NIN", battle_high=0, buffs=("EXTRA-NIN-A07",)),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("NIN-A09", "base"), sim.ComboStep("NIN-A03", "base"), sim.ComboStep("NIN-A03", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="RDM", battle_high=0, buffs=("BUFF-RDM-A06",)),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("RDM-A05", "base"), sim.ComboStep("RDM-A01", "base"), sim.ComboStep("RDM-LB01", "cross")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="DRG", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("DRG-A06", "base"), sim.ComboStep("DRG-A12", "max"), sim.ComboStep("DRG-A01", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="PLD", battle_high=5),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("PLD-A08", "full"), sim.ComboStep("PLD-A01", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="MNK", battle_high=0, buffs=("BUFF-MNK-A09",)),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("MNK-A09", "base"), sim.ComboStep("MNK-A13", "base"), sim.ComboStep("MNK-A12", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="RDM", battle_high=0, buffs=("BUFF-RDM-A06",)),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("RDM-A05", "base"), sim.ComboStep("RDM-A09", "base"), sim.ComboStep("RDM-A12", "base"), sim.ComboStep("RDM-LB01", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="SGE", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("SGE-A02", "base"), sim.ComboStep("SGE-A09", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="BLM", battle_high=0, buffs=("EXTRA-BLM-A17",)),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("ROLE-COMET", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="SAM", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("SAM-A05", "base"), sim.ComboStep("SAM-A04", "base")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="DRG", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("DRG-A06", "base"), sim.ComboStep("DRG-A13", "max"), sim.ComboStep("DRG-LB02", "close")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="DNC", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("DNC-A04", "h3"), sim.ComboStep("DNC-A13", "auto")],
+        ),
+        sim.SimUrlState(
+            att=sim.AttackerState(job="SGE", battle_high=0),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep("SGE-A02", "base"), sim.ComboStep("SGE-A09", "falloff")],
+        ),
+    ]
+    ctx = browser.new_context(viewport={"width": 1920, "height": 912})
+    page = ctx.new_page()
+    errors: list[str] = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        base_uri = (FRONT / "ja/sim/index.html").resolve().as_uri()
+        for st in cases:
+            want = sim.calc_combo(spec, st.steps, st.att, st.dfn)
+            page.goto(base_uri + sim.encode_hash(st))
+            page.wait_for_timeout(150)
+            got = page.evaluate("""() => ({
+                tot: document.getElementById('sim-cb-tot').textContent,
+                rng: document.getElementById('sim-cb-rng').textContent,
+                hp: document.getElementById('sim-def-hp').textContent,
+                bar: document.getElementById('sim-def-bar').textContent,
+                rem: document.getElementById('sim-cb-rem').textContent,
+                verdictCls: document.getElementById('sim-cb-verdict').className,
+                aoeNums: [...document.querySelectorAll('#sim-cb-aoe strong')].map(el => el.textContent),
+                aoeLbls: [...document.querySelectorAll('#sim-cb-aoe .cb-aoe-lbl')].map(el => el.textContent),
+                ratioTxt: document.getElementById('sim-cb-ratio').textContent,
+                aoeTxt: document.getElementById('sim-cb-aoe').textContent,
+            })""")
+            assert got["tot"] == build.fmt(want.total_mid), st
+            assert got["hp"] == build.fmt(want.max_hp), st
+            assert got["bar"] == build.fmt(want.barrier_hp), st
+            assert got["aoeNums"] == [build.fmt(av.total_mid) for av in want.aoe_variants], (st, got)
+            assert got["aoeLbls"] == [av.label for av in want.aoe_variants if av.label], (st, got)
+            assert all(av.total_mid <= want.total_mid for av in want.aoe_variants), (st, want)
+            assert "(" not in got["ratioTxt"], (st, got["ratioTxt"])
+            assert "%)" not in got["aoeTxt"], (st, got["aoeTxt"])
+            if spec.calc.variance_pct > 0:
+                assert got["rng"] == f"{build.fmt(want.total_min)}–{build.fmt(want.total_max)}", st
+            assert want.verdict in got["verdictCls"], (st, got)
+            rem_num = build.fmt(want.rem_mid if want.rem_mid >= 0 else -want.rem_mid)
+            assert rem_num in got["rem"], (st, got)
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_sim_popovers_and_tabs_fit_stage(browser) -> None:
+    """wide 1920×912 でポップオーバー・タブ・6段コンボのページ送りが1画面に収まり Esc で閉じる。"""
+    ctx, page, errors = open_page(browser, "ja/sim/index.html", 1920, 912, 1.0)
+    try:
+        for mode in ("job-att", "mods-att", "mods-def", "breakdown"):
+            page.click(f".panel.sim [data-open-pop='{mode}']")
+            page.wait_for_timeout(80)
+            chk = page.evaluate("""() => {
+                const st = document.getElementById('stage').getBoundingClientRect();
+                const pop = document.getElementById('sim-pop').getBoundingClientRect();
+                const bg = document.getElementById('sim-pop-bg');
+                return {hidden: bg.hidden, inside: pop.left >= st.left - 1 && pop.right <= st.right + 1 && pop.top >= st.top - 1 && pop.bottom <= st.bottom + 1};
+            }""")
+            assert not chk["hidden"] and chk["inside"], (mode, chk)
+            page.keyboard.press("Escape")
+            assert page.evaluate("document.getElementById('sim-pop-bg').hidden")
+        # DRG: ブラッドバスはロールアクション欄、ブレイブは味方シナジー欄、全アイコン読込成功
+        page.click(".panel.sim [data-open-pop='mods-att']")
+        page.wait_for_timeout(80)
+        drg_chk = page.evaluate("""() => {
+            const grps = {};
+            document.querySelectorAll('#sim-pop-body .sp-grp').forEach(g => {
+                const h = g.querySelector('h4').textContent;
+                grps[h] = [...g.querySelectorAll('.s-chip')].map(c => c.dataset.mod);
+            });
+            const imgs = [...document.querySelectorAll('#sim-pop-body .s-chip img.m-ico')];
+            return {
+                grps: grps,
+                imgCount: imgs.length,
+                allLoaded: imgs.every(i => i.complete && i.naturalWidth > 0),
+            };
+        }""")
+        assert "att:buffs:ROLE-BLOODBATH" in drg_chk["grps"]["ロールアクション"], drg_chk
+        assert "att:buffs:ROLE-BRAVE-DMG" in drg_chk["grps"]["味方シナジー"], drg_chk
+        assert drg_chk["imgCount"] > 0 and drg_chk["allLoaded"], drg_chk
+        page.keyboard.press("Escape")
+
+        # MCH へ変更: ブラッドバス非表示、ブレイブがロールアクション欄
+        page.click(".panel.sim [data-open-pop='job-att']")
+        page.click("#sim-pop-body [data-pick-job='att:MCH']")
+        page.click(".panel.sim [data-open-pop='mods-att']")
+        page.wait_for_timeout(80)
+        mch_chk = page.evaluate("""() => {
+            const grps = {};
+            document.querySelectorAll('#sim-pop-body .sp-grp').forEach(g => {
+                const h = g.querySelector('h4').textContent;
+                grps[h] = [...g.querySelectorAll('.s-chip')].map(c => c.dataset.mod);
+            });
+            return grps;
+        }""")
+        all_mch_mods = [x for xs in mch_chk.values() for x in xs]
+        assert "att:buffs:ROLE-BLOODBATH" not in all_mch_mods, mch_chk
+        assert "att:buffs:ROLE-BRAVE-DMG" in mch_chk["ロールアクション"], mch_chk
+        page.keyboard.press("Escape")
+
+        # スキル一覧のアイコンもすべて読み込まれている
+        sk_imgs = page.evaluate("""() => {
+            const imgs = [...document.querySelectorAll('.panel.sim .sk-ico, .panel.sim .cb-ico')];
+            return { n: imgs.length, ok: imgs.every(i => i.complete && i.naturalWidth > 0) };
+        }""")
+        assert sk_imgs["n"] > 0 and sk_imgs["ok"], sk_imgs
+
+        # スキルタブ切替と 6 段以上のコンボページング
+        page.click(".panel.sim .s-tab[data-tab='lr']")
+        for _ in range(6):
+            page.locator(".panel.sim .sk-add").first.click()
+        pager_shown = page.evaluate("!document.getElementById('sim-cb-pager').hidden")
+        assert pager_shown
+        r = page.evaluate(MEASURE)
+        assert r["scroll"] == [False, False], r
+        assert r["spill"] == [], r
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_sim_myjobs_and_url_hash_restore(browser, data) -> None:
+    """fl-myjobs の先頭ジョブを初期攻撃側に反映し、URL ハッシュ指定時はハッシュが優先され共有リンクへ反映される。"""
+    import sim
+
+    i18n.set_lang("ja")
+    spec = sim.load_sim_spec(data, "ja")
+    ctx, page, errors = open_page(browser, "ja/sim/index.html", 1920, 912, 1.0, jobs=["BLM", "WHM"])
+    try:
+        assert page.evaluate("document.getElementById('sim-att-name').textContent") == spec.jobs["BLM"].name
+        target = sim.SimUrlState(
+            att=sim.AttackerState(job="NIN", battle_high=2, sheer_will=True),
+            dfn=sim.DefenderState(job="PLD", guard="active"),
+            steps=[sim.ComboStep("NIN-LB01", "base")],
+        )
+        h = sim.encode_hash(target)
+        page.goto((FRONT / "ja/sim/index.html").resolve().as_uri() + h)
+        page.wait_for_timeout(150)
+        assert page.evaluate("document.getElementById('sim-att-name').textContent") == spec.jobs["NIN"].name
+        assert page.evaluate("document.getElementById('sim-def-name').textContent") == spec.jobs["PLD"].name
+        share_href = page.evaluate("document.querySelector('.ftr .share a.sbtn').href")
+        from urllib.parse import unquote
+
+        assert h in unquote(share_href)
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("lang", i18n.LANGS)
+def test_unknowns_and_footer_fit_all_languages(browser, lang: str) -> None:
+    """全7言語でフッタが1行に収まり、unknowns/ が wide で横スクロールなし・文字24px以上・CTA 表示を満たす。"""
+    for rel in (f"{lang}/sim/index.html", f"{lang}/unknowns/index.html"):
+        ctx, page, errors = open_page(browser, rel, 1920, 912, 1.0)
+        try:
+            r = page.evaluate(MEASURE)
+            ftr = page.evaluate("""() => {
+                const f = document.querySelector('.panel:not([hidden]) .ftr');
+                return {sw: f.scrollWidth, cw: f.clientWidth, overflow: f.scrollWidth > f.clientWidth + 1};
+            }""")
+            assert not ftr["overflow"], (rel, ftr)
+            assert r["small"] == [], (rel, r["small"])
+            assert r["clash"] == [], (rel, r["clash"])
+            assert r["outside"] == [], (rel, r["outside"])
+            if rel.endswith("unknowns/index.html"):
+                assert not r["scroll"][0], (rel, r["scroll"])
+                assert page.locator(f"a.unk-btn[href='{build.ISSUES_URL}']").is_visible(), rel
+            assert errors == []
+        finally:
+            ctx.close()
+
+
+@pytest.mark.parametrize("rel", ["ja/sim/index.html", "fr/sim/index.html"])
+def test_sim_compact_popups_fit_and_close(browser, rel: str) -> None:
+    """スマホ縦（360×800・タッチ）で全5ポップアップが画面内に収まり、× ボタンをタップして閉じられる。"""
+    ctx = browser.new_context(
+        viewport={"width": 360, "height": 800},
+        device_scale_factor=3.0,
+        is_mobile=True,
+        has_touch=True,
+    )
+    page = ctx.new_page()
+    errors: list[str] = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.goto((FRONT / rel).resolve().as_uri())
+        page.wait_for_timeout(200)
+        if page.locator(".cb-step").count() == 0:
+            page.locator(".sk-add").first.tap()
+        for mode in ("job-att", "mods-att", "job-def", "mods-def", "breakdown"):
+            page.locator(f".panel.sim [data-open-pop='{mode}']").tap()
+            info = page.evaluate("""() => {
+                const bg = document.getElementById('sim-pop-bg');
+                const pop = bg.querySelector('.sim-pop').getBoundingClientRect();
+                const cls = bg.querySelector('.sim-pop-close').getBoundingClientRect();
+                return {
+                    hidden: bg.hidden,
+                    innerW: innerWidth,
+                    innerH: innerHeight,
+                    pop: {left: pop.left, right: pop.right, top: pop.top, bottom: pop.bottom},
+                    cls: {right: cls.right, width: cls.width, height: cls.height},
+                };
+            }""")
+            assert not info["hidden"], (rel, mode)
+            assert info["pop"]["left"] >= 0, (rel, mode, info)
+            assert info["pop"]["right"] <= info["innerW"] + 1, (rel, mode, info)
+            assert info["pop"]["top"] >= 0, (rel, mode, info)
+            assert info["pop"]["bottom"] <= info["innerH"] + 1, (rel, mode, info)
+            assert info["cls"]["right"] <= info["innerW"] + 1, (rel, mode, info)
+            assert info["cls"]["width"] >= 43.5, (rel, mode, info)
+            assert info["cls"]["height"] >= 43.5, (rel, mode, info)
+            page.locator("#sim-pop-bg .sim-pop-close").tap()
+            assert page.evaluate("document.getElementById('sim-pop-bg').hidden"), (rel, mode)
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+MOBILE_DEVICE_PRESETS = [
+    ("iPhone SE", False),
+    ("Galaxy S8", False),
+    ("iPhone 14", False),
+    ("Pixel 7", False),
+    ("iPhone 14 landscape", False),  # 750×340（UIバー差し引き後で 760px 未満なので1列）
+    ("Pixel 7 landscape", True),     # 863×360（760px 以上の横向きなので2列）
+]
+MOBILE_TEST_JOBS = ("DRG", "DNC", "RDM", "MCH", "VPR", "PLD")
+MOBILE_ERR_KEYS = ("scaled", "small", "outside", "scrollX", "spillX", "taps", "cut", "clipped", "overlaps", "textOverlaps")
+CHECK_SK_DMG_GAP = """() => {
+  const bad = [];
+  for (const box of document.querySelectorAll('#sim-sk-list .sk-dmg')) {
+    const st = box.querySelector('strong');
+    const sm = box.querySelector('small');
+    if (!st || !sm) continue;
+    const sr = st.getBoundingClientRect();
+    const mr = sm.getBoundingClientRect();
+    const sameLineGap = mr.left >= sr.right + 3;
+    const wrapped = mr.top >= sr.bottom - 2;
+    if (!sameLineGap && !wrapped) {
+      bad.push({st: st.textContent, sm: sm.textContent, srRight: sr.right, mrLeft: mr.left, srBottom: sr.bottom, mrTop: mr.top});
+    }
+  }
+  return bad.slice(0, 5);
+}"""
+
+
+def test_sim_mobile_device_presets(browser, data) -> None:
+    """Playwright のモバイル端末プリセットで、全7言語・主要6ジョブ・全タブに崩れや密着がない。"""
+    import sim
+
+    i18n.set_lang("ja")
+    spec = sim.load_sim_spec(data, "ja")
+    job_hashes: dict[str, str] = {}
+    for jb in MOBILE_TEST_JOBS:
+        acts = [a.id for a in spec.actions.values() if a.job == jb][:4]
+        st = sim.SimUrlState(
+            att=sim.AttackerState(job=jb, battle_high=5, sheer_will=True),
+            dfn=sim.DefenderState(job="WHM"),
+            steps=[sim.ComboStep(aid, spec.actions[aid].variants[0].key) for aid in acts],
+        )
+        job_hashes[jb] = sim.encode_hash(st)
+
+    for dev_name, expect_side in MOBILE_DEVICE_PRESETS:
+        ctx = browser.new_context(**PW_DEVICES[dev_name])
+        page = ctx.new_page()
+        errors: list[str] = []
+        page.on("pageerror", lambda e, _e=errors: _e.append(str(e)))
+        try:
+            for lg in i18n.LANGS:
+                base_uri = (FRONT / f"{lg}/sim/index.html").resolve().as_uri()
+                for jb in MOBILE_TEST_JOBS:
+                    page.goto(base_uri + job_hashes[jb])
+                    page.wait_for_timeout(15)
+                    ntabs = page.locator("#sim-tabs .s-tab").count()
+                    for ti in range(ntabs):
+                        if ti > 0:
+                            page.locator("#sim-tabs .s-tab").nth(ti).tap()
+                        m = page.evaluate(MEASURE_COMPACT)
+                        bad = {k: m[k] for k in MOBILE_ERR_KEYS if m[k]}
+                        assert not bad, (dev_name, lg, jb, ti, bad)
+                        assert m["sideBySide"] is expect_side, (dev_name, lg, jb, ti, m["sideBySide"])
+                        gap_bad = page.evaluate(CHECK_SK_DMG_GAP)
+                        assert not gap_bad, (dev_name, lg, jb, ti, gap_bad)
+            assert errors == [], (dev_name, errors)
+        finally:
+            ctx.close()

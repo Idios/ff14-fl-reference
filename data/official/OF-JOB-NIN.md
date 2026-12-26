@@ -9,3 +9,79 @@
 ## 抜粋
 
 - （COM-LBB-NIN）「星遁天誅 … 発動条件：「リミットゲージ」最大もしくは「星遁天誅実行可」効果中 / 蓄積時間：90秒」
+
+## PvPアクション抜粋（シミュレータ用）
+
+- （AMEL-NIN-A01-POT）「双刃旋 … 威力：5000」
+- （AMEL-NIN-A01-ATYPE）「双刃旋 … 物理攻撃」
+- （AMEL-NIN-A01-CLASS）「双刃旋 … ウェポンスキル」
+- （AMEL-NIN-A01-SCOPE）「双刃旋 … 対象に物理攻撃」
+- （AMEL-NIN-A02-POT）「風断ち … 威力：6000」
+- （AMEL-NIN-A02-ATYPE）「風断ち … 物理攻撃」
+- （AMEL-NIN-A02-CLASS）「風断ち … ウェポンスキル」
+- （AMEL-NIN-A02-SCOPE）「風断ち … 対象に物理攻撃」
+- （AMEL-NIN-A03-POT）「旋風刃 … 威力：7000」
+- （AMEL-NIN-A03-ATYPE）「旋風刃 … 物理攻撃」
+- （AMEL-NIN-A03-CLASS）「旋風刃 … ウェポンスキル」
+- （AMEL-NIN-A03-SCOPE）「旋風刃 … 対象に物理攻撃」
+- （AMEL-NIN-A04-POT）「風魔手裏剣 … 威力：8000」
+- （AMEL-NIN-A04-ATYPE）「風魔手裏剣 … 物理攻撃」
+- （AMEL-NIN-A04-CLASS）「風魔手裏剣 … ウェポンスキル」
+- （AMEL-NIN-A04-SCOPE）「風魔手裏剣 … 対象に遠隔物理攻撃」
+- （AMEL-NIN-A05-POT）「毒盛の術 … 威力：2000」
+- （AMEL-NIN-A05-VULN）「対象の被ダメージを10％」
+- （AMEL-NIN-A05-ATYPE）「毒盛の術 … 物理攻撃」
+- （AMEL-NIN-A05-CLASS）「毒盛の術 … アビリティ」
+- （AMEL-NIN-A05-SCOPE）「毒盛の術 … 前方扇範囲物理攻撃」
+- （AMEL-NIN-A05-RADIUS）「毒盛の術 … 8m」
+- （AMEL-NIN-A07-POT）「分身の術 … 威力：5000」
+- （AMEL-NIN-A07-BARRIER）「バリア量：回復力8000相当」
+- （AMEL-NIN-A07-STACKS）「分身の術 … 5スタックの「分身の術」を付与する」
+- （AMEL-NIN-A07-HALF-MULT）「分身の術 … 風魔手裏剣、是生滅法は威力が半減する」
+- （AMEL-NIN-A07-CLASS）「分身の術 … アビリティ」
+- （AMEL-NIN-A07-SCOPE）「分身の術 … 分身が出現して追撃を行う」
+- （AMEL-NIN-A09-POT）「是生滅法 … 威力：2500」
+- （AMEL-NIN-A09-HITS）「是生滅法 … 対象に4回連続物理攻撃」
+- （AMEL-NIN-A09-ATYPE）「是生滅法 … 物理攻撃」
+- （AMEL-NIN-A09-CLASS）「是生滅法 … ウェポンスキル」
+- （AMEL-NIN-A09-SCOPE）「是生滅法 … 対象に4回連続物理攻撃」
+- （AMEL-NIN-A10-POT）「終撃 … 威力：12000」
+- （AMEL-NIN-A10-GUARD）「防御の効果を無視」
+- （AMEL-NIN-A10-ATYPE）「終撃 … 物理攻撃」
+- （AMEL-NIN-A10-CLASS）「終撃 … ウェポンスキル」
+- （AMEL-NIN-A10-SCOPE）「終撃 … 対象に物理攻撃」
+- （AMEL-NIN-A11-POT）「月影雷獣爪 … 威力：6000」
+- （AMEL-NIN-A11-ATYPE）「月影雷獣爪 … 物理攻撃」
+- （AMEL-NIN-A11-CLASS）「月影雷獣爪 … ウェポンスキル」
+- （AMEL-NIN-A11-SCOPE）「月影雷獣爪 … 対象に急接近して物理攻撃」
+- （AMEL-NIN-A12-POT）「月影雷獣牙 … 威力：6000」
+- （AMEL-NIN-A12-ATYPE）「月影雷獣牙 … 物理攻撃」
+- （AMEL-NIN-A12-CLASS）「月影雷獣牙 … ウェポンスキル」
+- （AMEL-NIN-A12-SCOPE）「月影雷獣牙 … 対象に急接近して物理攻撃」
+- （AMEL-NIN-A13-POT）「氷晶乱流の術 … 威力：18000」
+- （AMEL-NIN-A13-ATYPE）「氷晶乱流の術 … 魔法攻撃」
+- （AMEL-NIN-A13-CLASS）「氷晶乱流の術 … 魔法」
+- （AMEL-NIN-A13-SCOPE）「氷晶乱流の術 … 対象に魔法攻撃」
+- （AMEL-NIN-A14-POT）「劫火滅却の術 … 威力：5000」
+- （AMEL-NIN-A14-DOT-POT）「劫火滅却の術 … 威力：5000」
+- （AMEL-NIN-A14-ATYPE）「劫火滅却の術 … 魔法攻撃」
+- （AMEL-NIN-A14-CLASS）「劫火滅却の術 … 魔法」
+- （AMEL-NIN-A14-SCOPE）「劫火滅却の術 … 対象とその周囲の敵に範囲魔法攻撃」
+- （AMEL-NIN-A14-RADIUS）「劫火滅却の術 … 8m」
+- （AMEL-NIN-A16-BARRIER）「バリア量：回復力16000相当」
+- （AMEL-NIN-A17-POT）「土遁の術 … 威力：3000」
+- （AMEL-NIN-A17-MIT）「15％軽減」
+- （AMEL-NIN-A17-CLASS）「土遁の術 … 魔法」
+- （AMEL-NIN-A17-SCOPE）「土遁の術 … 範囲内に入った敵に継続ダメージ」
+- （AMEL-NIN-A17-RADIUS）「土遁の術 … 5m」
+- （AMEL-NIN-A18-POT）「幻影野槌 … 威力：3000」
+- （AMEL-NIN-A18-ATYPE）「幻影野槌 … 魔法攻撃」
+- （AMEL-NIN-A18-CLASS）「幻影野槌 … アビリティ」
+- （AMEL-NIN-A18-SCOPE）「幻影野槌 … 範囲内にいる敵に対して魔法攻撃」
+- （AMEL-NIN-A18-RADIUS）「幻影野槌 … 5m」
+- （AMEL-NIN-LB01-POT）「星遁天誅 … 威力：12000」
+- （AMEL-NIN-LB01-EXEC）「対象のＨＰが50％以下の場合、戦闘不能状態にさせる」
+- （AMEL-NIN-LB01-GUARD）「防御の効果を無視」
+- （AMEL-NIN-LB01-ATYPE）「星遁天誅 … 物理攻撃」
+- （AMEL-NIN-LB01-CLASS）「星遁天誅 … リミットゲージ」
+- （AMEL-NIN-LB01-SCOPE）「星遁天誅 … 対象に急接近して物理攻撃」

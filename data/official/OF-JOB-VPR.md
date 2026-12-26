@@ -9,3 +9,135 @@
 ## 抜粋
 
 - （COM-LBB-VPR）「大空喰らう蛇 … 発動条件：「リミットゲージ」最大 / 蓄積時間：90秒」
+
+## PvPアクション抜粋（シミュレータ用）
+
+- （AMEL-VPR-A01-POT）「壱の牙【咬創】 … 威力：5000」
+- （AMEL-VPR-A01-ATYPE）「壱の牙【咬創】 … 物理攻撃」
+- （AMEL-VPR-A01-CLASS）「壱の牙【咬創】 … ウェポンスキル」
+- （AMEL-VPR-A01-SCOPE）「壱の牙【咬創】 … 対象に物理攻撃」
+- （AMEL-VPR-A02-POT）「弐の牙【猛襲】 … 威力：6000」
+- （AMEL-VPR-A02-ATYPE）「弐の牙【猛襲】 … 物理攻撃」
+- （AMEL-VPR-A02-CLASS）「弐の牙【猛襲】 … ウェポンスキル」
+- （AMEL-VPR-A02-SCOPE）「弐の牙【猛襲】 … 対象に物理攻撃」
+- （AMEL-VPR-A03-POT）「参の牙【咬撃】 … 威力：7000」
+- （AMEL-VPR-A03-ATYPE）「参の牙【咬撃】 … 物理攻撃」
+- （AMEL-VPR-A03-CLASS）「参の牙【咬撃】 … ウェポンスキル」
+- （AMEL-VPR-A03-SCOPE）「参の牙【咬撃】 … 対象に物理攻撃」
+- （AMEL-VPR-A04-POT）「壱の牙【切創】 … 威力：5000」
+- （AMEL-VPR-A04-ATYPE）「壱の牙【切創】 … 物理攻撃」
+- （AMEL-VPR-A04-CLASS）「壱の牙【切創】 … ウェポンスキル」
+- （AMEL-VPR-A04-SCOPE）「壱の牙【切創】 … 対象に物理攻撃」
+- （AMEL-VPR-A05-POT）「弐の牙【疾速】 … 威力：6000」
+- （AMEL-VPR-A05-ATYPE）「弐の牙【疾速】 … 物理攻撃」
+- （AMEL-VPR-A05-CLASS）「弐の牙【疾速】 … ウェポンスキル」
+- （AMEL-VPR-A05-SCOPE）「弐の牙【疾速】 … 対象に物理攻撃」
+- （AMEL-VPR-A06-POT）「参の牙【噛砕】 … 威力：7000」
+- （AMEL-VPR-A06-ATYPE）「参の牙【噛砕】 … 物理攻撃」
+- （AMEL-VPR-A06-CLASS）「参の牙【噛砕】 … ウェポンスキル」
+- （AMEL-VPR-A06-SCOPE）「参の牙【噛砕】 … 対象に物理攻撃」
+- （AMEL-VPR-A07-POT）「壱の蛇【血宴】 … 威力：10000」
+- （AMEL-VPR-A07-ATYPE）「壱の蛇【血宴】 … 物理攻撃」
+- （AMEL-VPR-A07-CLASS）「壱の蛇【血宴】 … ウェポンスキル」
+- （AMEL-VPR-A07-SCOPE）「壱の蛇【血宴】 … 対象に物理攻撃」
+- （AMEL-VPR-A08-POT）「飛蛇の尾 … 威力：8000」
+- （AMEL-VPR-A08-FALLOFF-POT）「飛蛇の尾 … 2体目以降の対象への威力は4000に減少」
+- （AMEL-VPR-A08-ATYPE）「飛蛇の尾 … 物理攻撃」
+- （AMEL-VPR-A08-CLASS）「飛蛇の尾 … ウェポンスキル」
+- （AMEL-VPR-A08-SCOPE）「飛蛇の尾 … 対象とその周囲の敵に範囲物理攻撃」
+- （AMEL-VPR-A08-RADIUS）「飛蛇の尾 … 5m」
+- （AMEL-VPR-A11-MIT）「50％軽減」
+- （AMEL-VPR-A11-BARRIER）「バリア量：回復力4000相当」
+- （AMEL-VPR-A13-POT）「祖霊の牙【壱】 … 威力：8000」
+- （AMEL-VPR-A13-ATYPE）「祖霊の牙【壱】 … 物理攻撃」
+- （AMEL-VPR-A13-CLASS）「祖霊の牙【壱】 … ウェポンスキル」
+- （AMEL-VPR-A13-SCOPE）「祖霊の牙【壱】 … 対象とその周囲の敵に範囲物理攻撃」
+- （AMEL-VPR-A13-RADIUS）「祖霊の牙【壱】 … 5m」
+- （AMEL-VPR-A14-POT）「祖霊の牙【弐】 … 威力：8000」
+- （AMEL-VPR-A14-ATYPE）「祖霊の牙【弐】 … 物理攻撃」
+- （AMEL-VPR-A14-CLASS）「祖霊の牙【弐】 … ウェポンスキル」
+- （AMEL-VPR-A14-SCOPE）「祖霊の牙【弐】 … 対象とその周囲の敵に範囲物理攻撃」
+- （AMEL-VPR-A14-RADIUS）「祖霊の牙【弐】 … 5m」
+- （AMEL-VPR-A15-POT）「祖霊の牙【参】 … 威力：8000」
+- （AMEL-VPR-A15-ATYPE）「祖霊の牙【参】 … 物理攻撃」
+- （AMEL-VPR-A15-CLASS）「祖霊の牙【参】 … ウェポンスキル」
+- （AMEL-VPR-A15-SCOPE）「祖霊の牙【参】 … 対象とその周囲の敵に範囲物理攻撃」
+- （AMEL-VPR-A15-RADIUS）「祖霊の牙【参】 … 5m」
+- （AMEL-VPR-A16-POT）「祖霊の牙【肆】 … 威力：8000」
+- （AMEL-VPR-A16-ATYPE）「祖霊の牙【肆】 … 物理攻撃」
+- （AMEL-VPR-A16-CLASS）「祖霊の牙【肆】 … ウェポンスキル」
+- （AMEL-VPR-A16-SCOPE）「祖霊の牙【肆】 … 対象とその周囲の敵に範囲物理攻撃」
+- （AMEL-VPR-A16-RADIUS）「祖霊の牙【肆】 … 5m」
+- （AMEL-VPR-A17-POT）「弐の蛇【血宴】 … 威力：10000」
+- （AMEL-VPR-A17-ATYPE）「弐の蛇【血宴】 … 物理攻撃」
+- （AMEL-VPR-A17-CLASS）「弐の蛇【血宴】 … ウェポンスキル」
+- （AMEL-VPR-A17-SCOPE）「弐の蛇【血宴】 … 対象に物理攻撃」
+- （AMEL-VPR-A18-POT）「祖霊の大蛇牙 … 威力：12000」
+- （AMEL-VPR-A18-ATYPE）「祖霊の大蛇牙 … 物理攻撃」
+- （AMEL-VPR-A18-CLASS）「祖霊の大蛇牙 … ウェポンスキル」
+- （AMEL-VPR-A18-SCOPE）「祖霊の大蛇牙 … 対象とその周囲の敵に範囲物理攻撃」
+- （AMEL-VPR-A18-RADIUS）「祖霊の大蛇牙 … 5m」
+- （AMEL-VPR-A19-POT）「蛇尾撃 … 威力：4000」
+- （AMEL-VPR-A19-GUARD）「防御の効果を無視」
+- （AMEL-VPR-A19-ATYPE）「蛇尾撃 … 物理攻撃」
+- （AMEL-VPR-A19-CLASS）「蛇尾撃 … アビリティ」
+- （AMEL-VPR-A19-SCOPE）「蛇尾撃 … 対象に物理攻撃」
+- （AMEL-VPR-A20-POT）「双牙連撃 … 威力：4000」
+- （AMEL-VPR-A20-GUARD）「防御の効果を無視」
+- （AMEL-VPR-A20-ATYPE）「双牙連撃 … 物理攻撃」
+- （AMEL-VPR-A20-CLASS）「双牙連撃 … アビリティ」
+- （AMEL-VPR-A20-SCOPE）「双牙連撃 … 対象に物理攻撃」
+- （AMEL-VPR-A21-POT）「双牙乱撃 … 威力：4000」
+- （AMEL-VPR-A21-GUARD）「防御の効果を無視」
+- （AMEL-VPR-A21-ATYPE）「双牙乱撃 … 物理攻撃」
+- （AMEL-VPR-A21-CLASS）「双牙乱撃 … アビリティ」
+- （AMEL-VPR-A21-SCOPE）「双牙乱撃 … 対象に物理攻撃」
+- （AMEL-VPR-A22-POT）「飛蛇連尾撃 … 威力：4000」
+- （AMEL-VPR-A22-GUARD）「防御の効果を無視」
+- （AMEL-VPR-A22-ATYPE）「飛蛇連尾撃 … 物理攻撃」
+- （AMEL-VPR-A22-CLASS）「飛蛇連尾撃 … アビリティ」
+- （AMEL-VPR-A22-SCOPE）「飛蛇連尾撃 … 対象とその周囲の敵に物理攻撃」
+- （AMEL-VPR-A22-RADIUS）「飛蛇連尾撃 … 5m」
+- （AMEL-VPR-A23-POT）「飛蛇乱尾撃 … 威力：4000」
+- （AMEL-VPR-A23-GUARD）「防御の効果を無視」
+- （AMEL-VPR-A23-ATYPE）「飛蛇乱尾撃 … 物理攻撃」
+- （AMEL-VPR-A23-CLASS）「飛蛇乱尾撃 … アビリティ」
+- （AMEL-VPR-A23-SCOPE）「飛蛇乱尾撃 … 対象とその周囲の敵に物理攻撃」
+- （AMEL-VPR-A23-RADIUS）「飛蛇乱尾撃 … 5m」
+- （AMEL-VPR-A24-POT）「祖霊の蛇【壱】 … 威力：4000」
+- （AMEL-VPR-A24-GUARD）「防御の効果を無視」
+- （AMEL-VPR-A24-ATYPE）「祖霊の蛇【壱】 … 物理攻撃」
+- （AMEL-VPR-A24-CLASS）「祖霊の蛇【壱】 … アビリティ」
+- （AMEL-VPR-A24-SCOPE）「祖霊の蛇【壱】 … 対象とその周囲の敵に物理攻撃」
+- （AMEL-VPR-A24-RADIUS）「祖霊の蛇【壱】 … 5m」
+- （AMEL-VPR-A25-POT）「祖霊の蛇【弐】 … 威力：4000」
+- （AMEL-VPR-A25-GUARD）「防御の効果を無視」
+- （AMEL-VPR-A25-ATYPE）「祖霊の蛇【弐】 … 物理攻撃」
+- （AMEL-VPR-A25-CLASS）「祖霊の蛇【弐】 … アビリティ」
+- （AMEL-VPR-A25-SCOPE）「祖霊の蛇【弐】 … 対象とその周囲の敵に物理攻撃」
+- （AMEL-VPR-A25-RADIUS）「祖霊の蛇【弐】 … 5m」
+- （AMEL-VPR-A26-POT）「祖霊の蛇【参】 … 威力：4000」
+- （AMEL-VPR-A26-GUARD）「防御の効果を無視」
+- （AMEL-VPR-A26-ATYPE）「祖霊の蛇【参】 … 物理攻撃」
+- （AMEL-VPR-A26-CLASS）「祖霊の蛇【参】 … アビリティ」
+- （AMEL-VPR-A26-SCOPE）「祖霊の蛇【参】 … 対象とその周囲の敵に物理攻撃」
+- （AMEL-VPR-A26-RADIUS）「祖霊の蛇【参】 … 5m」
+- （AMEL-VPR-A27-POT）「祖霊の蛇【肆】 … 威力：4000」
+- （AMEL-VPR-A27-GUARD）「防御の効果を無視」
+- （AMEL-VPR-A27-ATYPE）「祖霊の蛇【肆】 … 物理攻撃」
+- （AMEL-VPR-A27-CLASS）「祖霊の蛇【肆】 … アビリティ」
+- （AMEL-VPR-A27-SCOPE）「祖霊の蛇【肆】 … 対象とその周囲の敵に物理攻撃」
+- （AMEL-VPR-A27-RADIUS）「祖霊の蛇【肆】 … 5m」
+- （AMEL-VPR-A28-POT）「蛇鱗撃 … 威力：12000」
+- （AMEL-VPR-A28-BLOOD-MULT）「蛇鱗撃 … 6m以内の敵への威力が1.5倍になる」
+- （AMEL-VPR-A28-ATYPE）「蛇鱗撃 … 物理攻撃」
+- （AMEL-VPR-A28-CLASS）「蛇鱗撃 … アビリティ」
+- （AMEL-VPR-A28-SCOPE）「蛇鱗撃 … 範囲物理攻撃」
+- （AMEL-VPR-A28-RADIUS）「蛇鱗撃 … 効果範囲が15mに延長され」
+- （AMEL-VPR-A28-INNER-RADIUS）「蛇鱗撃 … 6m以内の敵への威力が1.5倍になる」
+- （AMEL-VPR-LB01-POT）「大空喰らう蛇 … 威力：15000」
+- （AMEL-VPR-LB01-DMGUP）「25％上昇」
+- （AMEL-VPR-LB01-ATYPE）「大空喰らう蛇 … 物理攻撃」
+- （AMEL-VPR-LB01-CLASS）「大空喰らう蛇 … リミットゲージ」
+- （AMEL-VPR-LB01-SCOPE）「大空喰らう蛇 … 対象とその周囲の敵に範囲物理攻撃」
+- （AMEL-VPR-LB01-RADIUS）「大空喰らう蛇 … 5m」

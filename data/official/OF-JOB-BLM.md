@@ -9,3 +9,99 @@
 ## 抜粋
 
 - （COM-LBB-BLM）「ソウルレゾナンス … 発動条件：「リミットゲージ」最大 / 蓄積時間：60秒」
+
+## PvPアクション抜粋（シミュレータ用）
+
+- （ACST-BLM-A01-POT）「ファイア … 威力：6750」
+- （ACST-BLM-A01-ATYPE）「ファイア … 魔法攻撃」
+- （ACST-BLM-A01-CLASS）「ファイア … 魔法」
+- （ACST-BLM-A01-SCOPE）「ファイア … 対象に魔法攻撃」
+- （ACST-BLM-A02-POT）「ブリザド … 威力：4500」
+- （ACST-BLM-A02-ATYPE）「ブリザド … 魔法攻撃」
+- （ACST-BLM-A02-CLASS）「ブリザド … 魔法」
+- （ACST-BLM-A02-SCOPE）「ブリザド … 対象に魔法攻撃」
+- （ACST-BLM-A03-POT）「バースト … 威力：15000」
+- （ACST-BLM-A03-BARRIER）「バリア量：回復力15000相当」
+- （ACST-BLM-A03-ATYPE）「バースト … 魔法攻撃」
+- （ACST-BLM-A03-CLASS）「バースト … 魔法」
+- （ACST-BLM-A03-SCOPE）「バースト … 自身の周囲の敵に範囲魔法攻撃」
+- （ACST-BLM-A03-RADIUS）「バースト … 6m」
+- （ACST-BLM-A04-POT）「パラドックス … 威力：9000」
+- （ACST-BLM-A04-ATYPE）「パラドックス … 魔法攻撃」
+- （ACST-BLM-A04-CLASS）「パラドックス … 魔法」
+- （ACST-BLM-A04-SCOPE）「パラドックス … 対象に魔法攻撃」
+- （ACST-BLM-A05-POT）「ゼノグロシー … 威力：12000」
+- （ACST-BLM-A05-LOWHP-POT）「ゼノグロシー … 威力が8000に低下」
+- （ACST-BLM-A05-ATYPE）「ゼノグロシー … 魔法攻撃」
+- （ACST-BLM-A05-CLASS）「ゼノグロシー … 魔法」
+- （ACST-BLM-A05-SCOPE）「ゼノグロシー … 対象に魔法攻撃」
+- （ACST-BLM-A06-DMGDOWN）「33％減少」
+- （ACST-BLM-A09-POT）「ファイガ … 威力：9000」
+- （ACST-BLM-A09-ATYPE）「ファイガ … 魔法攻撃」
+- （ACST-BLM-A09-CLASS）「ファイガ … 魔法」
+- （ACST-BLM-A09-SCOPE）「ファイガ … 対象に魔法攻撃」
+- （ACST-BLM-A10-POT）「ファイジャ … 威力：11250」
+- （ACST-BLM-A10-ATYPE）「ファイジャ … 魔法攻撃」
+- （ACST-BLM-A10-CLASS）「ファイジャ … 魔法」
+- （ACST-BLM-A10-SCOPE）「ファイジャ … 対象に魔法攻撃」
+- （ACST-BLM-A11-POT）「ハイファイラ … 威力：13500」
+- （ACST-BLM-A11-FALLOFF-POT）「ハイファイラ … 2体目以降の対象への威力は9000に減少」
+- （ACST-BLM-A11-ATYPE）「ハイファイラ … 魔法攻撃」
+- （ACST-BLM-A11-CLASS）「ハイファイラ … 魔法」
+- （ACST-BLM-A11-SCOPE）「ハイファイラ … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-BLM-A11-RADIUS）「ハイファイラ … 5m」
+- （ACST-BLM-A12-POT）「フレア … 威力：15000」
+- （ACST-BLM-A12-ATYPE）「フレア … 魔法攻撃」
+- （ACST-BLM-A12-CLASS）「フレア … 魔法」
+- （ACST-BLM-A12-SCOPE）「フレア … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-BLM-A12-RADIUS）「フレア … 5m」
+- （ACST-BLM-A13-POT）「ブリザガ … 威力：6000」
+- （ACST-BLM-A13-ATYPE）「ブリザガ … 魔法攻撃」
+- （ACST-BLM-A13-CLASS）「ブリザガ … 魔法」
+- （ACST-BLM-A13-SCOPE）「ブリザガ … 対象に魔法攻撃」
+- （ACST-BLM-A14-POT）「ブリザジャ … 威力：7500」
+- （ACST-BLM-A14-ATYPE）「ブリザジャ … 魔法攻撃」
+- （ACST-BLM-A14-CLASS）「ブリザジャ … 魔法」
+- （ACST-BLM-A14-SCOPE）「ブリザジャ … 対象に魔法攻撃」
+- （ACST-BLM-A15-POT）「ハイブリザラ … 威力：9000」
+- （ACST-BLM-A15-FALLOFF-POT）「ハイブリザラ … 2体目以降の対象への威力は6000に減少」
+- （ACST-BLM-A15-ATYPE）「ハイブリザラ … 魔法攻撃」
+- （ACST-BLM-A15-CLASS）「ハイブリザラ … 魔法」
+- （ACST-BLM-A15-SCOPE）「ハイブリザラ … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-BLM-A15-RADIUS）「ハイブリザラ … 5m」
+- （ACST-BLM-A16-POT）「フリーズ … 威力：10000」
+- （ACST-BLM-A16-ATYPE）「フリーズ … 魔法攻撃」
+- （ACST-BLM-A16-CLASS）「フリーズ … 魔法」
+- （ACST-BLM-A16-SCOPE）「フリーズ … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-BLM-A16-RADIUS）「フリーズ … 5m」
+- （ACST-BLM-A17-POT）「リース・オブ・ファイア … 威力：4500」
+- （ACST-BLM-A17-GUARD）「防御の効果を無視」
+- （ACST-BLM-A17-CLASS）「リース・オブ・ファイア … アビリティ」
+- （ACST-BLM-A17-SCOPE）「リース・オブ・ファイア … 対象とその周囲5m以内の敵に対して追加ダメージ」
+- （ACST-BLM-A17-RADIUS）「リース・オブ・ファイア … 対象とその周囲5m以内の敵に対して追加ダメージ」
+- （ACST-BLM-A18-POT）「リース・オブ・アイス … 威力：3000」
+- （ACST-BLM-A18-MIT）「20％軽減」
+- （ACST-BLM-A18-CLASS）「リース・オブ・アイス … アビリティ」
+- （ACST-BLM-A18-SCOPE）「リース・オブ・アイス … 自身が攻撃を受けた場合に反撃ダメージを与える」
+- （ACST-BLM-A19-POT）「フレアスター … 威力：20000」
+- （ACST-BLM-A19-DOT-POT）「フレアスター … 威力：5000」
+- （ACST-BLM-A19-ATYPE）「フレアスター … 魔法攻撃」
+- （ACST-BLM-A19-CLASS）「フレアスター … 魔法」
+- （ACST-BLM-A19-SCOPE）「フレアスター … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-BLM-A19-RADIUS）「フレアスター … 5m」
+- （ACST-BLM-A20-POT）「グレイシャルスター … 威力：20000」
+- （ACST-BLM-A20-ATYPE）「グレイシャルスター … 魔法攻撃」
+- （ACST-BLM-A20-CLASS）「グレイシャルスター … 魔法」
+- （ACST-BLM-A20-SCOPE）「グレイシャルスター … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-BLM-A20-RADIUS）「グレイシャルスター … 5m」
+- （SIM-ROLE-COMET-POT）「コメット … 威力：20000」
+- （SIM-ROLE-COMET-ATYPE）「コメット … 魔法攻撃」
+- （SIM-ROLE-COMET-CLASS）「コメット … 魔法」
+- （SIM-ROLE-COMET-SCOPE）「コメット … 指定した地面の周囲に魔法攻撃」
+- （SIM-ROLE-COMET-RADIUS）「コメット … 10m」
+- （SIM-ROLE-PHANTOMDART-POT）「ファントムダート … 威力：4000」
+- （SIM-ROLE-PHANTOMDART-VULN）「対象が受けるダメージを25％」
+- （SIM-ROLE-PHANTOMDART-ATYPE）「ファントムダート … 魔法攻撃」
+- （SIM-ROLE-PHANTOMDART-CLASS）「ファントムダート … アビリティ」
+- （SIM-ROLE-PHANTOMDART-SCOPE）「ファントムダート … 対象に魔法攻撃」
+- （SIM-ROLE-DULLWEAPON-DMGDOWN）「与ダメージと回復効果を33％減少」

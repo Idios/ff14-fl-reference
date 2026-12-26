@@ -10,3 +10,77 @@
 
 - （COM-LBB-SMN-BAHAMUT）「サモン・バハムート … 発動条件：「リミットゲージ」最大 / 蓄積時間：90秒」
 - （COM-LBB-SMN-PHOENIX）「サモン・フェニックス … 発動条件：「リミットゲージ」最大 / 蓄積時間：90秒」
+
+## PvPアクション抜粋（シミュレータ用）
+
+- （ACST-SMN-A01-POT）「ルインガ … 威力：6000」
+- （ACST-SMN-A01-ATYPE）「ルインガ … 魔法攻撃」
+- （ACST-SMN-A01-CLASS）「ルインガ … 魔法」
+- （ACST-SMN-A01-SCOPE）「ルインガ … 対象に魔法攻撃」
+- （ACST-SMN-A02-POT）「マウンテンバスター … 威力：12000」
+- （ACST-SMN-A02-MIT）「15％軽減」
+- （ACST-SMN-A02-ATYPE）「マウンテンバスター … 魔法攻撃」
+- （ACST-SMN-A02-CLASS）「マウンテンバスター … 魔法」
+- （ACST-SMN-A02-SCOPE）「マウンテンバスター … 前方扇範囲魔法攻撃」
+- （ACST-SMN-A02-RADIUS）「マウンテンバスター … 8m」
+- （ACST-SMN-A03-POT）「スリップストリーム … 威力：9000」
+- （ACST-SMN-A03-DOT-POT）「スリップストリーム … 威力：4500」
+- （ACST-SMN-A03-ATYPE）「スリップストリーム … 魔法攻撃」
+- （ACST-SMN-A03-CLASS）「スリップストリーム … 魔法」
+- （ACST-SMN-A03-SCOPE）「スリップストリーム … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-SMN-A03-RADIUS）「スリップストリーム … 10m」
+- （ACST-SMN-A04-POT）「クリムゾンサイクロン … 威力：6000」
+- （ACST-SMN-A04-ATYPE）「クリムゾンサイクロン … 魔法攻撃」
+- （ACST-SMN-A04-CLASS）「クリムゾンサイクロン … アビリティ」
+- （ACST-SMN-A04-SCOPE）「クリムゾンサイクロン … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-SMN-A04-RADIUS）「クリムゾンサイクロン … 5m」
+- （ACST-SMN-A05-POT）「ミアズマノヴァ … 威力：5000」
+- （ACST-SMN-A05-ATYPE）「ミアズマノヴァ … 魔法攻撃」
+- （ACST-SMN-A05-CLASS）「ミアズマノヴァ … アビリティ」
+- （ACST-SMN-A05-SCOPE）「ミアズマノヴァ … 対象に魔法攻撃」
+- （ACST-SMN-A06-MIT）「25％軽減」
+- （ACST-SMN-A06-BARRIER）「バリア量：回復力12000相当」
+- （ACST-SMN-A07-POT）「ルインジャ … 威力：8000」
+- （ACST-SMN-A07-ATYPE）「ルインジャ … 魔法攻撃」
+- （ACST-SMN-A07-CLASS）「ルインジャ … 魔法」
+- （ACST-SMN-A07-SCOPE）「ルインジャ … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-SMN-A07-RADIUS）「ルインジャ … 5m」
+- （ACST-SMN-A08-POT）「アストラルインパルス … 威力：8000」
+- （ACST-SMN-A08-ATYPE）「アストラルインパルス … 魔法攻撃」
+- （ACST-SMN-A08-CLASS）「アストラルインパルス … 魔法」
+- （ACST-SMN-A08-SCOPE）「アストラルインパルス … 対象に魔法攻撃」
+- （ACST-SMN-A09-POT）「霊泉の炎 … 威力：6000」
+- （ACST-SMN-A09-ATYPE）「霊泉の炎 … 魔法攻撃」
+- （ACST-SMN-A09-CLASS）「霊泉の炎 … 魔法」
+- （ACST-SMN-A09-SCOPE）「霊泉の炎 … 対象に魔法攻撃」
+- （ACST-SMN-A10-POT）「クリムゾンストライク … 威力：12000」
+- （ACST-SMN-A10-FALLOFF-POT）「クリムゾンストライク … 2体目以降の対象への威力は8000に減少」
+- （ACST-SMN-A10-ATYPE）「クリムゾンストライク … 魔法攻撃」
+- （ACST-SMN-A10-CLASS）「クリムゾンストライク … 魔法」
+- （ACST-SMN-A10-SCOPE）「クリムゾンストライク … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-SMN-A10-RADIUS）「クリムゾンストライク … 5m」
+- （ACST-SMN-A11-POT）「デスフレア … 威力：10000」
+- （ACST-SMN-A11-ATYPE）「デスフレア … 魔法攻撃」
+- （ACST-SMN-A11-CLASS）「デスフレア … アビリティ」
+- （ACST-SMN-A11-SCOPE）「デスフレア … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-SMN-A11-RADIUS）「デスフレア … 5m」
+- （ACST-SMN-A12-POT）「煉獄の炎 … 威力：7500」
+- （ACST-SMN-A12-DMGDOWN）「50％減少」
+- （ACST-SMN-A12-ATYPE）「煉獄の炎 … 魔法攻撃」
+- （ACST-SMN-A12-CLASS）「煉獄の炎 … アビリティ」
+- （ACST-SMN-A12-SCOPE）「煉獄の炎 … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-SMN-A12-RADIUS）「煉獄の炎 … 5m」
+- （ACST-SMN-A13-POT）「ウィルムウェーブ … 威力：8000」
+- （ACST-SMN-A13-ATYPE）「ウィルムウェーブ … 魔法攻撃」
+- （ACST-SMN-A13-CLASS）「ウィルムウェーブ … 魔法」
+- （ACST-SMN-A13-SCOPE）「ウィルムウェーブ … 対象に魔法攻撃」
+- （ACST-SMN-A14-POT）「火焔 … 威力：4000」
+- （ACST-SMN-A14-DOT-POT）「火焔 … 威力：4000」
+- （ACST-SMN-A14-ATYPE）「火焔 … 魔法攻撃」
+- （ACST-SMN-A14-CLASS）「火焔 … 魔法」
+- （ACST-SMN-A14-SCOPE）「火焔 … 対象に魔法攻撃」
+- （ACST-SMN-LB02-POT）「メガフレア … 威力：20000」
+- （ACST-SMN-LB02-ATYPE）「メガフレア … 魔法攻撃」
+- （ACST-SMN-LB02-CLASS）「メガフレア … リミットゲージ」
+- （ACST-SMN-LB02-SCOPE）「メガフレア … 周囲の敵に範囲魔法攻撃」
+- （ACST-SMN-LB02-RADIUS）「メガフレア … 15m」

@@ -9,3 +9,76 @@
 ## 抜粋
 
 - （COM-LBB-RDM）「サザンクロス … 発動条件：「リミットゲージ」最大 / 蓄積時間：90秒」
+
+## PvPアクション抜粋（シミュレータ用）
+
+- （ACST-RDM-A01-POT）「ジョルガ … 威力：6000」
+- （ACST-RDM-A01-ATYPE）「ジョルガ … 魔法攻撃」
+- （ACST-RDM-A01-CLASS）「ジョルガ … 魔法」
+- （ACST-RDM-A01-SCOPE）「ジョルガ … 対象に魔法攻撃」
+- （ACST-RDM-A02-POT）「エンリポスト … 威力：5000」
+- （ACST-RDM-A02-GUARD）「防御の効果を無視」
+- （ACST-RDM-A02-BARRIER）「バリア量：回復力4000相当」
+- （ACST-RDM-A02-ATYPE）「エンリポスト … 魔法攻撃」
+- （ACST-RDM-A02-CLASS）「エンリポスト … ウェポンスキル」
+- （ACST-RDM-A02-SCOPE）「エンリポスト … 対象に魔法攻撃」
+- （ACST-RDM-A03-POT）「レゾリューション … 威力：8000」
+- （ACST-RDM-A03-ATYPE）「レゾリューション … 魔法攻撃」
+- （ACST-RDM-A03-CLASS）「レゾリューション … 魔法」
+- （ACST-RDM-A03-SCOPE）「レゾリューション … 前方直線範囲魔法攻撃」
+- （ACST-RDM-A03-RADIUS）「レゾリューション … 25m」
+- （ACST-RDM-A04-DMGUP）「与ダメージを8％」
+- （ACST-RDM-A04-MIT）「8％軽減」
+- （ACST-RDM-A05-POT）「コル・ア・コル … 威力：3000」
+- （ACST-RDM-A05-DMGUP）「15％上昇」
+- （ACST-RDM-A05-MIT）「15％軽減」
+- （ACST-RDM-A05-ATYPE）「コル・ア・コル … 物理攻撃」
+- （ACST-RDM-A05-CLASS）「コル・ア・コル … アビリティ」
+- （ACST-RDM-A05-SCOPE）「コル・ア・コル … 対象に急接近して物理攻撃」
+- （ACST-RDM-A06-POT）「デプラスマン … 威力：3000」
+- （ACST-RDM-A06-DMGUP）「デプラスマン … 次に実行する魔法のダメージと回復効果を15％上昇」
+- （ACST-RDM-A06-ATYPE）「デプラスマン … 物理攻撃」
+- （ACST-RDM-A06-CLASS）「デプラスマン … アビリティ」
+- （ACST-RDM-A06-SCOPE）「デプラスマン … 対象に物理攻撃」
+- （ACST-RDM-A07-MIT）「50％軽減」
+- （ACST-RDM-A07-BARRIER）「バリア量：回復力4000相当」
+- （ACST-RDM-A08-POT）「ノーブルインパクト … 威力：6000」
+- （ACST-RDM-A08-FALLOFF-POT）「ノーブルインパクト … 2体目以降の対象への威力は4000に減少」
+- （ACST-RDM-A08-ATYPE）「ノーブルインパクト … 魔法攻撃」
+- （ACST-RDM-A08-CLASS）「ノーブルインパクト … 魔法」
+- （ACST-RDM-A08-SCOPE）「ノーブルインパクト … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-RDM-A08-RADIUS）「ノーブルインパクト … 5m」
+- （ACST-RDM-A09-POT）「エンツヴェルクハウ … 威力：6000」
+- （ACST-RDM-A09-GUARD）「防御の効果を無視」
+- （ACST-RDM-A09-BARRIER）「バリア量：回復力4000相当」
+- （ACST-RDM-A09-ATYPE）「エンツヴェルクハウ … 魔法攻撃」
+- （ACST-RDM-A09-CLASS）「エンツヴェルクハウ … ウェポンスキル」
+- （ACST-RDM-A09-SCOPE）「エンツヴェルクハウ … 対象に魔法攻撃」
+- （ACST-RDM-A10-POT）「エンルドゥブルマン … 威力：7000」
+- （ACST-RDM-A10-GUARD）「防御の効果を無視」
+- （ACST-RDM-A10-BARRIER）「バリア量：回復力4000相当」
+- （ACST-RDM-A10-ATYPE）「エンルドゥブルマン … 魔法攻撃」
+- （ACST-RDM-A10-CLASS）「エンルドゥブルマン … ウェポンスキル」
+- （ACST-RDM-A10-SCOPE）「エンルドゥブルマン … 対象に魔法攻撃」
+- （ACST-RDM-A11-POT）「スコーチ … 威力：8000」
+- （ACST-RDM-A11-DOT-POT）「スコーチ … 威力：4000」
+- （ACST-RDM-A11-ATYPE）「スコーチ … 魔法攻撃」
+- （ACST-RDM-A11-CLASS）「スコーチ … 魔法」
+- （ACST-RDM-A11-SCOPE）「スコーチ … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-RDM-A11-RADIUS）「スコーチ … 5m」
+- （ACST-RDM-A12-POT）「プリフルジェンス … 威力：10000」
+- （ACST-RDM-A12-ATYPE）「プリフルジェンス … 魔法攻撃」
+- （ACST-RDM-A12-CLASS）「プリフルジェンス … 魔法」
+- （ACST-RDM-A12-SCOPE）「プリフルジェンス … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-RDM-A12-RADIUS）「プリフルジェンス … 5m」
+- （ACST-RDM-A13-POT）「ブライヤー・クロゼ … 威力：4000」
+- （ACST-RDM-A13-ATYPE）「ブライヤー・クロゼ … 魔法攻撃」
+- （ACST-RDM-A13-CLASS）「ブライヤー・クロゼ … アビリティ」
+- （ACST-RDM-A13-SCOPE）「ブライヤー・クロゼ … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-RDM-A13-RADIUS）「ブライヤー・クロゼ … 5m」
+- （ACST-RDM-LB01-POT）「サザンクロス … 威力：12000」
+- （ACST-RDM-LB01-CROSS-MULT）「サザンクロス … 直線が重なる地点にいる対象には2回分の効果を与える」
+- （ACST-RDM-LB01-ATYPE）「サザンクロス … 魔法ダメージ」
+- （ACST-RDM-LB01-CLASS）「サザンクロス … リミットゲージ」
+- （ACST-RDM-LB01-SCOPE）「サザンクロス … 十字範囲内にいる」
+- （ACST-RDM-LB01-RADIUS）「サザンクロス … 15m」

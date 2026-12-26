@@ -9,3 +9,73 @@
 ## 抜粋
 
 - （COM-LBB-RPR）「レムール・テネブレー … 発動条件：「リミットゲージ」最大 / 蓄積時間：60秒」
+
+## PvPアクション抜粋（シミュレータ用）
+
+- （AMEL-RPR-A01-POT）「スライス … 威力：5000」
+- （AMEL-RPR-A01-ATYPE）「スライス … 物理攻撃」
+- （AMEL-RPR-A01-CLASS）「スライス … ウェポンスキル」
+- （AMEL-RPR-A01-SCOPE）「スライス … 対象に物理攻撃」
+- （AMEL-RPR-A02-POT）「ワクシングスライス … 威力：6000」
+- （AMEL-RPR-A02-ATYPE）「ワクシングスライス … 物理攻撃」
+- （AMEL-RPR-A02-CLASS）「ワクシングスライス … ウェポンスキル」
+- （AMEL-RPR-A02-SCOPE）「ワクシングスライス … 対象に物理攻撃」
+- （AMEL-RPR-A03-POT）「インファナルスライス … 威力：7000」
+- （AMEL-RPR-A03-ATYPE）「インファナルスライス … 物理攻撃」
+- （AMEL-RPR-A03-CLASS）「インファナルスライス … ウェポンスキル」
+- （AMEL-RPR-A03-SCOPE）「インファナルスライス … 対象に物理攻撃」
+- （AMEL-RPR-A04-POT-MIN）「ハーベストムーン … 威力：8000～12000」
+- （AMEL-RPR-A04-POT-MAX）「ハーベストムーン … 威力：8000～12000」
+- （AMEL-RPR-A04-ATYPE）「ハーベストムーン … 魔法攻撃」
+- （AMEL-RPR-A04-CLASS）「ハーベストムーン … 魔法」
+- （AMEL-RPR-A04-SCOPE）「ハーベストムーン … 対象とその周囲の敵に範囲魔法攻撃」
+- （AMEL-RPR-A04-RADIUS）「ハーベストムーン … 5m」
+- （AMEL-RPR-A05-POT-MIN）「プレンティフルハーベスト … 威力：8000～24000」
+- （AMEL-RPR-A05-POT-MAX）「プレンティフルハーベスト … 威力：8000～24000」
+- （AMEL-RPR-A05-ATYPE）「プレンティフルハーベスト … 物理攻撃」
+- （AMEL-RPR-A05-CLASS）「プレンティフルハーベスト … ウェポンスキル」
+- （AMEL-RPR-A05-SCOPE）「プレンティフルハーベスト … 前方直線範囲物理攻撃」
+- （AMEL-RPR-A05-RADIUS）「プレンティフルハーベスト … 15m」
+- （AMEL-RPR-A06-POT）「シーフスウェーズ … 威力：4000」
+- （AMEL-RPR-A06-ATYPE）「シーフスウェーズ … 物理攻撃」
+- （AMEL-RPR-A06-CLASS）「シーフスウェーズ … アビリティ」
+- （AMEL-RPR-A06-SCOPE）「シーフスウェーズ … 前方扇範囲物理攻撃」
+- （AMEL-RPR-A06-RADIUS）「シーフスウェーズ … 8m」
+- （AMEL-RPR-A07-POT）「デスワラント … 威力：2000」
+- （AMEL-RPR-A07-COMPILE-PCT）「デスワラント … 蓄積されたダメージの50％分」
+- （AMEL-RPR-A07-CLASS）「デスワラント … アビリティ」
+- （AMEL-RPR-A07-SCOPE）「デスワラント … 対象に「デスワラント」を付与」
+- （AMEL-RPR-A09-BARRIER）「バリア量：回復力12000相当」
+- （AMEL-RPR-A10-POT）「エクスギロティン … 威力：8000」
+- （AMEL-RPR-A10-ATYPE）「エクスギロティン … 物理攻撃」
+- （AMEL-RPR-A10-CLASS）「エクスギロティン … ウェポンスキル」
+- （AMEL-RPR-A10-SCOPE）「エクスギロティン … 前方扇範囲物理攻撃」
+- （AMEL-RPR-A10-RADIUS）「エクスギロティン … 8m」
+- （AMEL-RPR-A11-POT）「ヴォイドリーパー … 威力：12000」
+- （AMEL-RPR-A11-ATYPE）「ヴォイドリーパー … 物理攻撃」
+- （AMEL-RPR-A11-CLASS）「ヴォイドリーパー … ウェポンスキル」
+- （AMEL-RPR-A11-SCOPE）「ヴォイドリーパー … 対象に物理攻撃」
+- （AMEL-RPR-A12-POT）「クロスリーパー … 威力：12000」
+- （AMEL-RPR-A12-ATYPE）「クロスリーパー … 物理攻撃」
+- （AMEL-RPR-A12-CLASS）「クロスリーパー … ウェポンスキル」
+- （AMEL-RPR-A12-SCOPE）「クロスリーパー … 対象に物理攻撃」
+- （AMEL-RPR-A13-POT）「レムールサイズ … 威力：6000」
+- （AMEL-RPR-A13-ATYPE）「レムールサイズ … 物理攻撃」
+- （AMEL-RPR-A13-CLASS）「レムールサイズ … アビリティ」
+- （AMEL-RPR-A13-SCOPE）「レムールサイズ … 前方扇範囲物理攻撃」
+- （AMEL-RPR-A13-RADIUS）「レムールサイズ … 8m」
+- （AMEL-RPR-A14-POT）「フェイトシール … 威力：2000」
+- （AMEL-RPR-A14-COMPILE-PCT）「フェイトシール … 蓄積されたダメージの50％分」
+- （AMEL-RPR-A14-CLASS）「フェイトシール … アビリティ」
+- （AMEL-RPR-A14-SCOPE）「フェイトシール … 敵に付与した「デスワラント」」
+- （AMEL-RPR-A16-POT）「コムニオ … 威力：16000」
+- （AMEL-RPR-A16-ATYPE）「コムニオ … 魔法攻撃」
+- （AMEL-RPR-A16-CLASS）「コムニオ … 魔法」
+- （AMEL-RPR-A16-SCOPE）「コムニオ … 対象とその周囲の敵に範囲魔法攻撃」
+- （AMEL-RPR-A16-RADIUS）「コムニオ … 5m」
+- （AMEL-RPR-A17-POT）「ペルフェクティオ … 威力：12000」
+- （AMEL-RPR-A17-EXEC）「対象のＨＰが25％以下の場合、戦闘不能状態にさせる」
+- （AMEL-RPR-A17-ATYPE）「ペルフェクティオ … 物理攻撃」
+- （AMEL-RPR-A17-CLASS）「ペルフェクティオ … ウェポンスキル」
+- （AMEL-RPR-A17-SCOPE）「ペルフェクティオ … 対象とその周囲の敵に範囲物理攻撃」
+- （AMEL-RPR-A17-RADIUS）「ペルフェクティオ … 5m」

@@ -9,3 +9,81 @@
 ## 抜粋
 
 - （COM-LBB-SAM）「斬鉄剣 … 発動条件：「リミットゲージ」最大 / 蓄積時間：120秒」
+
+## PvPアクション抜粋（シミュレータ用）
+
+- （AMEL-SAM-A01-POT）「雪風 … 威力：6000」
+- （AMEL-SAM-A01-ATYPE）「雪風 … 物理攻撃」
+- （AMEL-SAM-A01-CLASS）「雪風 … ウェポンスキル」
+- （AMEL-SAM-A01-SCOPE）「雪風 … 対象に物理攻撃」
+- （AMEL-SAM-A02-POT）「月光 … 威力：6000」
+- （AMEL-SAM-A02-ATYPE）「月光 … 物理攻撃」
+- （AMEL-SAM-A02-CLASS）「月光 … ウェポンスキル」
+- （AMEL-SAM-A02-SCOPE）「月光 … 対象に物理攻撃」
+- （AMEL-SAM-A03-POT）「花車 … 威力：6000」
+- （AMEL-SAM-A03-ATYPE）「花車 … 物理攻撃」
+- （AMEL-SAM-A03-CLASS）「花車 … ウェポンスキル」
+- （AMEL-SAM-A03-SCOPE）「花車 … 対象に物理攻撃」
+- （AMEL-SAM-A04-POT）「奥義波切 … 威力：12000」
+- （AMEL-SAM-A04-BARRIER）「バリア量：回復力8000相当」
+- （AMEL-SAM-A04-FALLOFF-POT）「奥義波切 … 対象が2体以上の場合は、威力が8000に減少」
+- （AMEL-SAM-A04-ATYPE）「奥義波切 … 物理攻撃」
+- （AMEL-SAM-A04-CLASS）「奥義波切 … ウェポンスキル」
+- （AMEL-SAM-A04-SCOPE）「奥義波切 … 前方扇範囲物理攻撃」
+- （AMEL-SAM-A04-RADIUS）「奥義波切 … 8m」
+- （AMEL-SAM-A05-POT）「必殺剣・早天 … 威力：3000」
+- （AMEL-SAM-A05-ATYPE）「必殺剣・早天 … 物理攻撃」
+- （AMEL-SAM-A05-CLASS）「必殺剣・早天 … アビリティ」
+- （AMEL-SAM-A05-SCOPE）「必殺剣・早天 … 移動経路上にいる対象に物理攻撃」
+- （AMEL-SAM-A06-POT）「必殺剣・地天 … 威力：4000」
+- （AMEL-SAM-A06-DMGUP）「25％上昇」
+- （AMEL-SAM-A06-MIT）「33％軽減」
+- （AMEL-SAM-A06-CLASS）「必殺剣・地天 … アビリティ」
+- （AMEL-SAM-A06-SCOPE）「必殺剣・地天 … 自身が攻撃を受けた場合に反撃ダメージを与える」
+- （AMEL-SAM-A07-POT）「峰打ち … 威力：2000」
+- （AMEL-SAM-A07-DMGUP）「15％上昇」
+- （AMEL-SAM-A07-ATYPE）「峰打ち … 物理攻撃」
+- （AMEL-SAM-A07-CLASS）「峰打ち … アビリティ」
+- （AMEL-SAM-A07-SCOPE）「峰打ち … 対象に物理攻撃」
+- （AMEL-SAM-A09-POT）「氷雪 … 威力：6000」
+- （AMEL-SAM-A09-ATYPE）「氷雪 … 物理攻撃」
+- （AMEL-SAM-A09-CLASS）「氷雪 … ウェポンスキル」
+- （AMEL-SAM-A09-SCOPE）「氷雪 … 自身の周囲の敵に範囲物理攻撃」
+- （AMEL-SAM-A09-RADIUS）「氷雪 … 6m」
+- （AMEL-SAM-A10-POT）「満月 … 威力：8000」
+- （AMEL-SAM-A10-ATYPE）「満月 … 物理攻撃」
+- （AMEL-SAM-A10-CLASS）「満月 … ウェポンスキル」
+- （AMEL-SAM-A10-SCOPE）「満月 … 自身の周囲の敵に範囲物理攻撃」
+- （AMEL-SAM-A10-RADIUS）「満月 … 6m」
+- （AMEL-SAM-A11-POT）「桜花 … 威力：8000」
+- （AMEL-SAM-A11-ATYPE）「桜花 … 物理攻撃」
+- （AMEL-SAM-A11-CLASS）「桜花 … ウェポンスキル」
+- （AMEL-SAM-A11-SCOPE）「桜花 … 自身の周囲の敵に範囲物理攻撃」
+- （AMEL-SAM-A11-RADIUS）「桜花 … 6m」
+- （AMEL-SAM-A12-POT）「返し波切 … 威力：12000」
+- （AMEL-SAM-A12-BARRIER）「バリア量：回復力8000相当」
+- （AMEL-SAM-A12-FALLOFF-POT）「返し波切 … 対象が2体以上の場合は、威力が8000に減少」
+- （AMEL-SAM-A12-ATYPE）「返し波切 … 物理攻撃」
+- （AMEL-SAM-A12-CLASS）「返し波切 … ウェポンスキル」
+- （AMEL-SAM-A12-SCOPE）「返し波切 … 前方扇範囲物理攻撃」
+- （AMEL-SAM-A12-RADIUS）「返し波切 … 8m」
+- （AMEL-SAM-A13-POT）「残心 … 威力：6000」
+- （AMEL-SAM-A13-ATYPE）「残心 … 物理攻撃」
+- （AMEL-SAM-A13-CLASS）「残心 … アビリティ」
+- （AMEL-SAM-A13-SCOPE）「残心 … 前方扇範囲物理攻撃」
+- （AMEL-SAM-A13-RADIUS）「残心 … 8m」
+- （AMEL-SAM-A14-POT）「天道雪月花 … 威力：10000」
+- （AMEL-SAM-A14-ATYPE）「天道雪月花 … 物理攻撃」
+- （AMEL-SAM-A14-CLASS）「天道雪月花 … ウェポンスキル」
+- （AMEL-SAM-A14-SCOPE）「天道雪月花 … 対象に物理攻撃」
+- （AMEL-SAM-A15-POT）「天道返し雪月花 … 威力：10000」
+- （AMEL-SAM-A15-ATYPE）「天道返し雪月花 … 物理攻撃」
+- （AMEL-SAM-A15-CLASS）「天道返し雪月花 … ウェポンスキル」
+- （AMEL-SAM-A15-SCOPE）「天道返し雪月花 … 対象に物理攻撃」
+- （AMEL-SAM-LB01-POT）「斬鉄剣 … 威力：24000」
+- （AMEL-SAM-LB01-EXEC）「最大ＨＰの100％分のダメージになる」
+- （AMEL-SAM-LB01-GUARD）「防御の効果を無視」
+- （AMEL-SAM-LB01-ATYPE）「斬鉄剣 … 物理攻撃」
+- （AMEL-SAM-LB01-CLASS）「斬鉄剣 … リミットゲージ」
+- （AMEL-SAM-LB01-SCOPE）「斬鉄剣 … 対象とその周囲の敵に範囲物理攻撃」
+- （AMEL-SAM-LB01-RADIUS）「斬鉄剣 … 5m」
