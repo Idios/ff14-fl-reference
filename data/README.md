@@ -12,6 +12,12 @@
 | [ledger/shatter.md](ledger/shatter.md) | フィールド・オブ・グローリー（砕氷戦） |
 | [ledger/naadam.md](ledger/naadam.md) | オンサル・ハカイル（終節戦） |
 | [ledger/triumph.md](ledger/triumph.md) | ウォーコー・チーテ（演習戦） |
+| [ledger/sim_system.md](ledger/sim_system.md) | 与ダメージ計算の共通・システム（21ジョブ最大HP・防御・15ロールアクション・暫定計算規則9件） |
+| [ledger/sim_tank.md](ledger/sim_tank.md) | 与ダメージ計算（タンク4ジョブのPvPアクション・LB） |
+| [ledger/sim_healer.md](ledger/sim_healer.md) | 与ダメージ計算（ヒーラー4ジョブのPvPアクション・LB） |
+| [ledger/sim_melee.md](ledger/sim_melee.md) | 与ダメージ計算（近接物理DPS6ジョブのPvPアクション・LB） |
+| [ledger/sim_ranged.md](ledger/sim_ranged.md) | 与ダメージ計算（遠隔物理DPS3ジョブのPvPアクション・LB） |
+| [ledger/sim_caster.md](ledger/sim_caster.md) | 与ダメージ計算（遠隔魔法DPS4ジョブのPvPアクション・LB） |
 | [sources.md](sources.md) | 出典台帳（値台帳の「出典」列の ID をここで引く） |
 | [ingame-checks.md](ingame-checks.md) | ゲーム内でしか確かめられない値の確認手順 |
 | [official/](official/) | 公式（スクウェア・エニックス）の原文抜粋。© SQUARE ENIX |
@@ -24,7 +30,7 @@
 
 表が大きくてエディタでは付けにくいので、ブラウザで1行ずつ付けられるページを用意した。
 
-1. `python tools/review_page.py` を実行する（台帳から `reports/20261027_1/review/index.html` を作る）。
+1. `python tools/review_page.py` を実行する（台帳から `reports/20261225_1/review/index.html` を作る）。
 2. そのファイルをブラウザで開く。ルールで絞り込み、「未判定だけ」を表示し、行ごとに **○ / ×** を押す。値を直したいときはコメント欄に書く。根拠と出典は各行の「根拠と出典」を開くと見られる。判定はブラウザに自動で保存される（途中でやめてよい）。
 3. 終わったら「判定を書き出す」を押す。`frontline-review-日付.json` がダウンロードされる。
 4. `python tools/apply_review.py <そのファイル>` で台帳に取り込む（Claude にファイルを渡してもよい）。判定したあとで値が変わった行は取り込まず、警告を出す。
@@ -63,9 +69,9 @@
 
 ## ページの作り方
 
-- `python tools/build.py` … 台帳から公開ページを作る。各言語（ja・en・de・fr・ko・zh-hans・zh-hant）の `<言語>/` の下に、トップ（今日のルール。zh-hans・zh-hant は印と自動選択なし）・`<ルール>/`・`jobs/`・`links/`・`sources/`。`index.html` は言語を振り分ける入口、`<ルール>/` などは前の日本語のページの場所の案内（`ja/` へ移る）。採否が ○ の行しか使わない。
+- `python tools/build.py` … 台帳から公開ページを作る。各言語（ja・en・de・fr・ko・zh-hans・zh-hant）の `<言語>/` の下に、トップ（今日のルール。zh-hans・zh-hant は印と自動選択なし）・`<ルール>/`・`sim/`（与ダメージ計算）・`jobs/`・`links/`・`sources/`。`index.html` は言語を振り分ける入口、`<ルール>/` などは前の日本語のページの場所の案内（`ja/` へ移る）。採否が ○ の行しか使わない。
 - `python tools/build.py --check` … 生成物が台帳と合っているかだけを確かめる。
-- ページの中身（どの行をどこに出すか）は `tools/pages.py`、見た目は `assets/site.css`。
+- ページの中身（どの行をどこに出すか）は `tools/pages.py`（ルール別）と `tools/sim.py`（与ダメージ計算）、見た目は `assets/site.css`。
 - フッタの共有（X へのポスト、Discord 用テキストのコピー、URL のコピー）と canonical・OGP / Twitter Card のメタは `build.py` が作る。OGP 画像（`assets/ogp/`、1200×630、言語×ページ種別）は `python tools/generate_ogp.py` で作る（ImageMagick の `convert` と Noto Sans CJK / DejaVu Sans が必要）。
 - 等級（公式・外部・実測・未確認）は台帳にだけ残し、ページには印も凡例も出さない（2026-10-29 の指示。情報のノイズになるため。間違いは指摘を受けたら直す。派生値の「計算」は生成時に付く）。出すときは `build.py` の `SHOW_GRADES` を True にする。
 

@@ -9,3 +9,82 @@
 ## 抜粋
 
 - （COM-LBB-PCT）「ウォール・オブ・ファット … 発動条件：「リミットゲージ」最大 / 蓄積時間：105秒」
+
+## PvPアクション抜粋（シミュレータ用）
+
+- （ACST-PCT-A01-POT）「レッドファイア … 威力：5000」
+- （ACST-PCT-A01-ATYPE）「レッドファイア … 魔法攻撃」
+- （ACST-PCT-A01-CLASS）「レッドファイア … 魔法」
+- （ACST-PCT-A01-SCOPE）「レッドファイア … 対象に魔法攻撃」
+- （ACST-PCT-A02-POT）「ホワイトホーリー … 威力：9000」
+- （ACST-PCT-A02-ATYPE）「ホワイトホーリー … 魔法攻撃」
+- （ACST-PCT-A02-CLASS）「ホワイトホーリー … 魔法」
+- （ACST-PCT-A02-SCOPE）「ホワイトホーリー … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-PCT-A02-RADIUS）「ホワイトホーリー … 5m」
+- （ACST-PCT-A05-POT）「モーグリストリーム … 威力：14000」
+- （ACST-PCT-A05-ATYPE）「モーグリストリーム … 魔法攻撃」
+- （ACST-PCT-A05-CLASS）「モーグリストリーム … 魔法」
+- （ACST-PCT-A05-SCOPE）「モーグリストリーム … 前方直線範囲魔法攻撃」
+- （ACST-PCT-A05-RADIUS）「モーグリストリーム … 25m」
+- （ACST-PCT-A07-BARRIER）「バリア量：回復力12000相当」
+- （ACST-PCT-A09-POT）「グリーンエアロ … 威力：6000」
+- （ACST-PCT-A09-ATYPE）「グリーンエアロ … 魔法攻撃」
+- （ACST-PCT-A09-CLASS）「グリーンエアロ … 魔法」
+- （ACST-PCT-A09-SCOPE）「グリーンエアロ … 対象に魔法攻撃」
+- （ACST-PCT-A10-POT）「ブルーウォータ … 威力：7000」
+- （ACST-PCT-A10-ATYPE）「ブルーウォータ … 魔法攻撃」
+- （ACST-PCT-A10-CLASS）「ブルーウォータ … 魔法」
+- （ACST-PCT-A10-SCOPE）「ブルーウォータ … 対象に魔法攻撃」
+- （ACST-PCT-A11-POT）「シアンブリザド … 威力：7000」
+- （ACST-PCT-A11-ATYPE）「シアンブリザド … 魔法攻撃」
+- （ACST-PCT-A11-CLASS）「シアンブリザド … 魔法」
+- （ACST-PCT-A11-SCOPE）「シアンブリザド … 対象に魔法攻撃」
+- （ACST-PCT-A12-POT）「イエローストーン … 威力：8000」
+- （ACST-PCT-A12-ATYPE）「イエローストーン … 魔法攻撃」
+- （ACST-PCT-A12-CLASS）「イエローストーン … 魔法」
+- （ACST-PCT-A12-SCOPE）「イエローストーン … 対象に魔法攻撃」
+- （ACST-PCT-A13-POT）「マゼンタサンダー … 威力：9000」
+- （ACST-PCT-A13-ATYPE）「マゼンタサンダー … 魔法攻撃」
+- （ACST-PCT-A13-CLASS）「マゼンタサンダー … 魔法」
+- （ACST-PCT-A13-SCOPE）「マゼンタサンダー … 対象に魔法攻撃」
+- （ACST-PCT-A14-POT）「ブラックコメット … 威力：12000」
+- （ACST-PCT-A14-ATYPE）「ブラックコメット … 魔法攻撃」
+- （ACST-PCT-A14-CLASS）「ブラックコメット … 魔法」
+- （ACST-PCT-A14-SCOPE）「ブラックコメット … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-PCT-A14-RADIUS）「ブラックコメット … 5m」
+- （ACST-PCT-A19-POT）「イマジンポンポン … 威力：8000」
+- （ACST-PCT-A19-DMGUP）「20％上昇」
+- （ACST-PCT-A19-ATYPE）「イマジンポンポン … 魔法攻撃」
+- （ACST-PCT-A19-CLASS）「イマジンポンポン … アビリティ」
+- （ACST-PCT-A19-SCOPE）「イマジンポンポン … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-PCT-A19-RADIUS）「イマジンポンポン … 5m」
+- （ACST-PCT-A20-POT）「イマジンウィング … 威力：8000」
+- （ACST-PCT-A20-ATYPE）「イマジンウィング … 魔法攻撃」
+- （ACST-PCT-A20-CLASS）「イマジンウィング … アビリティ」
+- （ACST-PCT-A20-SCOPE）「イマジンウィング … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-PCT-A20-RADIUS）「イマジンウィング … 5m」
+- （ACST-PCT-A21-POT）「イマジンクロー … 威力：8000」
+- （ACST-PCT-A21-VULN）「対象が受けるダメージを10％」
+- （ACST-PCT-A21-ATYPE）「イマジンクロー … 魔法攻撃」
+- （ACST-PCT-A21-CLASS）「イマジンクロー … アビリティ」
+- （ACST-PCT-A21-SCOPE）「イマジンクロー … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-PCT-A21-RADIUS）「イマジンクロー … 5m」
+- （ACST-PCT-A22-POT）「イマジンファング … 威力：8000」
+- （ACST-PCT-A22-DOT-POT）「イマジンファング … 威力：4000」
+- （ACST-PCT-A22-ATYPE）「イマジンファング … 魔法攻撃」
+- （ACST-PCT-A22-CLASS）「イマジンファング … アビリティ」
+- （ACST-PCT-A22-SCOPE）「イマジンファング … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-PCT-A22-RADIUS）「イマジンファング … 5m」
+- （ACST-PCT-A23-POT）「マディーンレトリビューション … 威力：14000」
+- （ACST-PCT-A23-ATYPE）「マディーンレトリビューション … 魔法攻撃」
+- （ACST-PCT-A23-CLASS）「マディーンレトリビューション … 魔法」
+- （ACST-PCT-A23-SCOPE）「マディーンレトリビューション … 前方直線範囲魔法攻撃」
+- （ACST-PCT-A23-RADIUS）「マディーンレトリビューション … 25m」
+- （ACST-PCT-A24-BARRIER）「バリア量：回復力8000相当」
+- （ACST-PCT-A25-POT）「スタープリズム … 威力：16000」
+- （ACST-PCT-A25-DMGUP）「与ダメージを10％」
+- （ACST-PCT-A25-ATYPE）「スタープリズム … 魔法攻撃」
+- （ACST-PCT-A25-CLASS）「スタープリズム … 魔法」
+- （ACST-PCT-A25-SCOPE）「スタープリズム … 対象とその周囲の敵に範囲魔法攻撃」
+- （ACST-PCT-A25-RADIUS）「スタープリズム … 5m」
+- （ACST-PCT-LB01-MIT）「25％軽減」

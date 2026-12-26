@@ -9,3 +9,90 @@
 ## 抜粋
 
 - （COM-LBB-GNB）「連続剣 … 発動条件：「リミットゲージ」最大 / 蓄積時間：60秒」
+
+## PvPアクション抜粋（シミュレータ用）
+
+- （ATNK-GNB-A01-POT）「キーンエッジ … 威力：5000」
+- （ATNK-GNB-A01-ATYPE）「キーンエッジ … 物理攻撃」
+- （ATNK-GNB-A01-CLASS）「キーンエッジ … ウェポンスキル」
+- （ATNK-GNB-A01-SCOPE）「キーンエッジ … 対象に物理攻撃」
+- （ATNK-GNB-A02-POT）「ブルータルシェル … 威力：6000」
+- （ATNK-GNB-A02-ATYPE）「ブルータルシェル … 物理攻撃」
+- （ATNK-GNB-A02-CLASS）「ブルータルシェル … ウェポンスキル」
+- （ATNK-GNB-A02-SCOPE）「ブルータルシェル … 対象に物理攻撃」
+- （ATNK-GNB-A03-POT）「ソリッドバレル … 威力：7000」
+- （ATNK-GNB-A03-ATYPE）「ソリッドバレル … 物理攻撃」
+- （ATNK-GNB-A03-CLASS）「ソリッドバレル … ウェポンスキル」
+- （ATNK-GNB-A03-SCOPE）「ソリッドバレル … 対象に物理攻撃」
+- （ATNK-GNB-A04-POT）「バーストストライク … 威力：8000」
+- （ATNK-GNB-A04-ATYPE）「バーストストライク … 物理攻撃」
+- （ATNK-GNB-A04-CLASS）「バーストストライク … ウェポンスキル」
+- （ATNK-GNB-A04-SCOPE）「バーストストライク … 対象に物理攻撃」
+- （ATNK-GNB-A05-POT）「ビートファング … 威力：7000」
+- （ATNK-GNB-A05-ATYPE）「ビートファング … 物理攻撃」
+- （ATNK-GNB-A05-CLASS）「ビートファング … ウェポンスキル」
+- （ATNK-GNB-A05-SCOPE）「ビートファング … 対象に物理攻撃」
+- （ATNK-GNB-A06-POT）「フェイテッドサークル … 威力：8000」
+- （ATNK-GNB-A06-POT2）「フェイテッドサークル … 威力：4000」
+- （ATNK-GNB-A06-ATYPE）「フェイテッドサークル … 物理攻撃」
+- （ATNK-GNB-A06-CLASS）「フェイテッドサークル … ウェポンスキル」
+- （ATNK-GNB-A06-SCOPE）「フェイテッドサークル … 自身の周囲の敵に範囲物理攻撃」
+- （ATNK-GNB-A06-RADIUS）「フェイテッドサークル … 6m」
+- （ATNK-GNB-A08-POT）「ラフディバイド … 威力：2000」
+- （ATNK-GNB-A08-DMGUP）「10％上昇」
+- （ATNK-GNB-A08-ATYPE）「ラフディバイド … 物理攻撃」
+- （ATNK-GNB-A08-CLASS）「ラフディバイド … アビリティ」
+- （ATNK-GNB-A08-SCOPE）「ラフディバイド … 対象に急接近して物理攻撃」
+- （ATNK-GNB-A09-POT-MIN）「ブラスティングゾーン … 威力：5000～10000」
+- （ATNK-GNB-A09-POT-MAX）「ブラスティングゾーン … 威力：5000～10000」
+- （ATNK-GNB-A09-ATYPE）「ブラスティングゾーン … 物理攻撃」
+- （ATNK-GNB-A09-CLASS）「ブラスティングゾーン … アビリティ」
+- （ATNK-GNB-A09-SCOPE）「ブラスティングゾーン … 対象に物理攻撃」
+- （ATNK-GNB-A10-MIT）「10％軽減」
+- （ATNK-GNB-A11-POT）「サベッジクロウ … 威力：8000」
+- （ATNK-GNB-A11-ATYPE）「サベッジクロウ … 物理攻撃」
+- （ATNK-GNB-A11-CLASS）「サベッジクロウ … ウェポンスキル」
+- （ATNK-GNB-A11-SCOPE）「サベッジクロウ … 対象に物理攻撃」
+- （ATNK-GNB-A12-POT）「ウィケッドタロン … 威力：9000」
+- （ATNK-GNB-A12-ATYPE）「ウィケッドタロン … 物理攻撃」
+- （ATNK-GNB-A12-CLASS）「ウィケッドタロン … ウェポンスキル」
+- （ATNK-GNB-A12-SCOPE）「ウィケッドタロン … 対象に物理攻撃」
+- （ATNK-GNB-A13-POT）「ハイパーヴェロシティ … 威力：4000」
+- （ATNK-GNB-A13-BARRIER）「バリア量：回復力8000相当」
+- （ATNK-GNB-A13-ATYPE）「ハイパーヴェロシティ … 物理攻撃」
+- （ATNK-GNB-A13-CLASS）「ハイパーヴェロシティ … アビリティ」
+- （ATNK-GNB-A13-SCOPE）「ハイパーヴェロシティ … 対象に物理攻撃」
+- （ATNK-GNB-A14-POT）「フェイテッドブランド … 威力：4000」
+- （ATNK-GNB-A14-BARRIER）「バリア量：回復力8000相当」
+- （ATNK-GNB-A14-ATYPE）「フェイテッドブランド … 物理攻撃」
+- （ATNK-GNB-A14-CLASS）「フェイテッドブランド … アビリティ」
+- （ATNK-GNB-A14-SCOPE）「フェイテッドブランド … 自身の周囲の敵に範囲物理攻撃」
+- （ATNK-GNB-A14-RADIUS）「フェイテッドブランド … 6m」
+- （ATNK-GNB-A15-POT）「ジャギュラーリップ … 威力：4000」
+- （ATNK-GNB-A15-BARRIER）「バリア量：回復力6000相当」
+- （ATNK-GNB-A15-ATYPE）「ジャギュラーリップ … 物理攻撃」
+- （ATNK-GNB-A15-CLASS）「ジャギュラーリップ … アビリティ」
+- （ATNK-GNB-A15-SCOPE）「ジャギュラーリップ … 対象に物理攻撃」
+- （ATNK-GNB-A16-POT）「アブドメンテアー … 威力：4000」
+- （ATNK-GNB-A16-BARRIER）「バリア量：回復力6000相当」
+- （ATNK-GNB-A16-ATYPE）「アブドメンテアー … 物理攻撃」
+- （ATNK-GNB-A16-CLASS）「アブドメンテアー … アビリティ」
+- （ATNK-GNB-A16-SCOPE）「アブドメンテアー … 対象に物理攻撃」
+- （ATNK-GNB-A17-POT）「アイガウジ … 威力：4000」
+- （ATNK-GNB-A17-BARRIER）「バリア量：回復力6000相当」
+- （ATNK-GNB-A17-ATYPE）「アイガウジ … 物理攻撃」
+- （ATNK-GNB-A17-CLASS）「アイガウジ … アビリティ」
+- （ATNK-GNB-A17-SCOPE）「アイガウジ … 対象に物理攻撃」
+- （ATNK-GNB-LB01-POT）「連続剣 … 威力：4500」
+- （ATNK-GNB-LB01-VULN）「対象の被ダメージを5％」
+- （ATNK-GNB-LB01-MIT）「25％軽減」
+- （ATNK-GNB-LB01-MAX-STACKS）「連続剣 … 最大スタック数：5」
+- （ATNK-GNB-LB01-ATYPE）「連続剣 … 物理攻撃」
+- （ATNK-GNB-LB01-CLASS）「連続剣 … リミットゲージ」
+- （ATNK-GNB-LB01-SCOPE）「連続剣 … 自身の周囲の敵に継続的に範囲物理攻撃」
+- （ATNK-GNB-LB01-RADIUS）「連続剣 … 6m」
+- （ATNK-GNB-LB02-POT）「フィニッシュトリガー … 威力：12000」
+- （ATNK-GNB-LB02-ATYPE）「フィニッシュトリガー … 物理攻撃」
+- （ATNK-GNB-LB02-CLASS）「フィニッシュトリガー … リミットゲージ」
+- （ATNK-GNB-LB02-SCOPE）「フィニッシュトリガー … 自身の周囲の敵に範囲物理攻撃」
+- （ATNK-GNB-LB02-RADIUS）「フィニッシュトリガー … 6m」

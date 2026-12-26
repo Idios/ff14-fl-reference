@@ -31,6 +31,12 @@ RULES = {
     "shatter": ("SHA-", "フィールド・オブ・グローリー（砕氷戦）"),
     "naadam": ("NAA-", "オンサル・ハカイル（終節戦）"),
     "triumph": ("TRI-", "ウォーコー・チーテ（演習戦）"),
+    "sim_system": ("SIM-", "ダメージ計算（共通・システム）"),
+    "sim_tank": ("ATNK-", "ダメージ計算（タンク）"),
+    "sim_healer": ("AHLR-", "ダメージ計算（ヒーラー）"),
+    "sim_melee": ("AMEL-", "ダメージ計算（近接物理DPS）"),
+    "sim_ranged": ("ARNG-", "ダメージ計算（遠隔物理DPS）"),
+    "sim_caster": ("ACST-", "ダメージ計算（遠隔魔法DPS）"),
 }
 
 LEDGER_COLS = [

@@ -10,6 +10,7 @@
     <lang>/index.html           トップ（今日のルール。印と自動選択は TODAY_LANGS の言語だけ。5ルール分を内包し、タブで切り替える）
     <lang>/<rule>/index.html    ルール別のページ（secure / seize / shatter / naadam / triumph）
     <lang>/jobs/index.html      ジョブ補正の一覧（自分のジョブを選ぶ）
+    <lang>/unknowns/index.html  未確定の仕様と情報提供（GitHub Issues への案内）
     <lang>/sources/index.html   ページに出している値の出典の一覧
     lang は ja / en / de / fr / ko / zh-hans / zh-hant（訳は data/i18n/）。2026-10-29 まで日本語版があった <rule>/ などは、
     ja/ の同じページへ移る案内のページにする（公開済みの URL を切らない）
@@ -90,6 +91,8 @@ SHOW_GRADES = False
 SITE_ORIGIN = "https://flref.allaganeye.cc"
 # このサイトについて（権利・出典）。build.py が README.md を HTML にして about.html を生成する
 ABOUT_URL = f"{SITE_ORIGIN}/about.html"
+# 情報提供・不具合報告の窓口（GitHub Issues）
+ISSUES_URL = "https://github.com/Idios/ff14-fl-reference/issues"
 # OGP（SNS 共有のプレビュー）。画像は tools/generate_ogp.py が作る
 OGP_DIR = ASSETS / "ogp"
 OGP_W, OGP_H = 1200, 630
@@ -122,12 +125,6 @@ LINK_ICON = (
     '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
     "</svg>"
 )
-
-# 関連リンク（同じ作者が作っているツール）。名前は固有名なので訳さない。説明だけ ui.md で訳す。
-RELATED_LINKS = [
-    ("Allagan Eye", "FL動画切り抜きツール", "https://idios.github.io/kobutachan-allaganeye"),
-    ("FL Stats", "FL戦績統計", "https://ff14-fl-stats-web.idios.workers.dev"),
-]
 
 
 class BuildError(Exception):
@@ -638,11 +635,15 @@ def nav(d: Data, current: str, prefix: str, here: str) -> str:
         f'<a data-go="{r}" class="{"on" if r == current else ""}" href="{prefix}{r}/">{esc(rule_names(r)[1])}</a>' for r in rules_for()
     )
     patch = d.row("COM-META-PATCH").value
+    if current == "sim":
+        meta_links = f'<a href="{prefix}">{H("早見表")}</a>'
+    elif current in ("", *RULE_ORDER):
+        meta_links = f'<a href="{prefix}sim/">{esc(i18n.C("ヘッダ", "ダメージ計算"))}</a>'
+    else:
+        meta_links = f'<a href="{prefix}">{H("早見表")}</a><a href="{prefix}sim/">{esc(i18n.C("ヘッダ", "ダメージ計算"))}</a>'
     return (
         f'<div class="navbox"><nav class="nav">{tabs}</nav>'
-        f'<div class="meta"><a href="{prefix}jobs/" class="{"on" if current == "jobs" else ""}">{H("ジョブ補正")}</a>'
-        f'<a href="{prefix}sources/" class="{"on" if current == "sources" else ""}">{H("出典")}</a>'
-        f'<a href="{prefix}links/" class="{"on" if current == "links" else ""}">{H("関連リンク")}</a>'
+        f'<div class="meta">{meta_links}'
         f'<span>{H("データ {0} 時点", f"<span data-src={chr(34)}COM-META-PATCH{chr(34)}>{esc(patch)}</span>")}</span>'
         "</div></div>"
     )
@@ -669,8 +670,9 @@ def page_title(here: str) -> str:
         name, sub = rule_names(rule)
         return F("{0}（{1}）｜フロントライン早見表", name, sub)
     fixed = {
+        "sim/": "ダメージ計算｜フロントライン早見表",
         "jobs/": "ジョブ補正｜フロントライン早見表",
-        "links/": "関連リンク｜フロントライン早見表",
+        "unknowns/": "未確定の仕様と情報提供｜フロントライン早見表",
         "sources/": "出典｜フロントライン早見表",
     }
     if here in fixed:
@@ -685,6 +687,10 @@ def share_url(here: str) -> str:
 
 def og_description(here: str) -> str:
     """OGP / Twitter Card の説明文。"""
+    if here == "sim/":
+        return L("ジョブ補正・戦意高揚・不退転・防御・軽減・バリア・スキルコンボを組み合わせたフロントライン与ダメージ計算ツールです。")
+    if here == "unknowns/":
+        return L("フロントライン早見表およびダメージ計算で未確定の仕様一覧と、ゲーム内検証の情報提供窓口（GitHub Issues）です。")
     rule = here.rstrip("/")
     if rule in RULE_ORDER:
         name, sub = rule_names(rule)
@@ -693,9 +699,9 @@ def og_description(here: str) -> str:
 
 
 def og_image_url(here: str) -> str:
-    """OGP 画像の URL（言語ごと・ルールごと。トップ/ジョブ/関連リンク/出典は home）。"""
+    """OGP 画像の URL（言語ごと・ルールごとと sim。トップ/ジョブ/未確定仕様/出典は home）。"""
     rule = here.rstrip("/")
-    scope = rule if rule in RULE_ORDER else "home"
+    scope = rule if rule in (*RULE_ORDER, "sim") else "home"
     return f"{SITE_ORIGIN}/assets/ogp/{i18n.lang()}-{scope}.png"
 
 
@@ -751,6 +757,8 @@ def footer(d: Data, here: str, prefix: str) -> str:
         + ("" if i18n.lang() == "ja" else f'<span class="mt">{H("自動翻訳（ゲームの用語は公式の表記）")}</span>')
         + f'<span class="right">{share}<a class="xlink" href="{X_URL}" rel="noopener"'
         f' aria-label="X (@idioskobutachan)" title="@idioskobutachan">{X_ICON}</a>'
+        f'<a href="{prefix}sources/">{H("出典")}</a>{i18n.SEP()}'
+        f'<a href="{prefix}unknowns/">{esc(i18n.C("フッタ", "未確定仕様"))}</a>{i18n.SEP()}'
         f'<a href="{ABOUT_URL}" rel="noopener" aria-label="{esc(L("このサイトについて（権利・出典）"))}">{H("このサイトについて")}</a>'
         f'{i18n.SEP()}{H("確認 {0}", f"<span data-src={chr(34)}sources.md{chr(34)}>{FETCHED_MARK}</span>")}</span></footer>'
     )
@@ -1123,22 +1131,146 @@ def sources_page(d: Data, prefix: str) -> str:
     return f'<div class="panel sources">{hdr}<main class="main one">{body}</main>{footer(d, "sources/", prefix)}</div>'
 
 
-def links_page(d: Data, prefix: str) -> str:
-    """関連リンク（同じ作者のツール）。名前は固有名なのでそのまま、説明だけを訳す。"""
-    cards = "".join(
-        f'<a class="linkcard" href="{esc(url)}" rel="noopener">'
-        f'<span class="nm">{esc(name)}</span><span class="ln">{H(desc)}</span></a>'
-        for name, desc, url in RELATED_LINKS
+def _uval(d: Data, rid: str) -> str:
+    r = d.row(rid)
+    if r.unit == "規則":
+        txt = L(r.value)
+    elif r.unit in ("パッチ", "残り時間（分:秒）"):
+        txt = r.value
+    elif r.unit == "分（残り時間）":
+        parts = r.value.split("〜")
+        txt = (F("{0}〜{1}", parts[0], parts[1]) if len(parts) == 2 else r.value) + U("分")
+    elif r.unit in ("倍", "倍（通常時の速さに対して）"):
+        txt = f"×{fmt(d.num(rid, r.unit))}"
+    elif r.unit in ("%", "%（最大HPに対して）"):
+        txt = f"{fmt(d.num(rid, r.unit))}%"
+    elif r.unit == "秒":
+        txt = fmt(d.num(rid, r.unit)) + U("秒")
+    elif r.unit in ("戦術値", "情報値"):
+        txt = signed(d.num(rid, r.unit)) + U(r.unit)
+    else:
+        txt = fmt(d.num(rid, r.unit))
+    return f'<span class="v" data-src="{rid}">{esc(txt)}</span>'
+
+
+def _unk_items(items: list[tuple[str, str]]) -> str:
+    return "".join(
+        f'<div class="unk-item"><h3>{head}</h3><p>{desc}</p></div>'
+        for head, desc in items
     )
-    body = (
-        '<p class="lead">' + H("フロントラインに関連するツールです（同じ作者が作っています）。") + "</p>"
-        f'<div class="linklist">{cards}</div>'
+
+
+def unknowns_page(d: Data, prefix: str) -> str:
+    """付録: 未確定の仕様一覧とゲーム内検証の情報提供窓口（GitHub Issues へ誘導）。"""
+    cta = (
+        '<section class="card unk-cta">'
+        f'<h2>{H("情報提供のお願い")}</h2>'
+        f'<p>{H("公式ガイドやパッチノートに明記されていない計算式や細かい挙動は、コミュニティでの検証知見や暫定の仮定を用いています。ゲーム内で挙動を確認できた方は、ぜひ情報をお寄せください。")}</p>'
+        f'<p class="unk-policy">{H("確認方法はゲーム内の通常表示（バトルログ・フライテキスト・専用HUD・録画のタイムスタンプ）に限ります。外部ツールやクライアントからの抽出データは受け付けません。")}</p>'
+        '<div class="unk-actions">'
+        f'<a class="unk-btn primary" href="{ISSUES_URL}" target="_blank" rel="noopener noreferrer">{H("GitHub Issues で情報提供する")}</a>'
+        f'<a class="unk-btn" href="{X_URL}" target="_blank" rel="noopener noreferrer">{H("X (@idioskobutachan) で知らせる")}</a>'
+        '</div></section>'
     )
+
+    sim_sys_items = [
+        (
+            H("基礎換算（乱数振れ幅は確認済み）"),
+            H("現在の設定: 基礎換算 {0}・乱数幅 ±{1}。木人での乱数振れ幅なしは確認済みです。フロントライン試合内で基礎換算に隠れた係数がないかのみ確認を残しています。",
+              _uval(d, "SIM-CALC-POTENCY-PER-DMG"), _uval(d, "SIM-CALC-VARIANCE-PCT")),
+        ),
+        (
+            H("FLジョブ補正の合成則"),
+            H("現在の暫定設定: {0}。攻撃側の与ダメージ補正と防御側の被ダメージ補正を加算するか乗算するかについて、外部検証資料に基づき加算を採用しています。",
+              _uval(d, "SIM-CALC-FL-MOD-COMBINE")),
+        ),
+        (
+            H("不退転と戦意高揚の合成則"),
+            H("現在の暫定設定: {0}。制圧戦の拠点内バフ（不退転 {1}）と戦意高揚の倍率が乗算か加算かを確認中です。",
+              _uval(d, "SIM-CALC-SHEER-WILL-COMBINE"), _uval(d, "SEC-SHEER-WILL-MULT")),
+        ),
+        (
+            H("複数バフ・軽減・被ダメージ上昇の合成則"),
+            H("現在の暫定設定: {0}。複数の強化・軽減・弱体が同時に付与された際の重ね方に例外がないかを確認中です。",
+              _uval(d, "SIM-CALC-BUFF-COMBINE")),
+        ),
+        (
+            H("防御効果半減の計算式"),
+            H("現在の暫定設定: {0}。防御（{1}軽減）中にシールドスマイトや連環計が命中した後の実際の軽減率を確認中です。",
+              _uval(d, "SIM-CALC-GUARD-HALF-MODE"), _uval(d, "SIM-CMN-GUARD-MIT")),
+        ),
+        (
+            H("回復力相当バリアと戦意高揚"),
+            H("現在の暫定設定: 換算 {0}・防御側戦意高揚を {1}。回復力相当バリアに戦意高揚が乗るか、他者から付与された場合は誰の戦意高揚を参照するかを確認中です。",
+              _uval(d, "SIM-CALC-BARRIER-POTENCY"), _uval(d, "SIM-CALC-BARRIER-BH-APPLY")),
+        ),
+        (
+            H("端数処理の位置"),
+            H("現在の暫定設定: {0}。倍率計算ごとの段階切り捨てか最終切り捨てかを確認中です。",
+              _uval(d, "SIM-CALC-ROUNDING")),
+        ),
+    ]
+
+    sim_act_items = [
+        (
+            H("リーパー「デスワラント／フェイトシール」"),
+            H("蓄積ダメージ加算率 {0} の部分にジョブ補正・バフが再度掛かるか、起爆時に相手の防御・軽減で減衰するかが未確定です。現在の暫定動作: 基礎威力部分にのみ各補正を適用し、蓄積期間中に与えた実ダメージの当該割合をそのまま固定加算しています（二重補正なし・起爆時の再軽減なし）。",
+              _uval(d, "AMEL-RPR-A07-COMPILE-PCT")),
+        ),
+        (
+            H("タンクロール「フルスイング」"),
+            H("威力 {0} の初段ダメージ自体が防御軽減を受けた後に防御を解除するか、解除後のダメージが入るかが未確定です。現在の暫定動作: 初段には防御の軽減を適用したうえで防御を解除し、後続のアクションから防御なしとして計算しています。",
+              _uval(d, "SIM-ROLE-FULLSWING-POT")),
+        ),
+        (
+            H("ナイト「ホーリーシェルトロン」"),
+            H("バリア量 {0}（爆破加算率 {1}）の時間経過による周辺ダメージに、戦意高揚によるバリア増加分が反映されるかが公式説明上は未記載です。現在の暫定動作: コミュニティでの検証報告に基づき、攻撃側の戦意高揚を {2} 設定とし、バリア増加分を反映した威力に戦意高揚の与ダメージ上昇も乗せて計算しています。",
+              _uval(d, "ATNK-PLD-A08-BARRIER"), _uval(d, "ATNK-PLD-A08-BURST-PCT"), _uval(d, "SIM-CALC-SHELTRON-BH-APPLY")),
+        ),
+    ]
+
+    rule_items = [
+        (
+            H("共通・地域別サービス"),
+            H("リミットゲージの非戦闘中・戦闘不能中の蓄積有無、順位補正（{0} / {1}）の実時間への効き方、時間切れ・同点時の細則、中国語（簡体字・繁体字）サービスの日替わり基準日、繁体字版の演習戦実装時期が未確認です。現在の暫定表示: LB欄は基準秒数と順位倍率を併記し、時間切れは終了時点のスコア順・同点引き分けとして記載しています。簡体字・繁体字版では今日の自動選択を行わず、繁体字版（現行データ {2} に対し未実装）では演習戦と雪精の祝福を非表示にしています。",
+              _uval(d, "COM-LB-RANK1"), _uval(d, "COM-LB-RANK3"), _uval(d, "COM-META-PATCH")),
+        ),
+        (
+            H("外縁遺跡群（制圧戦）"),
+            H("拠点占拠完了時の一時ボーナスの有無と人数による占拠時間変化、中央イベントの出現順序規則・間隔、邀撃ドローンαの出現率、落下・中立モンスター死での減点有無が未確定です。現在の暫定表示: 拠点は継続加算のみ（一時ボーナス・占拠秒数は非掲載）、中央イベントは初回時刻と戦況情報HUDの案内のみを掲載し、戦闘不能減点（{0}）は原因を区別せず記載しています。",
+              _uval(d, "SEC-KO-LOSS")),
+        ),
+        (
+            H("シールロック（争奪戦）"),
+            H("起動前のマップ予告表示の有無、状態変化直後の再アクセス不可時間、残り {0} 以降のランク出現傾向が未確定です。現在の暫定表示: 起動前予告と再アクセス不可時間は非掲載とし、後半はランクBが起動せずA・Sのみが出るものとして記載しています。",
+              _uval(d, "SEI-CAP-SWITCH")),
+        ),
+        (
+            H("フィールド・オブ・グローリー（砕氷戦）"),
+            H("戦意高揚の与ダメージ上昇がアイスドトームリスへのダメージにも乗るか、落下など敵が関与しない戦闘不能で情報値が減るかが未確定です。現在の暫定表示: 氷への戦意高揚の適用有無は記載せず、味方の戦闘不能減点（{0}）は原因を区別せず記載しています。",
+              _uval(d, "SHA-DEATH-LOSS")),
+        ),
+        (
+            H("オンサル・ハカイル（終節戦）"),
+            H("複数人で同時に触れた際の契約キャスト時間短縮の有無、放置された有効状態の無垢の土地が時間で消滅するか、契約完了時の戦意値獲得有無が未確定です。現在の暫定表示: 契約キャスト時間は人数によらず一定（{0}）とし、有効状態の自然消滅および契約時の戦意値獲得はない前提で記載を省略しています。",
+              _uval(d, "NAA-CLAIM-CAST")),
+        ),
+        (
+            H("ウォーコー・チーテ（演習戦）"),
+            H("天候「雪」が試合中に複数回発生しうるか、開始時間帯の振れ幅、オーロラ中のLB蓄積倍率と順位補正の重なり、雪精の祝福の付与判定タイミングが未確定です。現在の暫定表示: 開始しうる時間帯（雪 {0} / オーロラ {1}）を帯で示し、オーロラ中のLB蓄積（{2}）は順位補正等と重なるものとして記載、雪精の祝福（{3}）は範囲内の円が満ちた時点で付与されるものとして記載しています。",
+              _uval(d, "TRI-WX-SNOW-START"), _uval(d, "TRI-WX-AURORA-START"),
+              _uval(d, "TRI-AURORA-LB-RATE"), _uval(d, "TRI-SNOW-BARRIER-PCT")),
+        ),
+    ]
+
+    sec1 = f'<section class="card unk-sec"><h2>{H("ダメージ計算（共通計算式）")}</h2><div class="unk-grid">{_unk_items(sim_sys_items)}</div></section>'
+    sec2 = f'<section class="card unk-sec"><h2>{H("ダメージ計算（個別アクション）")}</h2><div class="unk-grid">{_unk_items(sim_act_items)}</div></section>'
+    sec3 = f'<section class="card unk-sec"><h2>{H("フロントライン各ルール・地域別仕様")}</h2><div class="unk-grid">{_unk_items(rule_items)}</div></section>'
     hdr = (
-        f'<header class="hdr"><div class="title"><h1>{H("関連リンク")}<small>{H("フロントライン早見表")}</small></h1></div>'
-        f"{nav(d, 'links', prefix, 'links/')}</header>"
+        f'<header class="hdr"><div class="title"><h1>{H("未確定の仕様")}<small>{H("情報提供のお願い")}</small></h1></div>'
+        f"{nav(d, 'unknowns', prefix, 'unknowns/')}</header>"
     )
-    return f'<div class="panel linkpage">{hdr}<main class="main one">{body}</main>{footer(d, "links/", prefix)}</div>'
+    return f'<div class="panel unknowns">{hdr}<main class="main one unk-main">{cta}{sec1}{sec2}{sec3}</main>{footer(d, "unknowns/", prefix)}</div>'
 
 
 def build_lang(d: Data, base: Path) -> dict[Path, str]:
@@ -1153,7 +1285,11 @@ def build_lang(d: Data, base: Path) -> dict[Path, str]:
         here = f"{r}/"
         out[base / r / "index.html"] = page(d, page_title(here), rule_panel(d, r, "../", here), "../", here=here)
     out[base / "jobs" / "index.html"] = page(d, page_title("jobs/"), jobs_page(d, "../"), "../", here="jobs/")
-    out[base / "links" / "index.html"] = page(d, page_title("links/"), links_page(d, "../"), "../", here="links/")
+    import sim
+
+    out[base / "sim" / "index.html"] = page(d, page_title("sim/"), sim.sim_page(d, "../"), "../", here="sim/")
+    out[base / "unknowns" / "index.html"] = page(d, page_title("unknowns/"), unknowns_page(d, "../"), "../",
+                                                 extra_cls="scroll", here="unknowns/")
     # 出典一覧は最後に作る（ほかのページで使った行の出典を集めるため）
     out[base / "sources" / "index.html"] = page(d, page_title("sources/"), sources_page(d, "../"), "../",
                                                  extra_cls="scroll", here="sources/")
@@ -1249,9 +1385,7 @@ def _md_blocks(md: str) -> str:
             flush_para(); flush_ul(); out.append(f"<h1>{_md_inline(s[2:])}</h1>")
         elif s.startswith("- "):
             flush_para(); ul.append(s[2:])
-        elif s.startswith("---"):
-            flush_para(); flush_ul()
-        elif not s:
+        elif s.startswith("---") or not s:
             flush_para(); flush_ul()
         else:
             flush_ul(); para.append(s)

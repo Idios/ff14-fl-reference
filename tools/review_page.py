@@ -19,8 +19,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger
 
-REPO = ledger.ROOT.parent
-DEFAULT_OUT = REPO / "reports" / "20261027_1" / "review" / "index.html"
+REPO = ledger.ROOT
+DEFAULT_OUT = REPO / "reports" / "20261225_1" / "review" / "index.html"
 
 PAGE = r"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">

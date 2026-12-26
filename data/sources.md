@@ -186,6 +186,14 @@
 | EX-GINGER-1YEAR | Lodestone日記 | Ginger Bread 日記「フロントラインを1年遊んで変わったこと」 | https://jp.finalfantasyxiv.com/lodestone/character/46737606/blog/5396984/ | 表示日 2024-05-31 19:41 JST。本文冒頭の修正履歴に 2025-06-29 の修正（「残り時間」の項の記述の修正・追記）がある。時間切れの文はこの項にあり、2024-05-31 の Wayback 版にも現行版にもある | 6.58期（「残り時間」の項は 2025-06-29、7.25期に修正） | 2026-10-29 | LIN-GINGER（EX-GINGER-75 と同じ著者） | 出典のみ | https://web.archive.org/web/20240531104409/https://jp.finalfantasyxiv.com/lodestone/character/46737606/blog/5396984/ |
 | EX-NAGISA-2015 | Lodestone日記 | Nagisa Kidou 日記「知っているだろうか？フロントラインで引き分けになると…」 | https://jp.finalfantasyxiv.com/lodestone/character/7016796/blog/2044565/ | 2015-02-18 20:11 JST | 2.5x期 | 2026-10-29 | L-NAGISA（個人の体験談） | 出典のみ | なし（2026-10-29 の CDX 照会で既存スナップショットなし） |
 | IG-REVIEW-1029 | ゲーム内 | ユーザーのゲーム内での経験（2026-10-29 の会話での指摘） | （ゲーム内） | 2026-10-29 | 7.57 | 2026-10-29 | ユーザー（ゲーム内） | 出典のみ |  |
+| OF-GUIDE-PVP-SYS | 公式ガイド | プレイガイド PvPガイド（システム） | https://jp.finalfantasyxiv.com/lodestone/playguide/pvpguide/system/ | 日付表記なし | 7.57時点の掲載 | 2026-12-26 | 公式 | 本文抜粋を保存 | 対象外 |
+| EX-SEFORUM-529825 | 公式フォーラム | 公式フォーラム英語PvP板「Frontline damage dealt modifiers are being calculated improperly」（DankLollington、動画3件つき実測検証） | https://forum.square-enix.com/ffxiv/threads/529825 | 2026-07-22〜07-23 | 7.5 | 2026-12-26 | LIN-SEFORUM-529825 | 出典のみ | 対象外 |
+| EX-NOTE-NIRVANNAA | 攻略サイト | note「【FL】ダメージ計算の仕様とか」（n） | https://note.com/nirvannaa/n/n247a7670284c | 2026-04-08 | 7.45 | 2026-12-26 | LIN-NOTE-NIRVANNAA | 出典のみ | 対象外 |
+| EX-CGW-PVP | wiki | FFXIV Online Wiki（consolegameswiki）「PvP」 | https://ffxiv.consolegameswiki.com/wiki/PvP | 随時更新 | 7.x | 2026-12-26 | LIN-CGW-PVP | 出典のみ | 対象外 |
+| IG-SIM-01 | ゲーム内 | ユーザーのゲーム内確認: ウルヴズジェイル係船場の木人でのダメージ乱数振れ幅（±0%）確認（2026-12-26） | （ゲーム内） | 2026-12-26 | 7.57 | 2026-12-26 | ユーザー（ゲーム内） | 出典のみ |  |
+| EX-NOTE-NIRVANNAA-BRD75 | 攻略サイト | note「【FL】定規で殴るブレイブ詩人【7.5】」（n、木人端数検証および7ジョブ対タンクバースト計算表） | https://note.com/nirvannaa/n/nfaed25a65720 | 2026-06-01公開／2026-06-06更新 | 7.5 | 2026-12-26 | LIN-NOTE-NIRVANNAA | 出典のみ | 対象外 |
+| EX-FLKINGM-75 | 攻略サイト | note「パッチ7.5 21ジョブ別バースト解説【FF14 フロントライン】」（M / fl_king_m） | https://note.com/fl_king_m/n/n6c6052dad1c9 | 2026-06-03 | 7.5 | 2026-12-26 | LIN-FLKINGM | 出典のみ | 対象外 |
+| EX-NOTE-TIRASIURA-756 | 攻略サイト | note「FF14 7.56 フロントライン ジョブについて語る」（ノートさん） | https://note.com/tirasiura/n/n70797ac7b661 | 2026-09-29 | 7.56 | 2026-12-26 | LIN-NOTE-TIRASIURA | 出典のみ | 対象外 |
 
 ## 出典についての指摘
 

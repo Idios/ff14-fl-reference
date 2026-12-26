@@ -18,7 +18,7 @@ FF14 フロントラインの早見表（ルール別5ページ＋今日のル�
 
 | パス | 役割 |
 |---|---|
-| `data/ledger/<rule>.md` | 値台帳（正典）。rule は common / secure / seize / shatter / naadam / triumph |
+| `data/ledger/<rule>.md` | 値台帳（正典）。rule は common / secure / seize / shatter / naadam / triumph / sim_system / sim_tank / sim_healer / sim_melee / sim_ranged / sim_caster |
 | `data/sources.md` | 出典台帳。値台帳の「出典」列の ID を引く |
 | `data/ingame-checks.md` | ゲーム内でしか確かめられない値の確認手順と結果 |
 | `data/official/<出典ID>.md` | 公式（スクウェア・エニックス）の原文抜粋。© SQUARE ENIX |
@@ -31,8 +31,10 @@ FF14 フロントラインの早見表（ルール別5ページ＋今日のル�
 | `data/judgments.md` | 判定の記録（ユーザーが ○／× を付けたときの値）。`apply_review.py` が書く。公式でない ○ の行は、値がこれと違うと validate が止まる |
 | `tools/build.py` | 台帳から公開ページを生成する（○ の行しか使えない。× や空欄の行を参照すると止まる）。画面の wide/compact の境界（`WIDE_MIN_W` / `WIDE_MIN_H`）、横向き（PC と同じ並び）にする下限（`COMPACT_LANDSCAPE_MIN_W`）と、compact の DOM 移動（`syncRefs` / `syncNav`、横向きは PC と同じ扱い）もここ |
 | `tools/pages.py` | ルール別のページの中身（どの行をどのカードに出すか）。数を書かない。補足の「〜のしかた」は `cls="ref"`（compact の縦向きで折り畳み・並び替え） |
+| `tools/sim.py` | 与ダメージシミュレータ（`sim_*` と `common`・`triumph` の台帳からデータ整形・基準計算・HTML/JS生成。台湾版 `zh-hant` は `雪精の祝福` 非表示） |
+| `tools/extract_sim_official.py` | 公式ジョブガイド・PvPガイド（7言語）から `sim_*` 台帳・原文抜粋・`terms.md` を機械抽出する保守用スクリプト |
 | `assets/` | 見た目（`site.css`。末尾に compact のメディアクエリ）、自作のアイコン（`icons.svg`）、公式サイトの画像（`img/`、出どころは `img/SOURCES.tsv`） |
-| `<lang>/` | 生成物（lang は ja / en / de / fr / ko / zh-hans / zh-hant。トップ（今日のルール。印と自動選択は `TODAY_LANGS` の言語だけ）、`<rule>/`、`jobs/`、`links/`、`sources/`）。`index.html` は言語の振り分けの入口、`<rule>/` などは前の日本語のページの場所の案内。手で直さない。**zh-hant は演習戦（triumph）を出さない**（台湾版は 7.5 未実装） |
+| `<lang>/` | 生成物（lang は ja / en / de / fr / ko / zh-hans / zh-hant。トップ（今日のルール。印と自動選択は `TODAY_LANGS` の言語だけ）、`<rule>/`、`sim/`、`jobs/`、`unknowns/`、`sources/`）。`index.html` は言語の振り分けの入口、`<rule>/` などは前の日本語のページの場所の案内。手で直さない。**zh-hant は演習戦（triumph）を出さない**（台湾版は 7.5 未実装） |
 | `data/i18n/` | 日本語以外の訳（用語 terms.md・言い回し ui.md・台帳の文 text.md）。`tools/i18n.py` で検査・足りない行の追加 |
 | `README.md` | 公開向けの説明（使い方・データの方針・間違いの知らせ方・権利）。`build.py` が HTML にして `about.html` を生成し、各ページの下の「このサイトについて」からリンクする。素材や方針を変えたら直す |
 | `tests/frontline/` | 自動検査（数字の出どころ・× の行と旧値の不在・変異テスト・wide のスクロールなしと画面上24px・compact の全言語/全ルールでの横スクロールなし/16px/タップ44px/文字の重なり/帯の見切れ/横向きは PC と同じ並びの2列・今日のルール） |
@@ -68,7 +70,7 @@ python tools/i18n.py check                            # 訳の表の検査（足
 python tools/i18n.py collect                          # 足りない訳の行を表に足す（訳の欄は空）
 python -m pytest tests/frontline                                # 自動検査（ブラウザの検査は Chrome か Edge が要る）
 python -m pytest tests/frontline -q -k compact                  # スマホ表示（全言語・全ルール）だけ先に見る
-python tools/review_page.py                           # 確認用ページを作る（reports/20261027_1/review/index.html）
+python tools/review_page.py                           # 確認用ページを作る（reports/20261225_1/review/index.html）
 python tools/apply_review.py <判定.json> --dry-run      # 判定の取り込みを試す（台帳は変えない）
 python tools/apply_review.py <判定.json>                # 判定を台帳の「採否」「コメント」に取り込む
 ```

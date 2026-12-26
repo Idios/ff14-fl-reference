@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build
 import i18n
 
-SCOPES = ["home", *build.RULE_ORDER]
+SCOPES = ["home", *build.RULE_ORDER, "sim"]
 ACCENTS = {
     "home": ("#3987e5", "#1e40af"),
     "secure": ("#d97706", "#f59e0b"),
@@ -27,6 +27,7 @@ ACCENTS = {
     "shatter": ("#0284c7", "#0ea5e9"),
     "naadam": ("#0d9488", "#14b8a6"),
     "triumph": ("#059669", "#10b981"),
+    "sim": ("#dc2626", "#991b1b"),
 }
 LATIN_FONT = "DejaVu-Sans-Bold"
 CJK_FONT = {
@@ -70,11 +71,14 @@ def render(lang: str, scope: str) -> Path:
     if scope == "home":
         title = site_title
         subtitle = ""
+    elif scope == "sim":
+        title = build.L("ダメージ計算")
+        subtitle = site_title
     else:
         name, sub = build.rule_names(scope)
         title = name
         subtitle = sub
-    title_size = fit_size(title, 72 if scope == "home" else 68, 1000, 36)
+    title_size = fit_size(title, 72 if scope in ("home", "sim") else 68, 1000, 36)
     subtitle_size = fit_size(subtitle, 40, 1000, 26) if subtitle else 0
     out = build.OGP_DIR / f"{lang}-{scope}.png"
     build.OGP_DIR.mkdir(parents=True, exist_ok=True)

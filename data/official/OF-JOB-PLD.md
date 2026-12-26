@@ -11,3 +11,91 @@
 - （COM-LB-RULE）「時間経過でプレイヤーごとのリミットゲージが蓄積していきます。部隊の現在の順位によって蓄積量に補正がかかります。」
 - （COM-LBB-PLD）「ファランクス … 発動条件：「リミットゲージ」最大 / 蓄積時間：135秒」
 - （NAA-CLAIM-GUARDIAN）「【6.25】対象のパーティメンバーがオブジェクトにアクセスしている間は「対象が受ける攻撃を肩代わりする」の効果が無効化されるようになります。／【ジョブガイド】ただし、対象がオブジェクトにアクセスしている場合は、この効果が無効化される。」
+
+## PvPアクション抜粋（シミュレータ用）
+
+- （ATNK-PLD-A01-POT）「ファストブレード … 威力：5000」
+- （ATNK-PLD-A01-ATYPE）「ファストブレード … 物理攻撃」
+- （ATNK-PLD-A01-CLASS）「ファストブレード … ウェポンスキル」
+- （ATNK-PLD-A01-SCOPE）「ファストブレード … 対象に物理攻撃」
+- （ATNK-PLD-A02-POT）「ライオットソード … 威力：6000」
+- （ATNK-PLD-A02-ATYPE）「ライオットソード … 物理攻撃」
+- （ATNK-PLD-A02-CLASS）「ライオットソード … ウェポンスキル」
+- （ATNK-PLD-A02-SCOPE）「ライオットソード … 対象に物理攻撃」
+- （ATNK-PLD-A03-POT）「ロイヤルアソリティ … 威力：7000」
+- （ATNK-PLD-A03-ATYPE）「ロイヤルアソリティ … 物理攻撃」
+- （ATNK-PLD-A03-CLASS）「ロイヤルアソリティ … ウェポンスキル」
+- （ATNK-PLD-A03-SCOPE）「ロイヤルアソリティ … 対象に物理攻撃」
+- （ATNK-PLD-A04-POT）「シールドスマイト … 威力：8000」
+- （ATNK-PLD-A04-GUARD）「「防御」の被ダメージ軽減効果を半減させる」
+- （ATNK-PLD-A04-VULN）「対象が受けるダメージを10％」
+- （ATNK-PLD-A04-ATYPE）「シールドスマイト … 物理攻撃」
+- （ATNK-PLD-A04-CLASS）「シールドスマイト … ウェポンスキル」
+- （ATNK-PLD-A04-SCOPE）「シールドスマイト … 前方扇範囲物理攻撃」
+- （ATNK-PLD-A04-RADIUS）「シールドスマイト … 8m」
+- （ATNK-PLD-A05-POT）「ホーリースピリット … 威力：8000」
+- （ATNK-PLD-A05-ATYPE）「ホーリースピリット … 魔法攻撃」
+- （ATNK-PLD-A05-CLASS）「ホーリースピリット … 魔法」
+- （ATNK-PLD-A05-SCOPE）「ホーリースピリット … 対象に魔法攻撃」
+- （ATNK-PLD-A06-POT）「インペラトル … 威力：4000」
+- （ATNK-PLD-A06-ATYPE）「インペラトル … 魔法攻撃」
+- （ATNK-PLD-A06-CLASS）「インペラトル … アビリティ」
+- （ATNK-PLD-A06-SCOPE）「インペラトル … 対象とその周囲の敵に範囲魔法攻撃」
+- （ATNK-PLD-A06-RADIUS）「インペラトル … 5m」
+- （ATNK-PLD-A07-POT）「インターヴィーン … 威力：2000」
+- （ATNK-PLD-A07-ATYPE）「インターヴィーン … 物理攻撃」
+- （ATNK-PLD-A07-CLASS）「インターヴィーン … アビリティ」
+- （ATNK-PLD-A07-SCOPE）「インターヴィーン … 対象に急接近して物理攻撃」
+- （ATNK-PLD-A08-DMGUP）「与ダメージを15％」
+- （ATNK-PLD-A08-MIT）「15％軽減」
+- （ATNK-PLD-A08-BARRIER）「バリア量：回復力8000相当」
+- （ATNK-PLD-A08-BURST-PCT）「威力：残りバリア量の150％分」
+- （ATNK-PLD-A08-ATYPE）「ホーリーシェルトロン … 魔法ダメージ」
+- （ATNK-PLD-A08-CLASS）「ホーリーシェルトロン … アビリティ」
+- （ATNK-PLD-A08-SCOPE）「ホーリーシェルトロン … 自身の周囲の敵に魔法ダメージ」
+- （ATNK-PLD-A10-POT）「ロイエ … 威力：9000」
+- （ATNK-PLD-A10-ATYPE）「ロイエ … 物理攻撃」
+- （ATNK-PLD-A10-CLASS）「ロイエ … ウェポンスキル」
+- （ATNK-PLD-A10-SCOPE）「ロイエ … 対象に物理攻撃」
+- （ATNK-PLD-A11-POT）「ゲベート … 威力：10000」
+- （ATNK-PLD-A11-ATYPE）「ゲベート … 物理攻撃」
+- （ATNK-PLD-A11-CLASS）「ゲベート … ウェポンスキル」
+- （ATNK-PLD-A11-SCOPE）「ゲベート … 対象に物理攻撃」
+- （ATNK-PLD-A12-POT）「グラブカッマー … 威力：11000」
+- （ATNK-PLD-A12-ATYPE）「グラブカッマー … 物理攻撃」
+- （ATNK-PLD-A12-CLASS）「グラブカッマー … ウェポンスキル」
+- （ATNK-PLD-A12-SCOPE）「グラブカッマー … 対象に物理攻撃」
+- （ATNK-PLD-A13-POT）「コンフィテオル … 威力：10000」
+- （ATNK-PLD-A13-ATYPE）「コンフィテオル … 魔法攻撃」
+- （ATNK-PLD-A13-CLASS）「コンフィテオル … 魔法」
+- （ATNK-PLD-A13-SCOPE）「コンフィテオル … 対象とその周囲の敵に範囲魔法攻撃」
+- （ATNK-PLD-A13-RADIUS）「コンフィテオル … 5m」
+- （ATNK-PLD-A14-POT）「ブレード・オブ・フェイス … 威力：11000」
+- （ATNK-PLD-A14-ATYPE）「ブレード・オブ・フェイス … 魔法攻撃」
+- （ATNK-PLD-A14-CLASS）「ブレード・オブ・フェイス … 魔法」
+- （ATNK-PLD-A14-SCOPE）「ブレード・オブ・フェイス … 対象とその周囲の敵に範囲魔法攻撃」
+- （ATNK-PLD-A14-RADIUS）「ブレード・オブ・フェイス … 5m」
+- （ATNK-PLD-A15-POT）「ブレード・オブ・トゥルース … 威力：12000」
+- （ATNK-PLD-A15-ATYPE）「ブレード・オブ・トゥルース … 魔法攻撃」
+- （ATNK-PLD-A15-CLASS）「ブレード・オブ・トゥルース … 魔法」
+- （ATNK-PLD-A15-SCOPE）「ブレード・オブ・トゥルース … 対象とその周囲の敵に範囲魔法攻撃」
+- （ATNK-PLD-A15-RADIUS）「ブレード・オブ・トゥルース … 5m」
+- （ATNK-PLD-A16-POT）「ブレード・オブ・ヴァラー … 威力：13000」
+- （ATNK-PLD-A16-ATYPE）「ブレード・オブ・ヴァラー … 魔法攻撃」
+- （ATNK-PLD-A16-CLASS）「ブレード・オブ・ヴァラー … 魔法」
+- （ATNK-PLD-A16-SCOPE）「ブレード・オブ・ヴァラー … 対象とその周囲の敵に範囲魔法攻撃」
+- （ATNK-PLD-A16-RADIUS）「ブレード・オブ・ヴァラー … 5m」
+- （ATNK-PLD-LB01-MIT）「33％軽減」
+- （SIM-ROLE-RAMPAGE-POT）「ランページ … 威力：8000」
+- （SIM-ROLE-RAMPAGE-VULN）「対象が受けるダメージを25％」
+- （SIM-ROLE-RAMPAGE-ATYPE）「ランページ … 物理攻撃」
+- （SIM-ROLE-RAMPAGE-CLASS）「ランページ … アビリティ」
+- （SIM-ROLE-RAMPAGE-SCOPE）「ランページ … 自身の周囲の敵に範囲物理攻撃」
+- （SIM-ROLE-RAMPAGE-RADIUS）「ランページ … 10m」
+- （SIM-ROLE-RAMPART-MIT）「被ダメージを50％軽減」
+- （SIM-ROLE-FULLSWING-POT）「フルスイング … 威力：8000」
+- （SIM-ROLE-FULLSWING-GUARD）「「防御」効果中の対象に実行すると、その効果を解除する」
+- （SIM-ROLE-FULLSWING-ATYPE）「フルスイング … 物理攻撃」
+- （SIM-ROLE-FULLSWING-CLASS）「フルスイング … アビリティ」
+- （SIM-ROLE-FULLSWING-SCOPE）「フルスイング … 対象に物理攻撃」
+- （SIM-CMN-GUARD-MIT）「防御 … 自身が受けるダメージを99％軽減させる」
