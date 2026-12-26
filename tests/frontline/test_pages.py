@@ -1505,7 +1505,7 @@ def test_sim_compact_popups_fit_and_close(browser, rel: str) -> None:
         assert order["skillsBottom"] <= order["comboTop"] + 1, (rel, order)
         if page.locator(".cb-step").count() == 0:
             page.locator(".sk-add").first.tap()
-        for mode in ("job-att", "mods-att", "job-def", "mods-def", "breakdown"):
+        for mode in ("job-att", "mods-att", "job-def", "mods-def", "breakdown", "share-card"):
             page.locator(f".panel.sim [data-open-pop='{mode}']").tap()
             info = page.evaluate("""() => {
                 const bg = document.getElementById('sim-pop-bg');
@@ -1678,6 +1678,135 @@ def test_sim_url_redirects_and_no_recursive_loop(browser) -> None:
         page.goto(f"{base}/nonexistent-spa-test/")
         page.wait_for_timeout(200)
         assert page.url == f"{base}/nonexistent-spa-test/"
+        assert errors == []
+    finally:
+        ctx.close()
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_sim_share_card(browser, data) -> None:
+    """HTTP 配信で共有カード（1200×675 PNG）の描画・保存・コピー・X リンク・0/10/14 手を検証する。"""
+    import base64
+    import functools
+    import http.server
+    import threading
+    from pathlib import Path
+    from urllib.parse import unquote
+
+    import sim
+
+    i18n.set_lang("ja")
+    spec = sim.load_sim_spec(data, "ja")
+
+    class QuietHandler(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, format: str, *args: object) -> None:
+            return
+
+    handler = functools.partial(QuietHandler, directory=str(FRONT))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    port = srv.server_address[1]
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    base = f"http://127.0.0.1:{port}"
+    ctx = browser.new_context(viewport={"width": 1920, "height": 912}, accept_downloads=True)
+    page = ctx.new_page()
+    errors: list[str] = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.goto(f"{base}/sim/ja/")
+        page.wait_for_timeout(150)
+
+        def open_and_check_png() -> bytes:
+            page.locator(".panel.sim [data-open-pop='share-card']").click()
+            page.wait_for_selector("#sim-card-cv[data-card-ready='1']", timeout=5000)
+            info = page.evaluate("""() => {
+                const cv = document.getElementById('sim-card-cv');
+                return {w: cv.width, h: cv.height, url: cv.toDataURL('image/png')};
+            }""")
+            assert (info["w"], info["h"]) == (1200, 675), info
+            raw = base64.b64decode(info["url"].split(",", 1)[1])
+            assert raw[:8] == b"\x89PNG\r\n\x1a\n"
+            assert len(raw) > 30_000, len(raw)
+            return raw
+
+        # 1. デフォルト 3 手
+        open_and_check_png()
+        x_href = unquote(page.evaluate("document.querySelector('.sp-card-acts a.s-pop-btn').href"))
+        assert spec.jobs["DRG"].name in x_href and spec.jobs["WHM"].name in x_href, x_href
+        assert "#a=DRG" in x_href, x_href
+
+        # PNG 保存
+        with page.expect_download() as dl_info:
+            page.locator("[data-card-action='download']").click()
+        dl = dl_info.value
+        assert dl.suggested_filename == "flref-combo-DRG-WHM.png", dl.suggested_filename
+        dl_bytes = Path(dl.path()).read_bytes()
+        assert dl_bytes[:8] == b"\x89PNG\r\n\x1a\n" and len(dl_bytes) > 30_000
+        assert page.locator("#sim-card-msg").text_content() == "PNGを保存しました"
+
+        # 画像コピー（ClipboardItem と navigator.clipboard.write をスタブして PNG Blob を検証）
+        page.evaluate("""() => {
+            window.__copiedCard = null;
+            window.ClipboardItem = function (items) { this.items = items; };
+            Object.defineProperty(navigator, 'clipboard', {
+                configurable: true,
+                value: {
+                    write: async (list) => {
+                        const blob = await list[0].items['image/png'];
+                        window.__copiedCard = {type: blob.type, size: blob.size};
+                    }
+                }
+            });
+        }""")
+        page.locator("[data-card-action='copy']").click()
+        page.wait_for_function("() => document.getElementById('sim-card-msg').textContent === '画像をコピーしました'", timeout=5000)
+        copied = page.evaluate("window.__copiedCard")
+        assert copied["type"] == "image/png" and copied["size"] > 30_000, copied
+        page.locator("#sim-pop-bg .sim-pop-close").click()
+
+        # 2. 0 手（クリア後）
+        page.locator("[data-action='clear']").click()
+        open_and_check_png()
+        page.locator("#sim-pop-bg .sim-pop-close").click()
+
+        # 3. 10 手（バフ・軽減・バリア・高揚・不退転・雪精の祝福あり）
+        drg_acts = [a.id for a in spec.actions.values() if a.job == "DRG"]
+        steps10 = [sim.ComboStep(aid, spec.actions[aid].variants[0].key) for aid in drg_acts[:10]]
+        st10 = sim.SimUrlState(
+            att=sim.AttackerState(
+                job="DRG",
+                battle_high=5,
+                sheer_will=True,
+                buffs=("BUFF-DRG-A06", "ROLE-BLOODBATH", "BUFF-AST-LB01", "BUFF-SCH-A06"),
+            ),
+            dfn=sim.DefenderState(
+                job="WHM",
+                battle_high=2,
+                guard="active",
+                snow_blessing=True,
+                barriers=("ROLE-STONESKIN2",),
+                target_debuffs=("ROLE-PHANTOMDART",),
+            ),
+            steps=steps10,
+        )
+        page.goto(f"{base}/sim/ja/" + sim.encode_hash(st10))
+        page.wait_for_timeout(150)
+        open_and_check_png()
+        page.locator("#sim-pop-bg .sim-pop-close").click()
+
+        # 4. 14 手（+3 オーバーフロー表示）
+        steps14 = (steps10 + steps10[:4])[:14]
+        st14 = sim.SimUrlState(att=st10.att, dfn=st10.dfn, steps=steps14)
+        page.goto(f"{base}/sim/ja/" + sim.encode_hash(st14))
+        page.wait_for_timeout(150)
+        open_and_check_png()
+        page.locator("#sim-pop-bg .sim-pop-close").click()
+
+        # 5. 英語版
+        page.goto(f"{base}/sim/en/")
+        page.wait_for_timeout(150)
+        open_and_check_png()
         assert errors == []
     finally:
         ctx.close()
