@@ -76,3 +76,4 @@
 - （ATNK-DRK-LB01-CLASS）「イーブンタイド … リミットゲージ」
 - （ATNK-DRK-LB01-SCOPE）「イーブンタイド … 前後直線範囲に対して範囲魔法攻撃」
 - （ATNK-DRK-LB01-RADIUS）「イーブンタイド … 30m」
+- （ATNK-DRK-A08-DUR）「ソルトアース … 効果時間：10秒」

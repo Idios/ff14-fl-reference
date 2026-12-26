@@ -132,7 +132,37 @@ EXCL_GROUPS: dict[str, str] = {
 BUFF_ONLY_ACTIONS: set[tuple[str, str]] = {
     ("NIN", "A07"),  # 分身の術（EXTRA-NIN-A07 + BAR-NIN-A07）
     ("BLM", "A17"),  # リース・オブ・ファイア（EXTRA-BLM-A17）
+    ("SAM", "A06"),  # 必殺剣・地天（反撃専用: BUFF-SAM-A06 + MIT-SAM-A06 のみ保持）
+    ("BLM", "A18"),  # リース・オブ・アイス（反撃専用: MIT-BLM-A18 のみ保持）
 }
+
+# LB 発動後に派生する攻撃アクション（LB・ロールタブへ分類、元のアクション分類 acls は保持）
+LB_DERIVED_ACTIONS: set[tuple[str, str]] = {
+    ("PLD", "A14"), ("PLD", "A15"), ("PLD", "A16"),  # ファランクス派生
+    ("WAR", "A09"), ("WAR", "A13"),                  # 原初の怒号（原初の解放）派生
+    ("DRK", "A13"),                                  # イーブンタイド派生
+    ("SCH", "A08"),                                  # セラフィズム派生
+    ("AST", "A12"),                                  # 星河一天派生
+    ("RPR", "A11"), ("RPR", "A12"), ("RPR", "A13"), ("RPR", "A16"), ("RPR", "A17"),  # レムール・テネブレー派生
+    ("VPR", "A13"), ("VPR", "A14"), ("VPR", "A15"), ("VPR", "A16"), ("VPR", "A18"),  # 大空喰らう蛇（祖霊降ろし）派生
+    ("VPR", "A24"), ("VPR", "A25"), ("VPR", "A26"), ("VPR", "A27"),                  # 祖霊の蛇
+    ("BRD", "A09"),                                  # 英雄のファンタジア派生
+    ("BLM", "A12"), ("BLM", "A16"), ("BLM", "A19"), ("BLM", "A20"),  # ソウルレゾナンス／エレメントスター派生
+    ("SMN", "A08"), ("SMN", "A09"), ("SMN", "A11"), ("SMN", "A12"), ("SMN", "A13"), ("SMN", "A14"),  # サモン・バハムート／フェニックス派生
+    ("PCT", "A25"),                                  # ウォール・オブ・ファット派生
+}
+
+# 攻撃スキルから付与される自己バフ（バフ・シナジー選択欄には出さずコンボ経由で有効化）
+COMBO_ONLY_SELF_BUFFS: set[str] = {
+    "BUFF-VPR-LB01",  # 大空喰らう蛇（惨毒 +25%・命中付与）
+    "BUFF-MNK-A09",   # 鳳凰の舞（紅蓮の神髄 +50%・次WS1回）
+    "BUFF-RDM-A06",   # デプラスマン（次魔法1回 +15%）
+    "BUFF-RDM-A05",   # コル・ア・コル（モノマキー +15%・命中付与）
+    "BUFF-SAM-A07",   # 峰打ち（崩し［弱］ +15%・命中付与）
+}
+
+# 戦士の原初の解放で威力が上がるアクション
+WAR_RELEASE_ACTIONS: tuple[str, ...] = ("WAR-A04", "WAR-A10", "WAR-A11", "WAR-A12")
 
 # ロールアクション対象制限（所有者ロール・適用範囲）
 ROLE_MOD_SCOPES: dict[str, tuple[str, Literal["role", "role_ally"]]] = {
@@ -170,6 +200,7 @@ class CalcRules:
     snow_barrier_pct: float | None  # zh-hant では None
     bh_eff_pct: list[float]  # index 0..5 (0=0.0)
     src_ids: dict[str, str]
+    dot_tick_sec: float = 3.0
 
 
 @dataclass
@@ -198,6 +229,7 @@ class ModSpec:
     scope: ModScope = "self"
     one_shot: bool = False
     one_shot_cls: ActionClass | Literal[""] = ""
+    combo_only: bool = False
     excl_group: str | None = None
     icon: str = ""
     extra_pot: float = 0.0
@@ -234,6 +266,14 @@ class VariantSpec:
     sets_pressure_point: bool = False
     auto_kuzushi: bool = False
     kuzushi_pct: float = 0.0
+    scale_mode: str = ""
+    scale_min_pot: float = 0.0
+    scale_max_pot: float = 0.0
+    scale_thr: float = 50.0
+    flat_bonus: float = 0.0
+    dot_pot: float = 0.0
+    dot_ticks: int = 0
+    snapshot_oneshot: bool = False
 
 
 @dataclass
@@ -258,6 +298,7 @@ class ActionSpec:
     radius_src: str = ""
     inner_radius: int = 0
     inner_radius_src: str = ""
+    var_hint: str = ""
 
 
 @dataclass
@@ -456,6 +497,7 @@ def _load_calc_rules(d: build.Data, snow_enabled: bool) -> CalcRules:
         "sheer_will_combine": "SIM-CALC-SHEER-WILL-COMBINE",
         "guard_mit_pct": "SIM-CMN-GUARD-MIT",
         "sheer_will_mult": "SEC-SHEER-WILL-MULT",
+        "dot_tick_sec": "SIM-CALC-DOT-TICK-SEC",
     }
     if snow_enabled:
         snow_pct = d.num("TRI-SNOW-BARRIER-PCT", "%（最大HPに対して）")
@@ -477,6 +519,7 @@ def _load_calc_rules(d: build.Data, snow_enabled: bool) -> CalcRules:
         snow_barrier_pct=snow_pct,
         bh_eff_pct=bh_eff,
         src_ids=src_ids,
+        dot_tick_sec=d.num("SIM-CALC-DOT-TICK-SEC", "秒"),
     )
 
 
@@ -564,12 +607,30 @@ def load_sim_spec(d: build.Data, lang: str | None = None) -> SimSpec:
                 atype = _atype_from_val(d.row(f"{rid_prefix}-ATYPE").value)
                 srcs.append(f"{rid_prefix}-ATYPE")
             variants: list[VariantSpec] = []
+            var_hint = ""
             if d.has(f"{rid_prefix}-POT-MIN") and d.has(f"{rid_prefix}-POT-MAX"):
                 pmin = d.num(f"{rid_prefix}-POT-MIN", "威力")
                 pmax = d.num(f"{rid_prefix}-POT-MAX", "威力")
-                variants.append(VariantSpec("min", L("最小"), "potency", pmin, src_ids=[f"{rid_prefix}-POT-MIN", *srcs]))
-                variants.append(VariantSpec("max", L("最大"), "potency", pmax, src_ids=[f"{rid_prefix}-POT-MAX", *srcs]))
-                srcs.extend([f"{rid_prefix}-POT-MIN", f"{rid_prefix}-POT-MAX"])
+                if rslug == "SMITE" and d.has(f"{rid_prefix}-THR"):
+                    thr = d.num(f"{rid_prefix}-THR", "%")
+                    interp_id = "SIM-CALC-VAR-INTERP"
+                    d.row(interp_id)
+                    thr_id = f"{rid_prefix}-THR"
+                    b_srcs = [f"{rid_prefix}-POT-MIN", f"{rid_prefix}-POT-MAX", thr_id, interp_id, *srcs]
+                    span = 100.0 - thr
+                    variants.append(VariantSpec("auto", L("自動"), "potency", pmin, src_ids=list(b_srcs), scale_mode="target_hp_low", scale_min_pot=pmin, scale_max_pot=pmax, scale_thr=thr))
+                    variants.append(VariantSpec("min", F("HP{0}%", 100), "potency", pmin, src_ids=[f"{rid_prefix}-POT-MIN", *srcs]))
+                    for hp_p in (75, 50):
+                        if hp_p > thr:
+                            t = (100.0 - hp_p) / span
+                            variants.append(VariantSpec(f"hp{hp_p}", F("HP{0}%", hp_p), "potency", pmin + (pmax - pmin) * t, src_ids=list(b_srcs)))
+                    variants.append(VariantSpec("max", F("HP{0}%↓", int(thr)), "potency", pmax, src_ids=[f"{rid_prefix}-POT-MAX", thr_id, *srcs]))
+                    srcs.extend([f"{rid_prefix}-POT-MIN", f"{rid_prefix}-POT-MAX", thr_id, interp_id])
+                    var_hint = F("対象の残りHPが低いほど上昇（{0}%以下で最大）", int(thr))
+                else:
+                    variants.append(VariantSpec("min", L("最小"), "potency", pmin, src_ids=[f"{rid_prefix}-POT-MIN", *srcs]))
+                    variants.append(VariantSpec("max", L("最大"), "potency", pmax, src_ids=[f"{rid_prefix}-POT-MAX", *srcs]))
+                    srcs.extend([f"{rid_prefix}-POT-MIN", f"{rid_prefix}-POT-MAX"])
             else:
                 p = d.num(f"{rid_prefix}-POT", "威力")
                 variants.append(VariantSpec("base", "", "potency", p, src_ids=[f"{rid_prefix}-POT", *srcs]))
@@ -598,6 +659,7 @@ def load_sim_spec(d: build.Data, lang: str | None = None) -> SimSpec:
                 shape=shape,
                 radius=radius,
                 radius_src=rad_src,
+                var_hint=var_hint,
             )
             role_actions[role_ja].append(aid)
 
@@ -655,6 +717,7 @@ def load_sim_spec(d: build.Data, lang: str | None = None) -> SimSpec:
                     scope=scope,
                     one_shot=bool(os_cls),
                     one_shot_cls=os_cls,
+                    combo_only=(mid in COMBO_ONLY_SELF_BUFFS),
                     excl_group=EXCL_GROUPS.get(mid),
                     icon=icon_path,
                 )
@@ -870,12 +933,13 @@ def load_sim_spec(d: build.Data, lang: str | None = None) -> SimSpec:
             if (code, tag) in BUFF_ONLY_ACTIONS:
                 continue
 
-            # 攻撃アクション登録（特殊非ダメージ: SCH-A04 展開戦術、SCH-A05 連環計、PLD-A08 ホーリーシェルトロン爆破）
+            # 攻撃アクション登録（特殊非ダメージ: SCH-A04 展開戦術、SCH-A05 連環計、PLD-A08 ホーリーシェルトロン爆破、WAR-LB01 原初の怒号）
             is_sch_deploy = code == "SCH" and tag == "A04"
             is_sch_stratagem = code == "SCH" and tag == "A05"
             is_pld_sheltron = code == "PLD" and tag == "A08" and f"{base_id}-BURST-PCT" in rids
+            is_war_lb = code == "WAR" and tag == "LB01"
             has_pot = any(k in rids for k in (f"{base_id}-POT", f"{base_id}-POT-MIN", f"{base_id}-S0-POT"))
-            if not (has_pot or is_sch_deploy or is_sch_stratagem or is_pld_sheltron):
+            if not (has_pot or is_sch_deploy or is_sch_stratagem or is_pld_sheltron or is_war_lb):
                 continue
 
             guard_eff: GuardEffect = "none"
@@ -890,18 +954,25 @@ def load_sim_spec(d: build.Data, lang: str | None = None) -> SimSpec:
                 act_srcs.append(f"{base_id}-ATYPE")
 
             variants: list[VariantSpec] = []
+            var_hint = ""
             if is_sch_deploy:
                 variants.append(VariantSpec("base", "", "none", 0.0, src_ids=[f"{base_id}-SCOPE", *act_srcs], wf_hits=0))
             elif is_sch_stratagem:
                 variants.append(VariantSpec("base", "", "none", 0.0, src_ids=[f"{base_id}-VULN", *act_srcs], wf_hits=0))
                 act_srcs.append(f"{base_id}-VULN")
+            elif is_war_lb:
+                variants.append(VariantSpec("base", "", "none", 0.0, src_ids=[f"{base_id}-SCOPE", f"{base_id}-RADIUS", *act_srcs], wf_hits=0))
             elif is_pld_sheltron:
                 bar_v = d.num(f"{base_id}-BARRIER", "回復力")
                 bpct = d.num(f"{base_id}-BURST-PCT", "%")
                 full_pot = bar_v * bpct / 100.0
-                variants.append(VariantSpec("full", L("満了"), "potency", full_pot, src_ids=[f"{base_id}-BARRIER", f"{base_id}-BURST-PCT", *act_srcs]))
-                variants.append(VariantSpec("half", L("半分"), "potency", full_pot * 0.5, src_ids=[f"{base_id}-BARRIER", f"{base_id}-BURST-PCT", *act_srcs]))
+                b_srcs = [f"{base_id}-BARRIER", f"{base_id}-BURST-PCT", *act_srcs]
+                variants.append(VariantSpec("full", "100%", "potency", full_pot, src_ids=list(b_srcs)))
+                variants.append(VariantSpec("p75", "75%", "potency", full_pot * 0.75, src_ids=list(b_srcs)))
+                variants.append(VariantSpec("half", "50%", "potency", full_pot * 0.5, src_ids=list(b_srcs)))
+                variants.append(VariantSpec("p25", "25%", "potency", full_pot * 0.25, src_ids=list(b_srcs)))
                 act_srcs.extend([f"{base_id}-BARRIER", f"{base_id}-BURST-PCT"])
+                var_hint = F("残りバリア割合（最大量の{0}%を威力化）", int(bpct))
             elif code == "DNC" and tag == "A13" and f"{base_id}-S0-POT" in rids:
                 cmult = d.num(f"{base_id}-CLOSE-MULT", "倍")
                 st_pots = [d.num(f"{base_id}-S{st}-POT", "威力") for st in range(dnc_max_acclaim + 1)]
@@ -1001,103 +1072,216 @@ def load_sim_spec(d: build.Data, lang: str | None = None) -> SimSpec:
             elif f"{base_id}-POT-MIN" in rids and f"{base_id}-POT-MAX" in rids:
                 pmin = d.num(f"{base_id}-POT-MIN", "威力")
                 pmax = d.num(f"{base_id}-POT-MAX", "威力")
-                variants.append(VariantSpec("min", L("最小"), "potency", pmin, src_ids=[f"{base_id}-POT-MIN", *act_srcs]))
-                variants.append(VariantSpec("max", L("最大"), "potency", pmax, src_ids=[f"{base_id}-POT-MAX", *act_srcs]))
-                act_srcs.extend([f"{base_id}-POT-MIN", f"{base_id}-POT-MAX"])
+                min_id, max_id = f"{base_id}-POT-MIN", f"{base_id}-POT-MAX"
+                interp_id = "SIM-CALC-VAR-INTERP"
+                if (code, tag) == ("DRG", "A13") and f"{base_id}-MAX-DIST" in rids:
+                    d.row(interp_id)
+                    dist_id = f"{base_id}-MAX-DIST"
+                    max_d = int(d.num(dist_id, "m"))
+                    b_srcs = [min_id, max_id, dist_id, interp_id, *act_srcs]
+                    variants.append(VariantSpec("min", F("{0}m", 0), "potency", pmin, src_ids=[min_id, *act_srcs]))
+                    for dist_v in (5, 10):
+                        if dist_v < max_d:
+                            variants.append(VariantSpec(f"d{dist_v}", F("{0}m", dist_v), "potency", pmin + (pmax - pmin) * dist_v / max_d, src_ids=list(b_srcs)))
+                    variants.append(VariantSpec("max", F("{0}m+", max_d), "potency", pmax, src_ids=[max_id, dist_id, *act_srcs]))
+                    act_srcs.extend([min_id, max_id, dist_id, interp_id])
+                    var_hint = F("対象との距離で威力が変化（{0}mで最大）", max_d)
+                elif (code, tag) in (("DRG", "A12"), ("GNB", "A09"), ("RPR", "A04")) and f"{base_id}-THR" in rids:
+                    d.row(interp_id)
+                    thr_id = f"{base_id}-THR"
+                    thr = d.num(thr_id, "%")
+                    span = 100.0 - thr
+                    b_srcs = [min_id, max_id, thr_id, interp_id, *act_srcs]
+                    variants.append(VariantSpec("auto", L("自動"), "potency", pmin, src_ids=list(b_srcs), scale_mode="target_hp_low", scale_min_pot=pmin, scale_max_pot=pmax, scale_thr=thr))
+                    variants.append(VariantSpec("min", F("HP{0}%", 100), "potency", pmin, src_ids=[min_id, *act_srcs]))
+                    for hp_p in (75, 50):
+                        if hp_p > thr:
+                            t = (100.0 - hp_p) / span
+                            variants.append(VariantSpec(f"hp{hp_p}", F("HP{0}%", hp_p), "potency", pmin + (pmax - pmin) * t, src_ids=list(b_srcs)))
+                    variants.append(VariantSpec("max", F("HP{0}%↓", int(thr)), "potency", pmax, src_ids=[max_id, thr_id, *act_srcs]))
+                    act_srcs.extend([min_id, max_id, thr_id, interp_id])
+                    var_hint = F("対象の残りHPが低いほど上昇（{0}%以下で最大）", int(thr))
+                elif (code, tag) in (("WAR", "A05"), ("WAR", "A06"), ("DRK", "LB01")):
+                    d.row(interp_id)
+                    b_srcs = [min_id, max_id, interp_id, *act_srcs]
+                    variants.append(VariantSpec("max", F("HP{0}%", 100), "potency", pmax, src_ids=[max_id, *act_srcs]))
+                    for hp_p in (75, 50, 25):
+                        variants.append(VariantSpec(f"hp{hp_p}", F("HP{0}%", hp_p), "potency", pmin + (pmax - pmin) * (hp_p / 100.0), src_ids=list(b_srcs)))
+                    variants.append(VariantSpec("min", L("HP1"), "potency", pmin, src_ids=[min_id, *act_srcs]))
+                    act_srcs.extend([min_id, max_id, interp_id])
+                    var_hint = L("自身の残りHPが高いほど上昇")
+                elif (code, tag) in (("DRK", "A04"), ("DRK", "A09"), ("DRK", "A10"), ("DRK", "A11")):
+                    d.row(interp_id)
+                    b_srcs = [min_id, max_id, interp_id, *act_srcs]
+                    variants.append(VariantSpec("min", F("HP{0}%", 100), "potency", pmin, src_ids=[min_id, *act_srcs]))
+                    for hp_p in (75, 50, 25):
+                        variants.append(VariantSpec(f"hp{hp_p}", F("HP{0}%", hp_p), "potency", pmin + (pmax - pmin) * ((100.0 - hp_p) / 100.0), src_ids=list(b_srcs)))
+                    variants.append(VariantSpec("max", L("HP1"), "potency", pmax, src_ids=[max_id, *act_srcs]))
+                    act_srcs.extend([min_id, max_id, interp_id])
+                    var_hint = L("自身の残りHPが低いほど上昇")
+                elif (code, tag) == ("RPR", "A05") and f"{base_id}-MAX-STACKS" in rids:
+                    st_id = f"{base_id}-MAX-STACKS"
+                    max_st = int(d.num(st_id, "スタック"))
+                    b_srcs = [min_id, max_id, st_id, *act_srcs]
+                    for k in range(max_st + 1):
+                        vkey = "min" if k == 0 else ("max" if k == max_st else f"s{k}")
+                        variants.append(VariantSpec(vkey, f"{k}/{max_st}", "potency", pmin + (pmax - pmin) * k / max_st, src_ids=list(b_srcs)))
+                    act_srcs.extend([min_id, max_id, st_id])
+                    var_hint = F("死の供物スタック数（0〜{0}）", max_st)
+                else:
+                    variants.append(VariantSpec("min", L("最小"), "potency", pmin, src_ids=[min_id, *act_srcs]))
+                    variants.append(VariantSpec("max", L("最大"), "potency", pmax, src_ids=[max_id, *act_srcs]))
+                    act_srcs.extend([min_id, max_id])
+            elif (code, tag) == ("MNK", "A13") and f"{base_id}-COMPILE-PCT" in rids:
+                rid_p = f"{base_id}-POT"
+                cid = f"{base_id}-COMPILE-PCT"
+                hp_id = "SIM-HP-MNK"
+                p0 = d.num(rid_p, "威力")
+                cpct = d.num(cid, "%")
+                mnk_hp = d.num(hp_id, "HP")
+                b_srcs = [rid_p, cid, hp_id, *act_srcs]
+                for pct in (0, 25, 50, 75, 100, 150, 200):
+                    vkey = "base" if pct == 0 else f"a{pct}"
+                    lbl = "+0" if pct == 0 else F("+{0}%HP", pct)
+                    fb = mnk_hp * (pct / 100.0) * (cpct / 100.0)
+                    variants.append(VariantSpec(vkey, lbl, "potency", p0, src_ids=[rid_p, *act_srcs] if pct == 0 else list(b_srcs), flat_bonus=fb))
+                act_srcs.extend([rid_p, cid, hp_id])
+                var_hint = L("金剛の神髄中の被弾蓄積（自身の最大HP比）")
             else:
                 rid_p = f"{base_id}-POT"
                 p0 = d.num(rid_p, "威力")
                 v_srcs = [rid_p, *act_srcs]
                 act_srcs.append(rid_p)
                 wf_h = 0 if (code == "MCH" and tag in ("A06", "A13")) or (code == "SCH" and tag == "A03") or (code == "SGE" and tag == "A08") else 1
+                has_pot2 = f"{base_id}-POT2" in rids and not (code == "GNB" and tag == "A06")
+                tick_id = calc.src_ids["dot_tick_sec"]
+                tick_s = calc.dot_tick_sec
 
-                if f"{base_id}-EXEC" in rids:
-                    er = d.row(f"{base_id}-EXEC")
-                    ev = d.num(f"{base_id}-EXEC", er.unit)
-                    if er.unit == "%（最大HPダメージ）":
-                        variants.append(VariantSpec("auto", L("自動"), "potency", p0, src_ids=[er.id, *v_srcs], auto_kuzushi=True, kuzushi_pct=ev))
-                        variants.append(VariantSpec("base", L("通常"), "potency", p0, src_ids=list(v_srcs)))
-                        variants.append(VariantSpec("kuzushi", L("崩し"), "fixed_hp_pct", 0.0, exec_pct=ev, src_ids=[er.id, *act_srcs]))
-                        act_srcs.append(er.id)
-                    elif er.unit == "%（発動上限HP）":
-                        v_srcs.append(er.id)
-                        act_srcs.append(er.id)
-                        variants.append(VariantSpec("base", L("通常"), "exec_below_pct", p0, exec_pct=ev, src_ids=list(v_srcs)))
-                        variants.append(VariantSpec("exec", L("即死圏内"), "exec_below_pct", p0, exec_pct=ev, src_ids=list(v_srcs)))
-                    else:
-                        variants.append(VariantSpec("base", "", "potency", p0, src_ids=v_srcs, wf_hits=wf_h))
-                else:
-                    lbl0 = L("通常") if any(k in rids for k in (f"{base_id}-POT2", f"{base_id}-DOT-POT", f"{base_id}-FALLOFF-POT", f"{base_id}-CLOSE-MULT", f"{base_id}-BLOOD-MULT", f"{base_id}-LOWHP-POT", f"{base_id}-RECIT-MULT")) else ""
-                    variants.append(VariantSpec("base", lbl0, "potency", p0, src_ids=v_srcs, wf_hits=wf_h))
-
-                # 条件時威力（-POT2）
-                if f"{base_id}-POT2" in rids:
-                    p2 = d.num(f"{base_id}-POT2", "威力")
-                    p2_lbl = L("解放") if code == "WAR" else (L("反撃") if code == "GNB" else L("条件"))
-                    variants.append(VariantSpec("alt", p2_lbl, "potency", p2, src_ids=[f"{base_id}-POT2", *act_srcs]))
-                    act_srcs.append(f"{base_id}-POT2")
-                # 範囲減衰威力（-FALLOFF-POT）
-                if f"{base_id}-FALLOFF-POT" in rids:
-                    pf = d.num(f"{base_id}-FALLOFF-POT", "威力")
-                    variants.append(VariantSpec("falloff", L("減衰"), "potency", pf, src_ids=[f"{base_id}-FALLOFF-POT", *act_srcs]))
-                    act_srcs.append(f"{base_id}-FALLOFF-POT")
-                # 至近距離倍率（DRG-LB02）: 相手ジョブ至近（5m以内・2倍）を既定にする
-                if code == "DRG" and tag == "LB02" and f"{base_id}-CLOSE-MULT" in rids:
-                    cm = d.num(f"{base_id}-CLOSE-MULT", "倍")
-                    variants.insert(0, VariantSpec("close", L("至近"), "potency", p0 * cm, src_ids=[rid_p, f"{base_id}-CLOSE-MULT", *act_srcs]))
-                    act_srcs.append(f"{base_id}-CLOSE-MULT")
-                # 蛇血倍率（VPR-A28）
-                if code == "VPR" and tag == "A28" and f"{base_id}-BLOOD-MULT" in rids:
-                    bm = d.num(f"{base_id}-BLOOD-MULT", "倍")
-                    variants.append(VariantSpec("blood", L("蛇血"), "potency", p0 * bm, src_ids=[rid_p, f"{base_id}-BLOOD-MULT", *act_srcs]))
-                    act_srcs.append(f"{base_id}-BLOOD-MULT")
-                # 低HP威力（BLM-A05）
-                if code == "BLM" and tag == "A05" and f"{base_id}-LOWHP-POT" in rids:
-                    pl = d.num(f"{base_id}-LOWHP-POT", "威力")
-                    variants.append(VariantSpec("lowhp", L("低HP"), "potency", pl, src_ids=[f"{base_id}-LOWHP-POT", *act_srcs]))
-                    act_srcs.append(f"{base_id}-LOWHP-POT")
-                # 秘策強化（SCH-A03）
-                if code == "SCH" and tag == "A03" and f"{base_id}-RECIT-MULT" in rids:
+                if code == "SCH" and tag == "A03" and f"{base_id}-DUR" in rids and f"{base_id}-RECIT-MULT" in rids:
+                    dur_id = f"{base_id}-DUR"
+                    dur = d.num(dur_id, "秒")
                     rm = d.num(f"{base_id}-RECIT-MULT", "倍")
-                    variants.append(VariantSpec("recit", L("強化"), "potency", p0 * rm, src_ids=[rid_p, f"{base_id}-RECIT-MULT", *act_srcs], wf_hits=0))
-                    act_srcs.append(f"{base_id}-RECIT-MULT")
-                # 継続ダメージ1回分（-DOT-POT）
-                if f"{base_id}-DOT-POT" in rids:
+                    max_t = max(1, int(dur // tick_s))
+                    b_srcs = [rid_p, dur_id, tick_id, *act_srcs]
+                    r_srcs = [rid_p, f"{base_id}-RECIT-MULT", dur_id, tick_id, *act_srcs]
+                    variants.append(VariantSpec("base", f"{L('通常')}·{max_t}×", "potency", p0 * max_t, hits=[p0] * max_t, src_ids=list(b_srcs), wf_hits=0))
+                    variants.append(VariantSpec("recit", f"{L('強化')}·{max_t}×", "potency", p0 * rm * max_t, hits=[p0 * rm] * max_t, src_ids=list(r_srcs), wf_hits=0))
+                    for k in range(max_t - 1, 0, -1):
+                        variants.append(VariantSpec(f"t{k}", f"{k}×", "potency", p0 * k, hits=[p0] * k, src_ids=list(b_srcs), wf_hits=0))
+                        variants.append(VariantSpec(f"r{k}", f"{L('強化')}·{k}×", "potency", p0 * rm * k, hits=[p0 * rm] * k, src_ids=list(r_srcs), wf_hits=0))
+                    act_srcs.extend([dur_id, tick_id, f"{base_id}-RECIT-MULT"])
+                    var_hint = F("継続ダメージ（{0}秒毎・効果時間{1}秒で最大{2}回）", int(tick_s), int(dur), max_t)
+                elif (code, tag) in (("SGE", "A08"), ("DRK", "A08"), ("NIN", "A17"), ("SGE", "LB01"), ("MCH", "A06")) and f"{base_id}-DUR" in rids:
+                    dur_id = f"{base_id}-DUR"
+                    dur = d.num(dur_id, "秒")
+                    is_ground = (code, tag) in (("DRK", "A08"), ("NIN", "A17"), ("MCH", "A06"))
+                    max_t = int(dur // tick_s) + (1 if is_ground else 0)
+                    max_t = max(1, max_t)
+                    d_srcs = [rid_p, dur_id, tick_id, *act_srcs]
+                    variants.append(VariantSpec("base", f"{max_t}×", "potency", p0 * max_t, hits=[p0] * max_t, src_ids=list(d_srcs), wf_hits=0))
+                    for k in range(max_t - 1, 0, -1):
+                        variants.append(VariantSpec(f"t{k}", f"{k}×", "potency", p0 * k, hits=[p0] * k, src_ids=list(d_srcs), wf_hits=0))
+                    act_srcs.extend([dur_id, tick_id])
+                    var_hint = F("継続ダメージ（{0}秒毎・効果時間{1}秒で最大{2}回）", int(tick_s), int(dur), max_t)
+                elif f"{base_id}-DOT-POT" in rids and f"{base_id}-DOT-DUR" in rids:
                     pd = d.num(f"{base_id}-DOT-POT", "威力")
-                    variants.append(VariantSpec("dot", L("継続"), "potency", pd, src_ids=[f"{base_id}-DOT-POT", *act_srcs], wf_hits=0))
-                    act_srcs.append(f"{base_id}-DOT-POT")
+                    dur_id = f"{base_id}-DOT-DUR"
+                    dur = d.num(dur_id, "秒")
+                    max_t = max(1, int(dur // tick_s))
+                    d_srcs = [rid_p, f"{base_id}-DOT-POT", dur_id, tick_id, *act_srcs]
+                    dot_only_srcs = [f"{base_id}-DOT-POT", dur_id, tick_id, *act_srcs]
+                    if code == "MCH" and tag == "A09" and d.has("ARNG-MCH-A07-BIO-MULT"):
+                        mm = d.num("ARNG-MCH-A07-BIO-MULT", "倍")
+                        ana_srcs = [*d_srcs, "ARNG-MCH-A07-BIO-MULT"]
+                        variants.append(VariantSpec("base", L("継続込"), "potency", p0 + pd * max_t, hits=[p0, *([pd] * max_t)], src_ids=list(d_srcs), wf_hits=1, dot_pot=pd, dot_ticks=max_t, snapshot_oneshot=True))
+                        variants.append(VariantSpec("ana", f"{L('強化')}·{L('継続込')}", "potency", (p0 + pd * max_t) * mm, hits=[p0 * mm, *([pd * mm] * max_t)], src_ids=list(ana_srcs), wf_hits=1, dot_pot=pd * mm, dot_ticks=max_t, snapshot_oneshot=True))
+                        variants.append(VariantSpec("direct", L("初段"), "potency", p0, hits=[p0], src_ids=list(v_srcs), wf_hits=1))
+                        variants.append(VariantSpec("ana_direct", f"{L('強化')}·{L('初段')}", "potency", p0 * mm, hits=[p0 * mm], src_ids=[rid_p, "ARNG-MCH-A07-BIO-MULT", *act_srcs], wf_hits=1))
+                        variants.append(VariantSpec("dot", L("継続"), "potency", pd * max_t, hits=[pd] * max_t, src_ids=list(dot_only_srcs), wf_hits=0))
+                        variants.append(VariantSpec("ana_dot", L("強化継続"), "potency", pd * mm * max_t, hits=[pd * mm] * max_t, src_ids=[*dot_only_srcs, "ARNG-MCH-A07-BIO-MULT"], wf_hits=0))
+                        act_srcs.append("ARNG-MCH-A07-BIO-MULT")
+                    else:
+                        variants.append(VariantSpec("base", L("継続込"), "potency", p0 + pd * max_t, hits=[p0, *([pd] * max_t)], src_ids=list(d_srcs), wf_hits=1, dot_pot=pd, dot_ticks=max_t, snapshot_oneshot=True))
+                        for k in range(max_t - 1, 0, -1):
+                            variants.append(VariantSpec(f"d{k}", f"+{k}×", "potency", p0 + pd * k, hits=[p0, *([pd] * k)], src_ids=list(d_srcs), wf_hits=1, dot_pot=pd, dot_ticks=k, snapshot_oneshot=True))
+                        variants.append(VariantSpec("direct", L("初段"), "potency", p0, hits=[p0], src_ids=list(v_srcs), wf_hits=1))
+                        variants.append(VariantSpec("dot", L("継続"), "potency", pd * max_t, hits=[pd] * max_t, src_ids=list(dot_only_srcs), wf_hits=0))
+                    act_srcs.extend([f"{base_id}-DOT-POT", dur_id, tick_id])
+                    var_hint = F("継続ダメージ（{0}秒毎・効果時間{1}秒で最大{2}回）", int(tick_s), int(dur), max_t)
+                else:
+                    if f"{base_id}-EXEC" in rids:
+                        er = d.row(f"{base_id}-EXEC")
+                        ev = d.num(f"{base_id}-EXEC", er.unit)
+                        if er.unit == "%（最大HPダメージ）":
+                            variants.append(VariantSpec("auto", L("自動"), "potency", p0, src_ids=[er.id, *v_srcs], auto_kuzushi=True, kuzushi_pct=ev))
+                            variants.append(VariantSpec("base", L("通常"), "potency", p0, src_ids=list(v_srcs)))
+                            variants.append(VariantSpec("kuzushi", L("崩し"), "fixed_hp_pct", 0.0, exec_pct=ev, src_ids=[er.id, *act_srcs]))
+                            act_srcs.append(er.id)
+                        elif er.unit == "%（発動上限HP）":
+                            v_srcs.append(er.id)
+                            act_srcs.append(er.id)
+                            variants.append(VariantSpec("base", L("通常"), "exec_below_pct", p0, exec_pct=ev, src_ids=list(v_srcs)))
+                            variants.append(VariantSpec("exec", L("即死圏内"), "exec_below_pct", p0, exec_pct=ev, src_ids=list(v_srcs)))
+                        else:
+                            variants.append(VariantSpec("base", "", "potency", p0, src_ids=v_srcs, wf_hits=wf_h))
+                    else:
+                        lbl0 = L("通常") if (
+                            has_pot2
+                            or any(k in rids for k in (f"{base_id}-FALLOFF-POT", f"{base_id}-CLOSE-MULT", f"{base_id}-BLOOD-MULT", f"{base_id}-LOWHP-POT"))
+                            or (code == "MCH" and tag in ("A03", "A10", "A11"))
+                        ) else ""
+                        variants.append(VariantSpec("base", lbl0, "potency", p0, src_ids=v_srcs, wf_hits=wf_h))
 
-                # 機工士「アナライズ」強化バリアント
-                if code == "MCH" and tag == "A03" and d.has("ARNG-MCH-A07-DRILL-MULT"):
-                    mm = d.num("ARNG-MCH-A07-DRILL-MULT", "倍")
-                    variants.append(VariantSpec("ana", L("強化"), "potency", p0 * mm, src_ids=[rid_p, "ARNG-MCH-A07-DRILL-MULT", *act_srcs], wf_hits=1))
-                    act_srcs.append("ARNG-MCH-A07-DRILL-MULT")
-                elif code == "MCH" and tag == "A09" and d.has("ARNG-MCH-A07-BIO-MULT"):
-                    mm = d.num("ARNG-MCH-A07-BIO-MULT", "倍")
-                    variants.append(VariantSpec("ana", L("強化"), "potency", p0 * mm, src_ids=[rid_p, "ARNG-MCH-A07-BIO-MULT", *act_srcs], wf_hits=1))
-                    if f"{base_id}-DOT-POT" in rids:
-                        pd = d.num(f"{base_id}-DOT-POT", "威力")
-                        variants.append(VariantSpec("ana_dot", L("強化継続"), "potency", pd * mm, src_ids=[f"{base_id}-DOT-POT", "ARNG-MCH-A07-BIO-MULT", *act_srcs], wf_hits=0))
-                    act_srcs.append("ARNG-MCH-A07-BIO-MULT")
-                elif code == "MCH" and tag == "A10" and d.has("ARNG-MCH-A07-ANCHOR-MULT"):
-                    mm = d.num("ARNG-MCH-A07-ANCHOR-MULT", "倍")
-                    variants.append(VariantSpec("ana", L("強化"), "potency", p0 * mm, src_ids=[rid_p, "ARNG-MCH-A07-ANCHOR-MULT", *act_srcs], wf_hits=1))
-                    act_srcs.append("ARNG-MCH-A07-ANCHOR-MULT")
-                elif code == "MCH" and tag == "A11" and f"{base_id}-VULN" in rids:
-                    variants.append(
-                        VariantSpec(
-                            "ana",
-                            L("強化"),
-                            "potency",
-                            p0,
-                            src_ids=[rid_p, f"{base_id}-VULN", *act_srcs],
-                            on_hit_def_vuln_override=f"VULN-{code}-{tag}",
-                            wf_hits=1,
+                    # 条件時威力（-POT2、GNB-A06 ネビュラ反撃は除外）
+                    if has_pot2:
+                        p2 = d.num(f"{base_id}-POT2", "威力")
+                        variants.append(VariantSpec("alt", L("解放"), "potency", p2, src_ids=[f"{base_id}-POT2", *act_srcs]))
+                        act_srcs.append(f"{base_id}-POT2")
+                    # 範囲減衰威力（-FALLOFF-POT）
+                    if f"{base_id}-FALLOFF-POT" in rids:
+                        pf = d.num(f"{base_id}-FALLOFF-POT", "威力")
+                        variants.append(VariantSpec("falloff", L("減衰"), "potency", pf, src_ids=[f"{base_id}-FALLOFF-POT", *act_srcs]))
+                        act_srcs.append(f"{base_id}-FALLOFF-POT")
+                    # 至近距離倍率（DRG-LB02）: 相手ジョブ至近（5m以内・2倍）を既定にする
+                    if code == "DRG" and tag == "LB02" and f"{base_id}-CLOSE-MULT" in rids:
+                        cm = d.num(f"{base_id}-CLOSE-MULT", "倍")
+                        variants.insert(0, VariantSpec("close", L("至近"), "potency", p0 * cm, src_ids=[rid_p, f"{base_id}-CLOSE-MULT", *act_srcs]))
+                        act_srcs.append(f"{base_id}-CLOSE-MULT")
+                    # 蛇血倍率（VPR-A28）
+                    if code == "VPR" and tag == "A28" and f"{base_id}-BLOOD-MULT" in rids:
+                        bm = d.num(f"{base_id}-BLOOD-MULT", "倍")
+                        variants.append(VariantSpec("blood", L("蛇血"), "potency", p0 * bm, src_ids=[rid_p, f"{base_id}-BLOOD-MULT", *act_srcs]))
+                        act_srcs.append(f"{base_id}-BLOOD-MULT")
+                    # 低HP威力（BLM-A05）
+                    if code == "BLM" and tag == "A05" and f"{base_id}-LOWHP-POT" in rids:
+                        pl = d.num(f"{base_id}-LOWHP-POT", "威力")
+                        variants.append(VariantSpec("lowhp", L("低HP"), "potency", pl, src_ids=[f"{base_id}-LOWHP-POT", *act_srcs]))
+                        act_srcs.append(f"{base_id}-LOWHP-POT")
+
+                    # 機工士「アナライズ」強化バリアント
+                    if code == "MCH" and tag == "A03" and d.has("ARNG-MCH-A07-DRILL-MULT"):
+                        mm = d.num("ARNG-MCH-A07-DRILL-MULT", "倍")
+                        variants.append(VariantSpec("ana", L("強化"), "potency", p0 * mm, src_ids=[rid_p, "ARNG-MCH-A07-DRILL-MULT", *act_srcs], wf_hits=1))
+                        act_srcs.append("ARNG-MCH-A07-DRILL-MULT")
+                    elif code == "MCH" and tag == "A10" and d.has("ARNG-MCH-A07-ANCHOR-MULT"):
+                        mm = d.num("ARNG-MCH-A07-ANCHOR-MULT", "倍")
+                        variants.append(VariantSpec("ana", L("強化"), "potency", p0 * mm, src_ids=[rid_p, "ARNG-MCH-A07-ANCHOR-MULT", *act_srcs], wf_hits=1))
+                        act_srcs.append("ARNG-MCH-A07-ANCHOR-MULT")
+                    elif code == "MCH" and tag == "A11" and f"{base_id}-VULN" in rids:
+                        variants.append(
+                            VariantSpec(
+                                "ana",
+                                L("強化"),
+                                "potency",
+                                p0,
+                                src_ids=[rid_p, f"{base_id}-VULN", *act_srcs],
+                                on_hit_def_vuln_override=f"VULN-{code}-{tag}",
+                                wf_hits=1,
+                            )
                         )
-                    )
 
             aid = f"{code}-{tag}"
-            category: Literal["normal", "lb", "role"] = "lb" if tag.startswith("LB") else "normal"
+            category: Literal["normal", "lb", "role"] = "lb" if (tag.startswith("LB") or (code, tag) in LB_DERIVED_ACTIONS) else "normal"
             rem_buff = "BUFF-DRG-A06" if (code, tag) == ("DRG", "A12") else None
             acls = _acls_from_row(d, f"{base_id}-CLASS", category, atype)
             sc_src = f"{base_id}-SCOPE" if f"{base_id}-SCOPE" in rids else ""
@@ -1128,6 +1312,7 @@ def load_sim_spec(d: build.Data, lang: str | None = None) -> SimSpec:
                 radius_src=rad_src,
                 inner_radius=inner_radius,
                 inner_radius_src=in_rad_src,
+                var_hint=var_hint,
             )
             job_actions[code].append(aid)
 
@@ -1322,6 +1507,21 @@ def _shrapnel_from_debuffs(spec: SimSpec, debuffs: tuple[str, ...]) -> int:
     return 0
 
 
+def _resolve_target_hp_pot(v: VariantSpec, rem_hp: float | None, max_hp: int) -> float:
+    if v.scale_mode != "target_hp_low":
+        return v.potency
+    if rem_hp is None or max_hp <= 0:
+        return v.scale_min_pot
+    hp_pct = max(0.0, min(100.0, rem_hp * 100.0 / max_hp))
+    if hp_pct <= v.scale_thr:
+        return v.scale_max_pot
+    span = 100.0 - v.scale_thr
+    if span <= 0:
+        return v.scale_max_pot
+    t = (100.0 - hp_pct) / span
+    return v.scale_min_pot + (v.scale_max_pot - v.scale_min_pot) * t
+
+
 def _resolve_dnc_ovation_pot(spec: SimSpec, act: ActionSpec, v: VariantSpec, acclaim: int) -> float:
     if v.acclaim != -2:
         return v.potency
@@ -1426,6 +1626,8 @@ def calc_hit(
     # 通常威力（単段 / 多段）
     if var.acclaim == -2:
         pots = [_resolve_dnc_ovation_pot(spec, act, var, acclaim_stacks)]
+    elif var.scale_mode == "target_hp_low":
+        pots = [_resolve_target_hp_pot(var, rem_hp_for_exec, max_hp)]
     elif var.hits:
         pots = list(var.hits)
     else:
@@ -1451,20 +1653,26 @@ def calc_hit(
             st_eff = min(var.prog_vuln_max, cur_shrap + hi)
             mn, md, mx, fl_m, bh_sw, bf_m, gd_m = _calc_potency_hit(
                 spec, p, aj, dj, eff_att, dfn, guard_used, guard_ignore, srcs,
-                allow_oneshots=(hi == 0),
+                allow_oneshots=(hi == 0 or var.snapshot_oneshot),
                 override_vuln_pct=st_eff * var.prog_vuln_step,
                 skip_gnb_vuln=True,
             )
         else:
             mn, md, mx, fl_m, bh_sw, bf_m, gd_m = _calc_potency_hit(
                 spec, p, aj, dj, eff_att, dfn, guard_used, guard_ignore, srcs,
-                allow_oneshots=(hi == 0),
+                allow_oneshots=(hi == 0 or var.snapshot_oneshot),
                 override_vuln_pct=override_v,
                 skip_gnb_vuln=skip_gnb_vuln,
             )
         tot_mn += mn
         tot_md += md
         tot_mx += mx
+
+    if var.flat_bonus > 0:
+        fb = math.floor(var.flat_bonus)
+        tot_mn += fb
+        tot_md += fb
+        tot_mx += fb
 
     # 分身の術追撃（物理WS・単体のみ・1アクション1回・風魔手裏剣/是生滅法は半減）
     if not aoe_mode and has_bunshin and extra_bunshin and b_left > 0:
@@ -1518,7 +1726,7 @@ def calc_hit(
         guard_used=guard_used,
         transitions=transitions,
         src_ids=srcs,
-        breakdown={"base": sum(pots) * spec.calc.potency_per_dmg, "fl_mod": fl_m, "bh_sw": bh_sw, "buffs": bf_m, "guard": gd_m},
+        breakdown={"base": sum(pots) * spec.calc.potency_per_dmg + var.flat_bonus, "fl_mod": fl_m, "bh_sw": bh_sw, "buffs": bf_m, "guard": gd_m},
         hit_count=len(pots),
     )
 
@@ -1704,6 +1912,7 @@ def _calc_aoe_variants(
     bunshin_left = spec.mods["EXTRA-NIN-A07"].extra_stacks if ("EXTRA-NIN-A07" in cur_att.buffs and "EXTRA-NIN-A07" in spec.mods) else 0
     acclaim = -1
     pressure_point = False
+    war_release = False
     aoe_tot_mid = 0
     att_snaps: list[AttackerState] = []
     wf_deferred_by_end: dict[int, list[tuple[str, int, AttackerState]]] = {}
@@ -1714,10 +1923,15 @@ def _calc_aoe_variants(
     for i, step in enumerate(valid_steps):
         att_snaps.append(AttackerState(cur_att.job, cur_att.battle_high, cur_att.sheer_will, cur_att.buffs, cur_att.att_debuffs))
         act = spec.actions[step.action_id]
-        var_obj = next((v for v in act.variants if v.key == step.variant), act.variants[0])
+        eff_step_var = "alt" if (step.action_id in WAR_RELEASE_ACTIONS and war_release and step.variant == "base") else step.variant
+        var_obj = next((v for v in act.variants if v.key == eff_step_var), act.variants[0])
         is_aoe_step = (act.scope == "aoe") or (act.id == "SCH-A03" and has_sch_spread)
 
-        if is_aoe_step and var_obj.kind == "wildfire" and var_obj.fixed_count == 0:
+        if step.action_id == "WAR-LB01":
+            if aoe_def.guard != "none":
+                aoe_def.guard = "none"
+            war_release = True
+        elif is_aoe_step and var_obj.kind == "wildfire" and var_obj.fixed_count == 0:
             wf_cnt, wf_att_idx, wf_def_idx = _auto_wf_window(spec, valid_steps, i, aoe=True)
             wf_att = att_snaps[wf_att_idx]
             if wf_def_idx > i:
@@ -1789,7 +2003,7 @@ def _calc_aoe_variants(
                     add_bucket("cross", act.radius, "center", ([act.scope_src] if act.scope_src else []), ho, propagate_inner=False)
                 last_hit = ho
             else:
-                eff_vkey = _aoe_step_variant(act, step.variant)
+                eff_vkey = _aoe_step_variant(act, eff_step_var)
                 hit = calc_hit(
                     spec, step.action_id, eff_vkey, cur_att, aoe_def,
                     rem_hp_for_exec=rem_hp_mid, target_max_hp=max_hp,
@@ -1816,7 +2030,7 @@ def _calc_aoe_variants(
                 elif aoe_def.guard == "none" and act.on_hit_def_vuln and act.on_hit_def_vuln not in aoe_def.target_debuffs:
                     aoe_def.target_debuffs = tuple(_apply_excl(spec, list(aoe_def.target_debuffs), act.on_hit_def_vuln))
             else:
-                eff_vk = _aoe_step_variant(act, step.variant)
+                eff_vk = _aoe_step_variant(act, eff_step_var)
                 eff_vo = next((v for v in act.variants if v.key == eff_vk), var_obj)
                 vuln_to_add = eff_vo.on_hit_def_vuln_override or act.on_hit_def_vuln
                 if vuln_to_add and vuln_to_add not in aoe_def.target_debuffs:
@@ -1931,6 +2145,7 @@ def calc_combo(spec: SimSpec, steps: list[ComboStep], att: AttackerState, dfn: D
     bunshin_left = spec.mods["EXTRA-NIN-A07"].extra_stacks if ("EXTRA-NIN-A07" in cur_att.buffs and "EXTRA-NIN-A07" in spec.mods) else 0
     acclaim = -1
     pressure_point = False
+    war_release = False
     dw_active = False
     dw_acc = [0, 0, 0]
     total_min = total_mid = total_max = 0
@@ -1947,7 +2162,8 @@ def calc_combo(spec: SimSpec, steps: list[ComboStep], att: AttackerState, dfn: D
     for i, step in enumerate(valid_steps):
         att_snaps.append(AttackerState(cur_att.job, cur_att.battle_high, cur_att.sheer_will, cur_att.buffs, cur_att.att_debuffs))
         act = spec.actions[step.action_id]
-        var_obj = next((v for v in act.variants if v.key == step.variant), act.variants[0])
+        eff_step_var = "alt" if (step.action_id in WAR_RELEASE_ACTIONS and war_release and step.variant == "base") else step.variant
+        var_obj = next((v for v in act.variants if v.key == eff_step_var), act.variants[0])
         rem_hp_mid = max(0.0, float(max_hp - max(0, total_mid - barrier_hp)))
 
         wf_cnt: int | None = None
@@ -1985,7 +2201,7 @@ def calc_combo(spec: SimSpec, steps: list[ComboStep], att: AttackerState, dfn: D
             dw_acc = [0, 0, 0]
         else:
             hit = calc_hit(
-                spec, step.action_id, step.variant, wf_att_override or cur_att, cur_def,
+                spec, step.action_id, eff_step_var, wf_att_override or cur_att, cur_def,
                 rem_hp_for_exec=rem_hp_mid, target_max_hp=max_hp,
                 wf_count=wf_cnt, acclaim_stacks=acclaim,
                 shrapnel_stacks=shrapnel, bunshin_stacks=bunshin_left,
@@ -1994,6 +2210,10 @@ def calc_combo(spec: SimSpec, steps: list[ComboStep], att: AttackerState, dfn: D
 
         for s in hit.src_ids:
             _add_unique(srcs, s)
+
+        if step.action_id == "WAR-LB01":
+            war_release = True
+            hit.transitions.append("war_rel")
 
         # 消費・スタック遷移
         if var_obj.kind == "potency":
@@ -2005,12 +2225,16 @@ def calc_combo(spec: SimSpec, steps: list[ComboStep], att: AttackerState, dfn: D
                 pressure_point = False
             # 単発消費型バフ（鳳凰の舞=ウェポンスキル / デプラスマン=魔法）
             kept = []
+            consumed_os = False
             for b in cur_att.buffs:
                 bm = spec.mods.get(b)
                 if bm and bm.one_shot and bm.one_shot_cls == act.acls:
+                    consumed_os = True
                     continue
                 kept.append(b)
             cur_att.buffs = tuple(kept)
+            if consumed_os:
+                hit.transitions.append("buff_rm")
 
         if var_obj.sets_pressure_point:
             pressure_point = True
@@ -2333,6 +2557,7 @@ def build_payload_dict(spec: SimSpec) -> dict[str, Any]:
                 "shape": a.shape,
                 "radius": a.radius,
                 "innerRadius": a.inner_radius,
+                "varHint": a.var_hint,
                 "variants": [
                     {
                         "key": v.key,
@@ -2353,6 +2578,14 @@ def build_payload_dict(spec: SimSpec) -> dict[str, Any]:
                         "setsPp": v.sets_pressure_point,
                         "autoKuzushi": v.auto_kuzushi,
                         "kuzushiPct": v.kuzushi_pct,
+                        "scaleMode": v.scale_mode,
+                        "scaleMin": v.scale_min_pot,
+                        "scaleMax": v.scale_max_pot,
+                        "scaleThr": v.scale_thr,
+                        "flatBonus": v.flat_bonus,
+                        "dotPot": v.dot_pot,
+                        "dotTicks": v.dot_ticks,
+                        "snapOs": v.snapshot_oneshot,
                     }
                     for v in a.variants
                 ],
@@ -2370,6 +2603,7 @@ def build_payload_dict(spec: SimSpec) -> dict[str, Any]:
                 "scope": m.scope,
                 "oneShot": m.one_shot,
                 "oneShotCls": m.one_shot_cls,
+                "comboOnly": m.combo_only,
                 "excl": m.excl_group,
                 "icon": m.icon,
                 "extraPot": m.extra_pot,
@@ -2480,6 +2714,10 @@ def build_payload_dict(spec: SimSpec) -> dict[str, Any]:
             "aoeSurround": L("周囲"),
             "multi": L("複数"),
             "beta": L("ベータ版"),
+            "pickVar": L("条件を選択"),
+            "release": L("解放"),
+            "nextWsBuff": L("次WS+{0}%"),
+            "nextMagicBuff": L("次魔法+{0}%"),
         },
     }
 
@@ -2499,21 +2737,37 @@ def _verdict_label(v: Verdict, has_var: bool) -> str:
     }[v]
 
 
-def _render_bh_btns(prefix: str, selected: int) -> str:
+def _render_bh_btns(spec: SimSpec, prefix: str, selected: int, ap: str) -> str:
     roman = ["", "I", "II", "III", "IV", "V"]
     out = []
     for i in range(6):
-        lbl = L("無") if i == 0 else (str(i) if i18n.lang() == "ko" else roman[i])
         on = " on" if i == selected else ""
-        src_attr = f' data-src="COM-BH-L{i}-EFF"' if i > 0 else ""
-        out.append(f'<button type="button" class="s-chip bh{on}" data-{prefix}-bh="{i}"{src_attr} aria-pressed="{"true" if i == selected else "false"}">{build.esc(lbl)}</button>')
+        pressed = "true" if i == selected else "false"
+        if i == 0:
+            out.append(
+                f'<button type="button" class="s-chip bh{on}" data-{prefix}-bh="0" aria-pressed="{pressed}">'
+                f'{build.esc(L("無"))}</button>'
+            )
+        else:
+            # 韓国語の公式は「투쟁심 상승 1」のようにアラビア数字。ほかの言語はローマ数字
+            name = F("戦意高揚{0}", str(i) if i18n.lang() == "ko" else roman[i])
+            eff = build.fmt(spec.calc.bh_eff_pct[i])
+            tip = f"{name} (+{eff}%)"
+            out.append(
+                f'<button type="button" class="s-chip bh{on}" data-{prefix}-bh="{i}" '
+                f'data-src="COM-BH-L{i}-EFF" title="{build.esc(tip)}" aria-pressed="{pressed}">'
+                f'<img class="bh-ico" src="{ap}assets/img/bh{i}.png" alt="{build.esc(name)}"></button>'
+            )
     return "".join(out)
 
 
 def _skill_tabs(spec: SimSpec, job_code: str) -> list[tuple[str, str, list[str]]]:
     aids = spec.job_actions[job_code]
     normals = [a for a in aids if spec.actions[a].category == "normal"]
-    lb_roles = [a for a in aids if spec.actions[a].category in ("lb", "role")]
+    lb_base = [a for a in aids if spec.actions[a].category == "lb" and "-LB" in a]
+    lb_derived = [a for a in aids if spec.actions[a].category == "lb" and "-LB" not in a]
+    roles = [a for a in aids if spec.actions[a].category == "role"]
+    lb_roles = [*lb_base, *lb_derived, *roles]
     tabs: list[tuple[str, str, list[str]]] = []
     if len(normals) <= ACTIONS_PER_TAB:
         tabs.append(("n0", L("通常"), normals))
@@ -2521,19 +2775,43 @@ def _skill_tabs(spec: SimSpec, job_code: str) -> list[tuple[str, str, list[str]]
         for i in range(0, len(normals), ACTIONS_PER_TAB):
             idx = i // ACTIONS_PER_TAB + 1
             tabs.append((f"n{idx - 1}", f"{L('通常')}{build.esc(' ')}<span data-ui=\"{idx}\">{idx}</span>", normals[i : i + ACTIONS_PER_TAB]))
-    tabs.append(("lr", L("LB・ロール"), lb_roles))
+    if len(lb_roles) <= ACTIONS_PER_TAB:
+        tabs.append(("lr", L("LB・ロール"), lb_roles))
+    else:
+        for i in range(0, len(lb_roles), ACTIONS_PER_TAB):
+            idx = i // ACTIONS_PER_TAB + 1
+            tid = "lr" if idx == 1 else f"lr{idx - 1}"
+            tabs.append((tid, f"{L('LB・ロール')}{build.esc(' ')}<span data-ui=\"{idx}\">{idx}</span>", lb_roles[i : i + ACTIONS_PER_TAB]))
     return tabs
 
 
-def _fmt_pot_meta(v: VariantSpec) -> str:
+def _fmt_pot_meta(v: VariantSpec, act: ActionSpec) -> str:
     if v.kind == "none":
-        return H("弱体")
+        return H("解放") if act.id == "WAR-LB01" else H("弱体")
     if v.kind == "fixed_hp_pct":
         return f"{H('最大HP割合')} <span data-src=\"{build.esc(' '.join(v.src_ids))}\">{build.fmt(v.exec_pct)}%</span>"
     src_a = build.esc(" ".join(v.src_ids))
+    if v.dot_ticks > 0 and v.dot_pot > 0 and v.hits:
+        return f"{H('威力')} <span data-src=\"{src_a}\">{build.fmt(round(v.hits[0]))}+{build.fmt(round(v.dot_pot))}×{v.dot_ticks}</span>"
     if len(v.hits) > 1 and all(abs(x - v.hits[0]) < 1e-9 for x in v.hits):
-        return f"{H('威力')} <span data-src=\"{src_a}\">{build.fmt(v.hits[0])}×{len(v.hits)}</span>"
-    return f"{H('威力')} <span data-src=\"{src_a}\">{build.fmt(v.potency)}</span>"
+        return f"{H('威力')} <span data-src=\"{src_a}\">{build.fmt(round(v.hits[0]))}×{len(v.hits)}</span>"
+    bonus = f" +{build.fmt(round(v.flat_bonus))}" if v.flat_bonus > 0 else ""
+    return f"{H('威力')} <span data-src=\"{src_a}\">{build.fmt(round(v.potency))}{bonus}</span>"
+
+
+def _trans_label(t: str) -> str:
+    return {
+        "guard_break": L("防御解除"),
+        "guard_halve": L("防御半減"),
+        "buff_add": L("強化付与"),
+        "buff_rm": L("強化消費"),
+        "vuln_add": L("被ダメ増"),
+        "extra_hit": L("追撃"),
+        "dw_start": L("蓄積開始"),
+        "dw_auto": L("自動起爆"),
+        "exec": L("即死"),
+        "war_rel": L("解放"),
+    }.get(t, t)
 
 
 def _alt_variant_for_row(act: ActionSpec, cur_var: VariantSpec) -> VariantSpec | None:
@@ -2543,7 +2821,7 @@ def _alt_variant_for_row(act: ActionSpec, cur_var: VariantSpec) -> VariantSpec |
         target_key = "multi" if cur_var.key == "single" else "single"
     elif act.id == "MCH-A04":
         target_key = "aoe" if cur_var.key == "main" else "main"
-    elif cur_var.key == "dot":
+    elif cur_var.key in ("dot", "ana_dot"):
         target_key = None
     elif "falloff" in by_key:
         target_key = "falloff" if cur_var.key == "base" else ("base" if cur_var.key == "falloff" else None)
@@ -2558,8 +2836,24 @@ def _alt_variant_for_row(act: ActionSpec, cur_var: VariantSpec) -> VariantSpec |
         target_key = "blood" if cur_var.key == "base" else "base"
     elif act.id == "RDM-LB01":
         target_key = "cross" if cur_var.key == "base" else "base"
-    elif act.id in ("DRG-A13", "DRG-A12", "RPR-A04"):
-        target_key = "max" if cur_var.key == "min" else "min"
+    elif act.id == "PLD-A08":
+        target_key = "half" if cur_var.key == "full" else "full"
+    elif act.id == "MNK-A13":
+        target_key = "a100" if cur_var.key == "base" else "base"
+    elif "alt" in by_key:
+        target_key = "alt" if cur_var.key == "base" else "base"
+    elif "ana" in by_key:
+        target_key = "ana" if cur_var.key == "base" else ("base" if cur_var.key == "ana" else None)
+    elif "recit" in by_key:
+        target_key = "recit" if cur_var.key == "base" else ("base" if cur_var.key == "recit" else None)
+    elif "lowhp" in by_key:
+        target_key = "lowhp" if cur_var.key == "base" else "base"
+    elif "direct" in by_key:
+        target_key = "direct" if cur_var.key == "base" else "base"
+    elif "t1" in by_key:
+        target_key = "t1" if cur_var.key != "t1" else "base"
+    elif "min" in by_key and "max" in by_key:
+        target_key = "min" if cur_var.key == "max" else "max"
     return by_key.get(target_key) if target_key else None
 
 
@@ -2621,7 +2915,7 @@ def sim_page(d: build.Data, prefix: str, *, root: str | None = None) -> str:
         f'<img id="sim-att-img" src="{ap}assets/img/job_{aj.code}.png" alt="">'
         f'<span id="sim-att-name">{build.esc(aj.name)}</span>'
         f'<span class="jmod" id="sim-att-mod" data-src="{aj.src_dmg}">{att_dmg_str}</span></button></h2>'
-        f'<div class="sim-row"><span class="slbl">{H("高揚")}</span><div class="sim-bhs">{_render_bh_btns("att", st.att.battle_high)}</div></div>'
+        f'<div class="sim-row"><span class="slbl">{H("高揚")}</span><div class="sim-bhs">{_render_bh_btns(spec, "att", st.att.battle_high, ap)}</div></div>'
         '<div class="sim-row sim-chips">'
         f'<button type="button" class="s-chip" data-toggle="sw" aria-pressed="false">'
         f'<svg class="m-ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-sheer-will"/></svg>'
@@ -2639,7 +2933,7 @@ def sim_page(d: build.Data, prefix: str, *, root: str | None = None) -> str:
         f'<span class="jmod" id="sim-def-mod" data-src="{dj.src_taken}">{def_tkn_str}</span></button></h2>'
         f'<div class="sim-row sim-hp-line"><span>{H("最大HP")} <strong id="sim-def-hp" data-src="{dj.src_hp}">{build.fmt(res.max_hp)}</strong></span>'
         f'<span>{H("バリア")} <strong id="sim-def-bar" data-ui="0">{build.fmt(res.barrier_hp)}</strong></span></div>'
-        f'<div class="sim-row"><span class="slbl">{H("高揚")}</span><div class="sim-bhs">{_render_bh_btns("def", st.dfn.battle_high)}</div></div>'
+        f'<div class="sim-row"><span class="slbl">{H("高揚")}</span><div class="sim-bhs">{_render_bh_btns(spec, "def", st.dfn.battle_high, ap)}</div></div>'
         '<div class="sim-row sim-chips">'
         f'<button type="button" class="s-chip" data-toggle="guard" aria-pressed="false">'
         f'<img class="m-ico" src="{ap}assets/img/pvp/CMN-GUARD.png" alt="">'
@@ -2664,18 +2958,26 @@ def sim_page(d: build.Data, prefix: str, *, root: str | None = None) -> str:
         h = calc_hit(spec, aid, v.key, st.att, st.dfn, rem_hp_for_exec=res.max_hp, target_max_hp=res.max_hp)
         pct = h.mid_dmg * 100.0 / res.effective_hp if res.effective_hp else 0.0
         srcs_attr = build.esc(" ".join(h.src_ids))
+        v_multi = " multi" if len(a.variants) >= 3 else ""
         vbtn = (
-            f'<button type="button" class="s-var" data-cycle-var="{aid}" data-src="{build.esc(" ".join(v.src_ids))}">{build.esc(v.label)}</button>'
+            f'<button type="button" class="s-var{v_multi}" data-cycle-var="{aid}" data-src="{build.esc(" ".join(v.src_ids))}">{build.esc(v.label)}</button>'
             if len(a.variants) > 1
             else ""
         )
         sc_txt, sc_srcs = _shape_badge(a)
         sc_src_attr = f' data-src="{build.esc(" ".join(sc_srcs))}"' if sc_srcs else ""
         sc_badge = f'<span class="sk-scope {a.scope}"{sc_src_attr}>{_aoe_svg(a.shape)}{build.esc(sc_txt)}</span>'
+        os_mod = spec.mods.get(a.on_hit_att_buff) if a.on_hit_att_buff else None
+        os_hint = ""
+        if os_mod and os_mod.one_shot:
+            os_tmpl = "次WS+{0}%" if os_mod.one_shot_cls == "ws" else "次魔法+{0}%"
+            os_hint = f' · <span data-src="{os_mod.src_id}">{build.esc(F(os_tmpl, build.fmt(os_mod.value)))}</span>'
         meta_txt = (
             sc_badge
-            + _fmt_pot_meta(v)
+            + _fmt_pot_meta(v, a)
             + (f" · {H('防御無視')}" if a.guard_effect == "ignore" else "")
+            + (f" · {H('防御解除')}" if a.id == "WAR-LB01" else "")
+            + os_hint
             + vbtn
         )
         alt_v = _alt_variant_for_row(a, v)
@@ -2721,11 +3023,18 @@ def sim_page(d: build.Data, prefix: str, *, root: str | None = None) -> str:
     for idx, (st_step, h) in enumerate(zip(st.steps, res.steps, strict=True), 1):
         a = spec.actions[st_step.action_id]
         v_obj = next((x for x in a.variants if x.key == h.variant), a.variants[0])
-        vtag = f' <span class="cb-v" data-src="{build.esc(" ".join(v_obj.src_ids))}">{build.esc(v_obj.label)}</span>' if v_obj.label else ""
+        if len(a.variants) > 1 and v_obj.label:
+            cb_multi = " multi" if len(a.variants) >= 3 else ""
+            vtag = f' <button type="button" class="cb-v{cb_multi}" data-step-var="{idx - 1}" data-src="{build.esc(" ".join(v_obj.src_ids))}">{build.esc(v_obj.label)}</button>'
+        elif v_obj.label:
+            vtag = f' <span class="cb-v" data-src="{build.esc(" ".join(v_obj.src_ids))}">{build.esc(v_obj.label)}</span>'
+        else:
+            vtag = ""
+        tt_html = "".join(f'<span class="cb-t">{build.esc(_trans_label(x))}</span>' for x in h.transitions)
         c_items.append(
             f'<li class="cb-step">'
             f'<span class="cb-no" data-ui="{idx}">{idx}</span>'
-            f'<span class="cb-nm"><img class="cb-ico" src="{ap}assets/img/{a.icon}" alt=""><span class="cb-act">{build.esc(a.name)}</span>{vtag}</span>'
+            f'<span class="cb-nm"><img class="cb-ico" src="{ap}assets/img/{a.icon}" alt=""><span class="cb-act">{build.esc(a.name)}</span>{vtag}{tt_html}</span>'
             f'<span class="cb-dmg" data-src="{build.esc(" ".join(h.src_ids))}">{build.fmt(h.mid_dmg)}</span>'
             f'<button type="button" class="cb-btn" data-mv="{idx - 1}:-1" aria-label="↑">↑</button>'
             f'<button type="button" class="cb-btn" data-mv="{idx - 1}:1" aria-label="↓">↓</button>'
@@ -2958,6 +3267,17 @@ SIM_JS = r"""<script>
     return 0;
   }
 
+  function resolveTargetHpPot(v, remHp, maxHp) {
+    if (v.scaleMode !== 'target_hp_low') return v.pot;
+    if (remHp === undefined || remHp === null || maxHp <= 0) return v.scaleMin;
+    var hpPct = Math.max(0, Math.min(100, remHp * 100 / maxHp));
+    if (hpPct <= v.scaleThr) return v.scaleMax;
+    var span = 100 - v.scaleThr;
+    if (span <= 0) return v.scaleMax;
+    var t = (100 - hpPct) / span;
+    return v.scaleMin + (v.scaleMax - v.scaleMin) * t;
+  }
+
   function resolveDncOvationPot(act, v, acclaim) {
     if (v.acclaim !== -2) return v.pot;
     var stIdx = (acclaim >= 0 && acclaim <= C.dncMaxAcclaim) ? acclaim : C.dncMaxAcclaim;
@@ -3020,7 +3340,11 @@ SIM_JS = r"""<script>
       return { id: aid, v: v.key, kind: v.kind, min: cr.mn + a0, mid: cr.mid + a1, max: cr.mx + a2, ko: false, trans: trans, bd: { base: v.pot * C.potencyPerDmg + comp[1] * v.compilePct / 100, fl: cr.fl, bhSw: cr.bhSw, bf: cr.bf, gd: cr.gd }, hc: 1 };
     }
 
-    var pots = v.acclaim === -2 ? [resolveDncOvationPot(act, v, opts.acclaim !== undefined ? opts.acclaim : -1)] : (v.hits && v.hits.length ? v.hits.slice() : [v.pot]);
+    var pots = v.acclaim === -2
+      ? [resolveDncOvationPot(act, v, opts.acclaim !== undefined ? opts.acclaim : -1)]
+      : (v.scaleMode === 'target_hp_low'
+          ? [resolveTargetHpPot(v, opts.remHp, maxHp)]
+          : (v.hits && v.hits.length ? v.hits.slice() : [v.pot]));
     if (aid === 'PLD-A08' && C.sheltronBhApply) {
       var sBh = C.bhEffPct[Math.max(0, Math.min(5, att.bh))] || 0;
       pots = pots.map(function (p) { return p * (1 + sBh / 100); });
@@ -3038,13 +3362,15 @@ SIM_JS = r"""<script>
       var r;
       if (v.progStep > 0) {
         var stEff = Math.min(v.progMax, curShrap + hi);
-        r = calcPotHit(pots[hi], aj, dj, effAtt, dfn, guardUsed, guardIgnore, hi === 0, stEff * v.progStep, true);
+        r = calcPotHit(pots[hi], aj, dj, effAtt, dfn, guardUsed, guardIgnore, hi === 0 || v.snapOs, stEff * v.progStep, true);
       } else {
-        r = calcPotHit(pots[hi], aj, dj, effAtt, dfn, guardUsed, guardIgnore, hi === 0, overrideV, skipGnb);
+        r = calcPotHit(pots[hi], aj, dj, effAtt, dfn, guardUsed, guardIgnore, hi === 0 || v.snapOs, overrideV, skipGnb);
       }
       tMn += r.mn; tMd += r.mid; tMx += r.mx;
       flM = r.fl; bhSw = r.bhSw; bfM = r.bf; gdM = r.gd;
     }
+    var fbAdd = v.flatBonus > 0 ? Math.floor(v.flatBonus) : 0;
+    if (fbAdd > 0) { tMn += fbAdd; tMd += fbAdd; tMx += fbAdd; }
     if (!opts.aoeMode && hasB && exB && bLeft > 0) {
       var hm = exB.extraHalf.indexOf(aid) >= 0 ? exB.extraHalfMult : 1;
       var br = calcPotHit(exB.extraPot * hm, aj, dj, effAtt, dfn, guardUsed, exB.extraGuardIgnore, false, overrideV, skipGnb);
@@ -3062,7 +3388,7 @@ SIM_JS = r"""<script>
       tMn += ppr.mn; tMd += ppr.mid; tMx += ppr.mx;
       if (trans.indexOf('extra_hit') < 0) trans.push('extra_hit');
     }
-    return { id: aid, v: v.key, kind: v.kind, min: tMn, mid: tMd, max: tMx, ko: false, trans: trans, bd: { base: potSum * C.potencyPerDmg, fl: flM, bhSw: bhSw, bf: bfM, gd: gdM }, hc: pots.length };
+    return { id: aid, v: v.key, kind: v.kind, min: tMn, mid: tMd, max: tMx, ko: false, trans: trans, bd: { base: potSum * C.potencyPerDmg + (v.flatBonus || 0), fl: flM, bhSw: bhSw, bf: bfM, gd: gdM }, hc: pots.length };
   }
 
   function stepWfHits(sp) {
@@ -3104,6 +3430,7 @@ SIM_JS = r"""<script>
   }
 
   var TARGET_SCOPED_SINGLE_BUFFS = { 'BUFF-RDM-A05': 1, 'BUFF-SAM-A07': 1 };
+  var WAR_RELEASE_ACTIONS = { 'WAR-A04': 1, 'WAR-A10': 1, 'WAR-A11': 1, 'WAR-A12': 1 };
 
   function aoeStepVariant(act, vKey) {
     if (act.id === 'MCH-A02') return 'multi';
@@ -3182,7 +3509,7 @@ SIM_JS = r"""<script>
     var shrapnel = shrapnelFromVulns(ad.vulns);
     ad.vulns = ad.vulns.filter(function (v) { return DATA.mods[v].excl !== 'gnb_shrapnel'; });
     var bunshinLeft = (ca.buffs.indexOf('EXTRA-NIN-A07') >= 0 && DATA.mods['EXTRA-NIN-A07']) ? DATA.mods['EXTRA-NIN-A07'].extraStacks : 0;
-    var acclaim = -1, pp = false, aoeTotMid = 0;
+    var acclaim = -1, pp = false, warRelease = false, aoeTotMid = 0;
     var attSnaps = [], wfDeferred = {};
     var exW = DATA.mods['EXTRA-BLM-A17'];
     var schDeploy = DATA.actions['SCH-A04'];
@@ -3192,10 +3519,14 @@ SIM_JS = r"""<script>
       attSnaps.push({ job: ca.job, bh: ca.bh, sw: ca.sw, buffs: ca.buffs.slice(), debuffs: ca.debuffs.slice() });
       var sp = valid[i];
       var act = DATA.actions[sp.id];
-      var vo = getVar(act, sp.v);
+      var effV = (WAR_RELEASE_ACTIONS[sp.id] && warRelease && sp.v === 'base') ? 'alt' : sp.v;
+      var vo = getVar(act, effV);
       var isAoe = (act.scope === 'aoe') || (act.id === 'SCH-A03' && hasSchSpread);
 
-      if (isAoe && vo.kind === 'wildfire' && vo.fixedCount === 0) {
+      if (sp.id === 'WAR-LB01') {
+        if (ad.guard !== 'none') ad.guard = 'none';
+        warRelease = true;
+      } else if (isAoe && vo.kind === 'wildfire' && vo.fixedCount === 0) {
         var ww = autoWfWindow(valid, i, true);
         var wfAtt = attSnaps[ww.attIdx];
         if (ww.defIdx > i) {
@@ -3267,7 +3598,7 @@ SIM_JS = r"""<script>
           }
           lastH = hoR;
         } else {
-          var effK = aoeStepVariant(act, sp.v);
+          var effK = aoeStepVariant(act, effV);
           var h = calcHit(sp.id, effK, ca, ad, { remHp: remHp, targetMaxHp: hp.maxHp, acclaim: acclaim, shrapnel: shrapnel, bunshin: bunshinLeft, pp: false, skipGnbVuln: true, forceKuzushi: forceKuz, aoeMode: true });
           if (act.id === 'SCH-A03' && hasSchSpread && schDeploy) addBucket(schDeploy.shape, schDeploy.radius, '', h, true);
           else addBucket(act.shape, act.radius, '', h, true);
@@ -3282,8 +3613,8 @@ SIM_JS = r"""<script>
           if (ad.guard === 'active') ad.guard = 'halved';
           else if (ad.guard === 'none' && act.defVuln && ad.vulns.indexOf(act.defVuln) < 0) ad.vulns = applyExcl(ad.vulns, act.defVuln);
         } else {
-          var effV = getVar(act, aoeStepVariant(act, sp.v));
-          var va = effV.vulnOverride || act.defVuln;
+          var effVO = getVar(act, aoeStepVariant(act, effV));
+          var va = effVO.vulnOverride || act.defVuln;
           if (va && ad.vulns.indexOf(va) < 0) ad.vulns = applyExcl(ad.vulns, va);
         }
       }
@@ -3358,7 +3689,7 @@ SIM_JS = r"""<script>
     var shrapnel = shrapnelFromVulns(cd.vulns);
     cd.vulns = cd.vulns.filter(function (v) { return DATA.mods[v].excl !== 'gnb_shrapnel'; });
     var bunshinLeft = (ca.buffs.indexOf('EXTRA-NIN-A07') >= 0 && DATA.mods['EXTRA-NIN-A07']) ? DATA.mods['EXTRA-NIN-A07'].extraStacks : 0;
-    var acclaim = -1, pp = false, dwActive = false, dwAcc = [0, 0, 0];
+    var acclaim = -1, pp = false, warRelease = false, dwActive = false, dwAcc = [0, 0, 0];
     var tMin = 0, tMid = 0, tMax = 0, ko = false, hits = [];
     var valid = state.steps.filter(function (s) { return !!DATA.actions[s.id]; });
     var hasFateAfter = valid.map(function (_, i) {
@@ -3373,7 +3704,8 @@ SIM_JS = r"""<script>
       attSnaps.push({ job: ca.job, bh: ca.bh, sw: ca.sw, buffs: ca.buffs.slice(), debuffs: ca.debuffs.slice() });
       var sp = valid[i];
       var act = DATA.actions[sp.id];
-      var vo = getVar(act, sp.v);
+      var effStepV = (WAR_RELEASE_ACTIONS[sp.id] && warRelease && sp.v === 'base') ? 'alt' : sp.v;
+      var vo = getVar(act, effStepV);
       var remHp = Math.max(0, hp.maxHp - Math.max(0, tMid - hp.bar));
       var wfCnt = null, wfAttOverride = null;
       if (vo.kind === 'wildfire' && vo.fixedCount === 0) {
@@ -3404,16 +3736,24 @@ SIM_JS = r"""<script>
         h = calcHit(sp.id, sp.v, ca, cd, { remHp: remHp, targetMaxHp: hp.maxHp, shrapnel: shrapnel, skipGnbVuln: true, compileDmg: comp });
         dwActive = false; dwAcc = [0, 0, 0];
       } else {
-        h = calcHit(sp.id, sp.v, wfAttOverride || ca, cd, { remHp: remHp, targetMaxHp: hp.maxHp, wfCount: wfCnt, acclaim: acclaim, shrapnel: shrapnel, bunshin: bunshinLeft, pp: pp, skipGnbVuln: true, forceKuzushi: forceKuz });
+        h = calcHit(sp.id, effStepV, wfAttOverride || ca, cd, { remHp: remHp, targetMaxHp: hp.maxHp, wfCount: wfCnt, acclaim: acclaim, shrapnel: shrapnel, bunshin: bunshinLeft, pp: pp, skipGnbVuln: true, forceKuzushi: forceKuz });
+      }
+
+      if (sp.id === 'WAR-LB01') {
+        warRelease = true;
+        h.trans.push('war_rel');
       }
 
       if (vo.kind === 'potency') {
         if (ca.buffs.indexOf('EXTRA-NIN-A07') >= 0 && act.acls === 'ws' && bunshinLeft > 0) bunshinLeft = Math.max(0, bunshinLeft - 1);
         if (pp && act.acls === 'ws') pp = false;
+        var consumedOs = false;
         ca.buffs = ca.buffs.filter(function (bid) {
           var bm = DATA.mods[bid];
-          return !(bm && bm.oneShot && bm.oneShotCls === act.acls);
+          if (bm && bm.oneShot && bm.oneShotCls === act.acls) { consumedOs = true; return false; }
+          return true;
         });
+        if (consumedOs) h.trans.push('buff_rm');
       }
       if (vo.setsPp) pp = true;
       if (vo.acclaim >= 0 && sp.id === 'DNC-A04') acclaim = vo.acclaim;
@@ -3558,11 +3898,15 @@ SIM_JS = r"""<script>
 
   function getTabs(job) {
     var aids = DATA.jobs[job].actions;
-    var normals = [], lr = [];
+    var normals = [], lbBase = [], lbDer = [], roles = [];
     for (var i = 0; i < aids.length; i++) {
       var a = DATA.actions[aids[i]];
-      if (a.cat === 'normal') normals.push(a.id); else lr.push(a.id);
+      if (a.cat === 'normal') normals.push(a.id);
+      else if (a.cat === 'lb' && a.id.indexOf('-LB') >= 0) lbBase.push(a.id);
+      else if (a.cat === 'lb') lbDer.push(a.id);
+      else roles.push(a.id);
     }
+    var lr = lbBase.concat(lbDer, roles);
     var tabs = [];
     if (normals.length <= DATA.actionsPerTab) tabs.push({ id: 'n0', label: T.tabNormal, ids: normals });
     else {
@@ -3571,7 +3915,13 @@ SIM_JS = r"""<script>
         tabs.push({ id: 'n' + (n - 1), label: T.tabNormal + ' ' + n, ids: normals.slice(k, k + DATA.actionsPerTab) });
       }
     }
-    tabs.push({ id: 'lr', label: T.tabLbRole, ids: lr });
+    if (lr.length <= DATA.actionsPerTab) tabs.push({ id: 'lr', label: T.tabLbRole, ids: lr });
+    else {
+      for (var m = 0; m < lr.length; m += DATA.actionsPerTab) {
+        var j = Math.floor(m / DATA.actionsPerTab) + 1;
+        tabs.push({ id: j === 1 ? 'lr' : 'lr' + (j - 1), label: T.tabLbRole + ' ' + j, ids: lr.slice(m, m + DATA.actionsPerTab) });
+      }
+    }
     return tabs;
   }
 
@@ -3593,6 +3943,7 @@ SIM_JS = r"""<script>
     if (t === 'dw_start') return T.dwStart;
     if (t === 'dw_auto') return T.dwAuto;
     if (t === 'exec') return T.instantKo;
+    if (t === 'war_rel') return T.release;
     return t;
   }
 
@@ -3616,7 +3967,7 @@ SIM_JS = r"""<script>
     var tk = null;
     if (act.id === 'MCH-A02') tk = curVar.key === 'single' ? 'multi' : 'single';
     else if (act.id === 'MCH-A04') tk = curVar.key === 'main' ? 'aoe' : 'main';
-    else if (curVar.key === 'dot') tk = null;
+    else if (curVar.key === 'dot' || curVar.key === 'ana_dot') tk = null;
     else if (byKey.falloff) tk = curVar.key === 'base' ? 'falloff' : (curVar.key === 'falloff' ? 'base' : null);
     else if (act.id === 'DRG-LB02') tk = curVar.key === 'base' ? 'close' : 'base';
     else if (act.id === 'DNC-A13') {
@@ -3624,7 +3975,15 @@ SIM_JS = r"""<script>
       else tk = /c$/.test(curVar.key) ? curVar.key.slice(0, -1) : curVar.key + 'c';
     } else if (act.id === 'VPR-A28') tk = curVar.key === 'base' ? 'blood' : 'base';
     else if (act.id === 'RDM-LB01') tk = curVar.key === 'base' ? 'cross' : 'base';
-    else if (act.id === 'DRG-A13' || act.id === 'DRG-A12' || act.id === 'RPR-A04') tk = curVar.key === 'min' ? 'max' : 'min';
+    else if (act.id === 'PLD-A08') tk = curVar.key === 'full' ? 'half' : 'full';
+    else if (act.id === 'MNK-A13') tk = curVar.key === 'base' ? 'a100' : 'base';
+    else if (byKey.alt) tk = curVar.key === 'base' ? 'alt' : 'base';
+    else if (byKey.ana) tk = curVar.key === 'base' ? 'ana' : (curVar.key === 'ana' ? 'base' : null);
+    else if (byKey.recit) tk = curVar.key === 'base' ? 'recit' : (curVar.key === 'recit' ? 'base' : null);
+    else if (byKey.lowhp) tk = curVar.key === 'base' ? 'lowhp' : 'base';
+    else if (byKey.direct) tk = curVar.key === 'base' ? 'direct' : 'base';
+    else if (byKey.t1) tk = curVar.key !== 't1' ? 't1' : 'base';
+    else if (byKey.min && byKey.max) tk = curVar.key === 'max' ? 'min' : 'max';
     return tk && byKey[tk] ? byKey[tk] : null;
   }
 
@@ -3644,14 +4003,18 @@ SIM_JS = r"""<script>
     return '<div class="cb-aoe-hd"><span class="cb-scope-tag aoe">' + esc(T.aoe) + '</span></div><div class="cb-aoe-list">' + rows + '</div>';
   }
 
-  function potMetaText(v) {
-    if (v.kind === 'none') return T.debuffOnly;
+  function potMetaText(v, act) {
+    if (v.kind === 'none') return act && act.id === 'WAR-LB01' ? T.release : T.debuffOnly;
     if (v.kind === 'fixed_hp_pct') return T.execPct + ' ' + fmt(v.execPct) + '%';
+    if (v.dotTicks > 0 && v.dotPot > 0 && v.hits && v.hits.length) {
+      return T.potency + ' ' + fmt(Math.round(v.hits[0])) + '+' + fmt(Math.round(v.dotPot)) + '×' + v.dotTicks;
+    }
     if (v.hits && v.hits.length > 1) {
       var same = v.hits.every(function (x) { return Math.abs(x - v.hits[0]) < 1e-9; });
-      if (same) return T.potency + ' ' + fmt(v.hits[0]) + '×' + v.hits.length;
+      if (same) return T.potency + ' ' + fmt(Math.round(v.hits[0])) + '×' + v.hits.length;
     }
-    return T.potency + ' ' + fmt(v.pot);
+    var bonus = v.flatBonus > 0 ? ' +' + fmt(Math.round(v.flatBonus)) : '';
+    return T.potency + ' ' + fmt(Math.round(v.pot)) + bonus;
   }
 
   function render() {
@@ -3709,9 +4072,15 @@ SIM_JS = r"""<script>
       var h = calcHit(aid, v.key, st.att, st.dfn, { remHp: res.maxHp, targetMaxHp: res.maxHp });
       var pct = res.eff > 0 ? h.mid * 100 / res.eff : 0;
       var scBadge = '<span class="sk-scope ' + a.scope + '">' + aoeSvg(a.shape) + esc(shapeBadgeText(a)) + '</span>';
-      var meta = potMetaText(v);
+      var meta = potMetaText(v, a);
       if (a.guard === 'ignore') meta += ' · ' + T.guardIgnore;
-      var vbtn = a.variants.length > 1 ? '<button type="button" class="s-var" data-cycle-var="' + esc(aid) + '">' + esc(v.label) + '</button>' : '';
+      if (a.id === 'WAR-LB01') meta += ' · ' + T.guardBreak;
+      if (a.attBuff && DATA.mods[a.attBuff] && DATA.mods[a.attBuff].oneShot) {
+        var om = DATA.mods[a.attBuff];
+        var ot = om.oneShotCls === 'ws' ? T.nextWsBuff : T.nextMagicBuff;
+        meta += ' · ' + ot.replace('{0}', fmt(om.val));
+      }
+      var vbtn = a.variants.length > 1 ? '<button type="button" class="s-var' + (a.variants.length >= 3 ? ' multi' : '') + '" data-cycle-var="' + esc(aid) + '">' + esc(v.label) + '</button>' : '';
       var altV = altVariantForRow(a, v);
       var altPart = '';
       if (altV) {
@@ -3752,7 +4121,12 @@ SIM_JS = r"""<script>
       var vo = getVar(a, h.v);
       var lbl = vo.label;
       if (vo.kind === 'wildfire' && vo.fixedCount === 0 && h.hc > 0) lbl = h.hc + '×';
-      var vt = lbl ? ' <span class="cb-v">' + esc(lbl) + '</span>' : '';
+      var vt = '';
+      if (a.variants.length > 1 && lbl) {
+        vt = ' <button type="button" class="cb-v' + (a.variants.length >= 3 ? ' multi' : '') + '" data-step-var="' + idx + '">' + esc(lbl) + '</button>';
+      } else if (lbl) {
+        vt = ' <span class="cb-v">' + esc(lbl) + '</span>';
+      }
       var tt = h.trans.map(function (x) { return '<span class="cb-t">' + esc(transLabel(x)) + '</span>'; }).join('');
       return '<li class="cb-step">' +
         '<span class="cb-no">' + (idx + 1) + '</span>' +
@@ -3803,6 +4177,7 @@ SIM_JS = r"""<script>
       var selfB = [], roleB = [], allyB = [], debB = [];
       Object.keys(DATA.mods).forEach(function (id) {
         var m = DATA.mods[id];
+        if (m.comboOnly) return;
         if (m.kind === 'dmgup' || m.kind === 'extra') {
           if (m.scope === 'self' && m.owner === aj.code) selfB.push(m);
           else if ((m.scope === 'role' || m.scope === 'role_ally') && m.ownerRole === aj.role) roleB.push(m);
@@ -3872,6 +4247,34 @@ SIM_JS = r"""<script>
         h += '</table>';
       }
       h += '</div>';
+    } else if (popMode.indexOf('var-skill:') === 0 || popMode.indexOf('var-step:') === 0) {
+      var isStep = popMode.indexOf('var-step:') === 0;
+      var targetIdx = isStep ? parseInt(popMode.slice(9), 10) : -1;
+      var targetAid = isStep ? (st.steps[targetIdx] ? st.steps[targetIdx].id : '') : popMode.slice(10);
+      var va = DATA.actions[targetAid];
+      if (!va) { closePop(); return; }
+      var curKey = isStep ? st.steps[targetIdx].v : (varSel[targetAid] || va.variants[0].key);
+      var hpInfo = calcDefHp(st.dfn);
+      title.textContent = va.name;
+      h = '<p class="sp-hint">' + esc(va.varHint || T.pickVar) + '</p><div class="sp-vars">';
+      va.variants.forEach(function (vv) {
+        var pv = 0;
+        if (isStep) {
+          var tmpSt = cloneState(st);
+          tmpSt.steps[targetIdx].v = vv.key;
+          var tmpRes = calcCombo(tmpSt);
+          pv = tmpRes.hits[targetIdx] ? tmpRes.hits[targetIdx].mid : 0;
+        } else {
+          var vh = calcHit(targetAid, vv.key, st.att, st.dfn, { remHp: hpInfo.maxHp, targetMaxHp: hpInfo.maxHp });
+          pv = vh.mid;
+        }
+        var on = vv.key === curKey ? ' on' : '';
+        var pvVal = isStep ? ('step:' + targetIdx + ':' + vv.key) : ('skill:' + targetAid + ':' + vv.key);
+        h += '<button type="button" class="sp-var' + on + '" data-pick-var="' + esc(pvVal) + '">' +
+             '<span class="sp-var-lbl">' + esc(vv.label) + '</span>' +
+             '<strong>' + fmt(pv) + '</strong></button>';
+      });
+      h += '</div>';
     }
     body.innerHTML = h;
   }
@@ -3914,10 +4317,32 @@ SIM_JS = r"""<script>
     if (btn.dataset.cpage !== undefined) { comboPage = parseInt(btn.dataset.cpage, 10); render(); return; }
     if (btn.dataset.cycleVar) {
       var aid = btn.dataset.cycleVar, a = DATA.actions[aid];
+      if (a.variants.length >= 3) { openPop('var-skill:' + aid); return; }
       var curK = varSel[aid] || a.variants[0].key, idx = 0;
       for (var i = 0; i < a.variants.length; i++) if (a.variants[i].key === curK) idx = i;
       varSel[aid] = a.variants[(idx + 1) % a.variants.length].key;
       render(); return;
+    }
+    if (btn.dataset.stepVar !== undefined) {
+      var sidx = parseInt(btn.dataset.stepVar, 10);
+      var stp = st.steps[sidx];
+      if (!stp) return;
+      var sa = DATA.actions[stp.id];
+      if (sa.variants.length >= 3) { openPop('var-step:' + sidx); return; }
+      var si = 0;
+      for (var j = 0; j < sa.variants.length; j++) if (sa.variants[j].key === stp.v) si = j;
+      stp.v = sa.variants[(si + 1) % sa.variants.length].key;
+      render(); return;
+    }
+    if (btn.dataset.pickVar) {
+      var pvp = btn.dataset.pickVar.split(':');
+      if (pvp[0] === 'step') {
+        var psi = parseInt(pvp[1], 10);
+        if (st.steps[psi]) st.steps[psi].v = pvp[2];
+      } else if (pvp[0] === 'skill') {
+        varSel[pvp[1]] = pvp[2];
+      }
+      closePop(); render(); return;
     }
     if (btn.dataset.add) {
       var ad = btn.dataset.add, ao = DATA.actions[ad];

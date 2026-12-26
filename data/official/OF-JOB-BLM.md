@@ -105,3 +105,4 @@
 - （SIM-ROLE-PHANTOMDART-CLASS）「ファントムダート … アビリティ」
 - （SIM-ROLE-PHANTOMDART-SCOPE）「ファントムダート … 対象に魔法攻撃」
 - （SIM-ROLE-DULLWEAPON-DMGDOWN）「与ダメージと回復効果を33％減少」
+- （ACST-BLM-A19-DOT-DUR）「フレアスター … 効果時間：12秒」

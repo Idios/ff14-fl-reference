@@ -88,3 +88,4 @@
 - （ACST-PCT-A25-SCOPE）「スタープリズム … 対象とその周囲の敵に範囲魔法攻撃」
 - （ACST-PCT-A25-RADIUS）「スタープリズム … 5m」
 - （ACST-PCT-LB01-MIT）「25％軽減」
+- （ACST-PCT-A22-DOT-DUR）「イマジンファング … 効果時間：12秒」

@@ -219,14 +219,11 @@
 | 低HP | Low HP | Wenig LP | PV bas | 저HP | 低HP | 低HP |  |
 | 初段 | Initial | Erstschlag | Initial | 초타 | 初段 | 初段 |  |
 | 十字 | Cross | Kreuz | Croix | 십자 | 十字 | 十字 |  |
-| 半分 | Half | Halb | Moitié | 절반 | 一半 | 一半 |  |
 | 単体 | Single | Einzel | Unique | 단일 | 单体 | 單體 |  |
-| 反撃 | Counter | Konter | Riposte | 반격 | 反击 | 反擊 |  |
 | 周囲 | AoE | Fläche | Zone | 주위 | 周围 | 周圍 |  |
 | 強化消費 | Buff Used | Stärk. verbr. | Bonus cons. | 강화 소모 | 增益消耗 | 增益消耗 |  |
 | 強化継続 | Ana. DoT | Ana. DoT | DoT ana. | 분석 지속 | 分析持续 | 分析持續 |  |
 | 減衰 | Falloff | Abfall | Réduit | 감쇠 | 衰减 | 衰減 |  |
-| 満了 | Full | Voll | Complet | 만료 | 满额 | 滿額 |  |
 | 経穴付与 | P. Point | Wunder Punkt | Point vital | 급소 경혈 | 要害穴位 | 要害穴位 |  |
 | 自動 | Auto | Auto | Auto | 자동 | 自动 | 自動 |  |
 | 自動起爆 | Auto End | Auto-Ende | Fin auto | 자동 기폭 | 自动引爆 | 自動引爆 |  |
@@ -234,6 +231,12 @@
 | 蛇血 | Snake's Bane | Otterngeblüt | Sang ophidien | 뱀의 피 | 蛇血 | 蛇血 |  |
 | 複数 | Multi | Mehrfach | Multi | 복수 | 多体 | 多體 |  |
 | 解放 | Release | Urbefreiung | Relâchement | 해방 | 解放 | 解放 |  |
+| 継続込 | w/ DoT | mit DoT | avec DoT | 지속 포함 | 含持续 | 含持續 |  |
+| 継続ダメージ（{0}秒毎・効果時間{1}秒で最大{2}回） | DoT every {0}s (up to {2} ticks over {1}s) | Schaden alle {0}s (bis zu {2} Ticks in {1}s) | Dégâts continus toutes les {0}s (jusqu'à {2} fois sur {1}s) | 지속 피해 ({0}초마다 · 효과 시간 {1}초 동안 최대 {2}회) | 持续伤害（每{0}秒一次，持续{1}秒最多{2}次） | 持續傷害（每{0}秒一次，持續{1}秒最多{2}次） |  |
+| 次WS+{0}% | Next WS +{0}% | Nächste WF +{0}% | Proch. tech. +{0}% | 다음 WS +{0}% | 下次战技+{0}% | 下次戰技+{0}% |  |
+| 次魔法+{0}% | Next Magic +{0}% | Nächster Zauber +{0}% | Proch. sort +{0}% | 다음 마법 +{0}% | 下次魔法+{0}% | 下次魔法+{0}% |  |
+| 継続ダメージの発生間隔・設置型の初回判定 | DoT tick interval & ground-zone initial tick | Tick-Intervall von DoTs & Bodeneffekt-Starttick | Intervalle des dégâts continus et déclenchement au sol | 지속 피해 판정 간격 · 설치형 최초 판정 | 持续伤害判定间隔与地面区域首次判定 | 持續傷害判定間隔與地面區域首次判定 |  |
+| 現在の暫定設定: {0}毎。対象付与型DoTは効果時間に応じた回数、地面設置型（土遁の術・ソルトアース）は設置時＋定期判定として計算し、途中解除・離脱用に回数選択を用意しています。 | Current provisional setting: every {0}. Target DoTs use ticks based on duration; ground zones (Doton, Salted Earth) include an initial placement tick plus periodic ticks, with tick-count selection for early cleanse or movement. | Vorläufige Einstellung: alle {0}. Ziel-DoTs nutzen Ticks nach Dauer; Bodeneffekte (Doton, Salzerde) rechnen Starttick plus periodische Ticks, mit Auswahl der Trefferzahl bei vorzeitigem Abbruch. | Réglage provisoire : toutes les {0}. Les dégâts continus sur cible utilisent les déclenchements selon la durée ; les zones au sol (Doton, Terre salée) incluent un déclenchement initial plus périodiques, avec choix du nombre de coups. | 현재 잠정 설정: {0}마다. 대상 부여형 DoT는 효과 시간에 따른 횟수로, 바닥 설치형(토둔의 술·소금 대지)은 설치 시＋정기 판정으로 계산하며 도중 해제·이탈을 위해 횟수 선택을 제공합니다. | 当前暂定设置：每{0}一次。目标持续伤害按持续时间计算次数，地面区域（土遁之术、腐秽大地）按放置时加定期判定计算，并提供次数选择以应对提前解除或离开范围。 | 目前暫定設定：每{0}一次。目標持續傷害依持續時間計算次數，地面區域（土遁之術、腐穢大地）依放置時加定期判定計算，並提供次數選擇以因應提前解除或離開範圍。 |  |
 | 解除 | Cleanse | Reinigung | Purge | 해제 | 解除 | 解除 |  |
 | 追撃 | Follow-up | Folgeangr. | Suivi | 추격 | 追击 | 追擊 |  |
 | 追撃込 | Total | Gesamt | Total | 추격 포함 | 含追击 | 含追擊 |  |
@@ -294,3 +297,20 @@
 | 直線{0}m | Line {0}y | Linie {0}y | Ligne {0}y | 직선 {0}m | 直线{0}m | 直線{0}m |  |
 | 十字{0}m | Cross {0}y | Kreuz {0}y | Croix {0}y | 십자 {0}m | 十字{0}m | 十字{0}m |  |
 | 十字交差 | Cross (center) | Kreuz (Mitte) | Croix (centre) | 십자 교차 | 十字交叉 | 十字交叉 |  |
+| 線形補間 | Linear | Linear | Linéaire | 선형 보간 | 线性插值 | 線性插值 |  |
+| {0}m | {0}y | {0}y | {0}y | {0}m | {0}m | {0}m |  |
+| {0}m+ | {0}y+ | {0}y+ | {0}y+ | {0}m+ | {0}m+ | {0}m+ |  |
+| HP{0}% | HP {0}% | LP {0}% | PV {0}% | HP {0}% | HP{0}% | HP{0}% |  |
+| HP{0}%↓ | HP≤{0}% | LP≤{0}% | PV≤{0}% | HP≤{0}% | HP≤{0}% | HP≤{0}% |  |
+| HP1 | HP 1 | LP 1 | PV 1 | HP 1 | HP1 | HP1 |  |
+| +{0}%HP | +{0}% HP | +{0}% LP | +{0}% PV | +{0}% HP | +{0}%HP | +{0}%HP |  |
+| 条件を選択 | Select condition | Bedingung wählen | Choisir la condition | 조건 선택 | 选择条件 | 選擇條件 |  |
+| 対象との距離で威力が変化（{0}mで最大） | Scales with distance to target (max at {0}y) | Steigt mit Distanz zum Ziel (Max. ab {0}y) | Augmente avec la distance à la cible (max à {0}y) | 대상과의 거리에 따라 위력 변화 ({0}m에서 최대) | 随与目标的距离提升威力（{0}m时最大） | 隨與目標的距離提升威力（{0}m時最大） |  |
+| 対象の残りHPが低いほど上昇（{0}%以下で最大） | Higher at lower target HP (max at ≤{0}%) | Höher bei niedrigen Ziel-LP (Max. ab ≤{0}%) | Plus élevé si PV cible bas (max à ≤{0}%) | 대상의 잔여 HP가 낮을수록 상승 ({0}% 이하 최대) | 目标剩余HP越低威力越高（{0}%以下最大） | 目標剩餘HP越低威力越高（{0}%以下最大） |  |
+| 自身の残りHPが高いほど上昇 | Higher at higher own HP | Höher bei hohen eigenen LP | Plus élevé si vos PV sont hauts | 자신의 잔여 HP가 높을수록 상승 | 自身剩余HP越高威力越高 | 自身剩餘HP越高威力越高 |  |
+| 自身の残りHPが低いほど上昇 | Higher at lower own HP | Höher bei niedrigen eigenen LP | Plus élevé si vos PV sont bas | 자신의 잔여 HP가 낮을수록 상승 | 自身剩余HP越低威力越高 | 自身剩餘HP越低威力越高 |  |
+| 死の供物スタック数（0〜{0}） | Immortal Sacrifice stacks (0–{0}) | Opfer-Stapel (0–{0}) | Cumuls Sacrifice immortel (0–{0}) | 죽음의 공물 스택 수 (0~{0}) | 死亡供品层数（0–{0}） | 死亡供品層數（0–{0}） |  |
+| 残りバリア割合（最大量の{0}%を威力化） | Remaining barrier share ({0}% of barrier as potency) | Verbleibender Schild ({0}% als Wirkungsstärke) | Barrière restante ({0}% convertis en puissance) | 잔여 보호막 비율 (최대량의 {0}%를 위력화) | 剩余护盾比例（最大值的{0}%转化为威力） | 剩餘護盾比例（最大值的{0}%轉化為威力） |  |
+| 金剛の神髄中の被弾蓄積（自身の最大HP比） | Damage taken during Earth's Reply (% of own Max HP) | Erlittener Schaden während Antwort der Erde (% eigene Max-LP) | Dégâts subis sous Réponse de la terre (% PV max) | 금강의 신수 중 피격 축적 (자신의 최대 HP 대비) | 金刚之真髓期间受击蓄积（自身最大HP比） | 金剛之真髓期間受擊蓄積（自身最大HP比） |  |
+| 距離・残HP比例スキルの途中補間 | Midpoint scaling for distance/HP skills | Zwischenwert-Skalierung (Distanz/LP) | Interpolation des compétences (distance/PV) | 거리·잔여 HP 비례 기술의 중간 보간 | 距离/剩余HP比例技能的中间插值 | 距離/剩餘HP比例技能的中間插值 |  |
+| 現在の暫定設定: {0}。天竜点睛（距離）やナーストレンド・スマイト・イーブンタイド等（残りHP）の最小〜最大間の変化が線形か段階式かを確認中です。 | Current provisional setting: {0}. Confirming whether scaling between min and max for Wyrmwind Thrust (distance) and Nastrond/Smite/Eventide etc. (remaining HP) is linear or stepped. | Aktuelle vorläufige Einstellung: {0}. Es wird geprüft, ob die Skalierung zwischen Min. und Max. bei Lindwurmstich (Distanz) sowie Nastrond/Zerschmettern/Abendrot usw. (restliche LP) linear oder gestuft erfolgt. | Paramètre provisoire actuel : {0}. Vérification en cours pour savoir si la progression entre min et max pour Percée de wyrm (distance) et Nastrond/Châtiment/Crépuscule etc. (PV restants) est linéaire ou par paliers. | 현재 잠정 설정: {0}. 천룡점정(거리)이나 나스트론드·강타·황혼 등(잔여 HP)의 최소~최대 간 변화가 선형인지 단계식인지 확인 중입니다. | 当前暂定设置：{0}。正在确认天龙点睛（距离）及死者之岸/重击/暮色等（剩余HP）在最小与最大值之间是线性变化还是阶梯变化。 | 目前暫定設定：{0}。正在確認天龍點睛（距離）及死者之岸/重擊/暮色等（剩餘HP）在最小與最大值之間是線性變化還是階梯變化。 |  |

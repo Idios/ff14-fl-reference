@@ -82,3 +82,4 @@
 - （ACST-RDM-LB01-CLASS）「サザンクロス … リミットゲージ」
 - （ACST-RDM-LB01-SCOPE）「サザンクロス … 十字範囲内にいる」
 - （ACST-RDM-LB01-RADIUS）「サザンクロス … 15m」
+- （ACST-RDM-A11-DOT-DUR）「スコーチ … 効果時間：6秒」

@@ -43,7 +43,7 @@ def test_sim_ledgers_and_spec_completeness(data: build.Data, sim_spec_ja: sim.Si
     assert data.has("SIM-CMN-GUARD-MIT")
     assert len(sim_spec_ja.calc.src_ids) >= 11
     calc_rows = [rid for rid in data.rows if rid.startswith("SIM-CALC-")]
-    assert len(calc_rows) == 10
+    assert len(calc_rows) == 12
     for aid, act in sim_spec_ja.actions.items():
         assert act.acls in ("ws", "magic", "ability", "lb"), aid
         assert act.shape in ("single", "circle", "cone", "line", "cross"), aid
@@ -496,14 +496,17 @@ def test_prior_attack_and_multihit_mechanics(data: build.Data, sim_spec_ja: sim.
     h_sc = sim.calc_hit(sp, "RDM-LB01", "cross", sim.AttackerState(job="RDM"), dfn_whm)
     assert h_sc.hit_count == 2
 
-    # SAM 地天 → 斬鉄剣 auto で崩し100%自動発動（バリアなし→撃破、バリアあり→生存）
-    r_sam = sim.calc_combo(sp, [sim.ComboStep("SAM-A06", "base"), sim.ComboStep("SAM-LB01", "auto")], sim.AttackerState(job="SAM"), sim.DefenderState(job="PLD"))
-    assert r_sam.steps[1].instant_ko is False
-    assert r_sam.steps[1].mid_dmg == sp.jobs["PLD"].max_hp
+    # SAM 地天は反撃専用で攻撃一覧から除外。BUFF-SAM-A06 付与時 → 斬鉄剣 auto で崩し100%自動発動（バリアなし→撃破、バリアあり→生存）
+    assert "SAM-A06" not in sp.actions
+    assert "BLM-A18" not in sp.actions
+    assert "alt" not in [v.key for v in sp.actions["GNB-A06"].variants]
+    r_sam = sim.calc_combo(sp, [sim.ComboStep("SAM-LB01", "auto")], sim.AttackerState(job="SAM", buffs=("BUFF-SAM-A06",)), sim.DefenderState(job="PLD"))
+    assert r_sam.steps[0].instant_ko is False
+    assert r_sam.steps[0].mid_dmg == sp.jobs["PLD"].max_hp
     assert r_sam.verdict == "guaranteed_ko"
-    r_sam_b = sim.calc_combo(sp, [sim.ComboStep("SAM-A06", "base"), sim.ComboStep("SAM-LB01", "auto")], sim.AttackerState(job="SAM"), sim.DefenderState(job="PLD", snow_blessing=True))
-    assert r_sam_b.steps[1].instant_ko is False
-    assert r_sam_b.steps[1].mid_dmg == sp.jobs["PLD"].max_hp
+    r_sam_b = sim.calc_combo(sp, [sim.ComboStep("SAM-LB01", "auto")], sim.AttackerState(job="SAM", buffs=("BUFF-SAM-A06",)), sim.DefenderState(job="PLD", snow_blessing=True))
+    assert r_sam_b.steps[0].instant_ko is False
+    assert r_sam_b.steps[0].mid_dmg == sp.jobs["PLD"].max_hp
     assert r_sam_b.verdict == "survives"
 
     # SCH 連環計が行動一覧にあり防御半減を発生させる
@@ -746,3 +749,175 @@ def test_community_rotation_verifications(sim_spec_ja: sim.SimSpec) -> None:
     h_vpr_plain = sim.calc_hit(sp, "VPR-A13", "base", sim.AttackerState(job="VPR"), dfn_whm)
     assert r_vpr.aoe_variants[0].total_mid == r_vpr.total_mid
     assert r_vpr.steps[1].mid_dmg > h_vpr_plain.mid_dmg
+
+
+def test_variable_damage_variants_and_scaling(data: build.Data, sim_spec_ja: sim.SimSpec) -> None:
+    """全15種の条件可変スキル（距離・残HP・スタック・バリア・蓄積）と MCH アナライズラベルを検証。"""
+    sp = sim_spec_ja
+    dfn_whm = sim.DefenderState(job="WHM")
+
+    # 1. DRG-A13 天竜点睛（距離4段階: 0m / 5m / 10m / 15m+）
+    drg13 = sp.actions["DRG-A13"]
+    assert [v.key for v in drg13.variants] == ["min", "d5", "d10", "max"]
+    assert [v.label for v in drg13.variants] == ["0m", "5m", "10m", "15m+"]
+    assert drg13.var_hint
+    h0 = sim.calc_hit(sp, "DRG-A13", "min", sim.AttackerState(job="DRG"), dfn_whm)
+    h5 = sim.calc_hit(sp, "DRG-A13", "d5", sim.AttackerState(job="DRG"), dfn_whm)
+    h10 = sim.calc_hit(sp, "DRG-A13", "d10", sim.AttackerState(job="DRG"), dfn_whm)
+    h15 = sim.calc_hit(sp, "DRG-A13", "max", sim.AttackerState(job="DRG"), dfn_whm)
+    assert h0.mid_dmg < h5.mid_dmg < h10.mid_dmg < h15.mid_dmg
+
+    # 2. 対象残りHP比例4種（自動・HP100%〜閾値以下）
+    for aid, job, want_keys in (
+        ("DRG-A12", "DRG", ["auto", "min", "hp75", "max"]),
+        ("GNB-A09", "GNB", ["auto", "min", "hp75", "max"]),
+        ("RPR-A04", "RPR", ["auto", "min", "hp75", "max"]),
+        ("ROLE-SMITE", "MNK", ["auto", "min", "hp75", "hp50", "max"]),
+    ):
+        act = sp.actions[aid]
+        assert [v.key for v in act.variants] == want_keys, aid
+        assert act.variants[0].scale_mode == "target_hp_low", aid
+        # HP100% では min と同値、HP50%/25% 以下では max と同値、中間では単調増加
+        hi_full = sim.calc_hit(sp, aid, "auto", sim.AttackerState(job=job), dfn_whm, rem_hp_for_exec=55500, target_max_hp=55500)
+        hi_min = sim.calc_hit(sp, aid, "min", sim.AttackerState(job=job), dfn_whm)
+        hi_max = sim.calc_hit(sp, aid, "max", sim.AttackerState(job=job), dfn_whm)
+        hi_75 = sim.calc_hit(sp, aid, "auto", sim.AttackerState(job=job), dfn_whm, rem_hp_for_exec=55500 * 0.75, target_max_hp=55500)
+        hi_low = sim.calc_hit(sp, aid, "auto", sim.AttackerState(job=job), dfn_whm, rem_hp_for_exec=55500 * 0.2, target_max_hp=55500)
+        assert hi_full.mid_dmg == hi_min.mid_dmg, aid
+        assert hi_min.mid_dmg < hi_75.mid_dmg < hi_max.mid_dmg, aid
+        assert hi_low.mid_dmg == hi_max.mid_dmg, aid
+
+    # コンボ内で前段ダメージ後に DRG-A12:auto が自動上昇すること
+    r_auto_hi = sim.calc_combo(sp, [sim.ComboStep("DRG-LB02", "close"), sim.ComboStep("DRG-A12", "auto")], sim.AttackerState(job="DRG"), dfn_whm)
+    r_auto_lo = sim.calc_combo(sp, [sim.ComboStep("DRG-A12", "auto")], sim.AttackerState(job="DRG"), dfn_whm)
+    assert r_auto_hi.steps[1].mid_dmg > r_auto_lo.steps[0].mid_dmg
+
+    # 3. 自身残りHP高いほど上昇（WAR-A05/A06, DRK-LB01）
+    for aid, job in (("WAR-A05", "WAR"), ("WAR-A06", "WAR"), ("DRK-LB01", "DRK")):
+        act = sp.actions[aid]
+        assert [v.key for v in act.variants] == ["max", "hp75", "hp50", "hp25", "min"], aid
+        ds = [sim.calc_hit(sp, aid, v.key, sim.AttackerState(job=job), dfn_whm).mid_dmg for v in act.variants]
+        assert ds == sorted(ds, reverse=True) and ds[0] > ds[-1], (aid, ds)
+
+    # 4. 自身残りHP低いほど上昇（DRK-A04/A09/A10/A11）
+    for aid in ("DRK-A04", "DRK-A09", "DRK-A10", "DRK-A11"):
+        act = sp.actions[aid]
+        assert [v.key for v in act.variants] == ["min", "hp75", "hp50", "hp25", "max"], aid
+        ds = [sim.calc_hit(sp, aid, v.key, sim.AttackerState(job="DRK"), dfn_whm).mid_dmg for v in act.variants]
+        assert ds == sorted(ds) and ds[0] < ds[-1], (aid, ds)
+
+    # 5. RPR-A05 プレンティフルハーベスト（0/8〜8/8）
+    rpr5 = sp.actions["RPR-A05"]
+    assert [v.label for v in rpr5.variants] == [f"{k}/8" for k in range(9)]
+    assert [v.potency for v in rpr5.variants] == [8000.0 + 2000.0 * k for k in range(9)]
+
+    # 6. PLD-A08 ホーリーシェルトロン（100%/75%/50%/25%）
+    pld8 = sp.actions["PLD-A08"]
+    assert [v.key for v in pld8.variants] == ["full", "p75", "half", "p25"]
+    assert [v.potency for v in pld8.variants] == [12000.0, 9000.0, 6000.0, 3000.0]
+
+    # 7. MNK-A13 金剛転輪（+0〜+200%HP、蓄積分は固定加算）
+    mnk13 = sp.actions["MNK-A13"]
+    assert [v.key for v in mnk13.variants] == ["base", "a25", "a50", "a75", "a100", "a150", "a200"]
+    mnk_hp = data.num("SIM-HP-MNK", "HP")
+    h_m0 = sim.calc_hit(sp, "MNK-A13", "base", sim.AttackerState(job="MNK"), dfn_whm)
+    h_m100 = sim.calc_hit(sp, "MNK-A13", "a100", sim.AttackerState(job="MNK"), dfn_whm)
+    assert h_m100.mid_dmg - h_m0.mid_dmg == int(mnk_hp * 0.25)
+
+    # 8. MCH アナライズ対象3種の空ラベル解消
+    for aid in ("MCH-A03", "MCH-A10", "MCH-A11"):
+        assert all(v.label for v in sp.actions[aid].variants), aid
+
+
+def test_audit_lb_derived_dots_war_release_and_combo_buffs(data: build.Data, sim_spec_ja: sim.SimSpec) -> None:
+    """21ジョブ総点検（反撃除外・LB派生移動・WAR解放・DoT 3秒周期・コンボ連動バフ）を検証。"""
+    sp = copy.deepcopy(sim_spec_ja)
+    sp.calc.variance_pct = 0.0
+    dfn_whm = sim.DefenderState(job="WHM")
+
+    # 1. 反撃専用スキルの除外（バフ/軽減モディファイアは維持）
+    assert "SAM-A06" not in sp.actions and "BUFF-SAM-A06" in sp.mods and "MIT-SAM-A06" in sp.mods
+    assert "BLM-A18" not in sp.actions and "MIT-BLM-A18" in sp.mods
+    assert "alt" not in [v.key for v in sp.actions["GNB-A06"].variants]
+
+    # 2. 全 LB 派生アクションは category="lb" かつ元のアクション分類を保持
+    for job, tag in sim.LB_DERIVED_ACTIONS:
+        aid = f"{job}-{tag}"
+        assert sp.actions[aid].category == "lb", aid
+        assert sp.actions[aid].acls in ("ws", "magic", "ability"), aid
+    assert sp.actions["WAR-LB01"].category == "lb"
+    assert sp.actions["WAR-LB01"].guard_effect == "break_after"
+    assert sp.actions["WAR-LB01"].scope == "aoe"
+    assert sp.actions["WAR-LB01"].shape == "cone"
+
+    # 3. VPR / SMN の LB・ロールタブが2ページ分割され、先頭に LB 本体が来る
+    for job, first_lb in (("VPR", "VPR-LB01"), ("SMN", "SMN-LB02")):
+        tabs = sim._skill_tabs(sp, job)
+        lr_tabs = [t for t in tabs if t[0].startswith("lr")]
+        assert len(lr_tabs) == 2, (job, lr_tabs)
+        assert lr_tabs[0][2][0] == first_lb
+        assert all(len(t[2]) <= sim.ACTIONS_PER_TAB for t in lr_tabs)
+    assert sim._skill_tabs(sp, "WAR")[-1][2][0] == "WAR-LB01"
+    assert sim._skill_tabs(sp, "DRK")[-1][2][0] == "DRK-LB01"
+
+    # 4. WAR 原初の怒号: 防御解除 + 後続の WAR-A04/A10/A11/A12 が自動で 解放(alt) 威力へ
+    r_war = sim.calc_combo(
+        sp,
+        [sim.ComboStep("WAR-LB01", "base"), sim.ComboStep("WAR-A04", "base"), sim.ComboStep("WAR-A10", "base"), sim.ComboStep("WAR-A11", "base"), sim.ComboStep("WAR-A12", "base")],
+        sim.AttackerState(job="WAR"),
+        sim.DefenderState(job="WHM", guard="active"),
+    )
+    assert "guard_break" in r_war.steps[0].transitions
+    assert "war_rel" in r_war.steps[0].transitions
+    for idx, aid in enumerate(("WAR-A04", "WAR-A10", "WAR-A11", "WAR-A12"), 1):
+        assert r_war.steps[idx].variant == "alt", aid
+        want = sim.calc_hit(sp, aid, "alt", sim.AttackerState(job="WAR"), dfn_whm)
+        assert r_war.steps[idx].mid_dmg == want.mid_dmg, aid
+
+    # 5. 全 DoT / 設置型 / タレットの 3秒周期計算
+    expected_dots = {
+        ("SCH-A03", "base"): 12000.0,
+        ("SCH-A03", "recit"): 18000.0,
+        ("SGE-A08", "base"): 12000.0,
+        ("DRK-A08", "base"): 20000.0,
+        ("NIN-A17", "base"): 12000.0,
+        ("SGE-LB01", "base"): 45000.0,
+        ("MCH-A06", "base"): 32000.0,
+        ("NIN-A14", "base"): 25000.0,
+        ("MCH-A09", "base"): 20000.0,
+        ("MCH-A09", "ana"): 30000.0,
+        ("BLM-A19", "base"): 40000.0,
+        ("SMN-A03", "base"): 18000.0,
+        ("SMN-A14", "base"): 12000.0,
+        ("RDM-A11", "base"): 16000.0,
+        ("PCT-A22", "base"): 24000.0,
+    }
+    for (aid, vk), want_pot in expected_dots.items():
+        var = next(v for v in sp.actions[aid].variants if v.key == vk)
+        assert var.potency == pytest.approx(want_pot), (aid, vk, var.potency)
+    assert sp.actions["MCH-A06"].variants[0].wf_hits == 0
+    assert next(v for v in sp.actions["MCH-A09"].variants if v.key == "dot").wf_hits == 0
+    assert next(v for v in sp.actions["MCH-A09"].variants if v.key == "ana_dot").wf_hits == 0
+
+    # 6. デプラスマン(+15%)がスコーチの初段＋DoT全段にスナップショットされ、強化消費が出る
+    r_rdm_dot = sim.calc_combo(
+        sp,
+        [sim.ComboStep("RDM-A06", "base"), sim.ComboStep("RDM-A11", "base")],
+        sim.AttackerState(job="RDM"),
+        dfn_whm,
+    )
+    assert "buff_add" in r_rdm_dot.steps[0].transitions
+    assert "buff_rm" in r_rdm_dot.steps[1].transitions
+    r_rdm_plain = sim.calc_hit(sp, "RDM-A11", "base", sim.AttackerState(job="RDM"), dfn_whm)
+    assert r_rdm_dot.steps[1].mid_dmg > r_rdm_plain.mid_dmg
+    disp = 1.0 + sp.mods["BUFF-RDM-A06"].value / 100.0
+    fl_rdm = max(0.0, 1.0 + (sp.jobs["RDM"].dmg_mod_pct + sp.jobs["WHM"].taken_mod_pct) / 100.0)
+    assert r_rdm_dot.steps[1].mid_dmg == int(8000 * fl_rdm * disp) + int(4000 * fl_rdm * disp) * 2
+
+    # 7. 鳳凰の舞 -> 夢幻闘舞 で buff_add / buff_rm、コンボ専用自己バフの combo_only フラグ確認
+    r_mnk_ph = sim.calc_combo(sp, [sim.ComboStep("MNK-A09", "base"), sim.ComboStep("MNK-A07", "base")], sim.AttackerState(job="MNK"), dfn_whm)
+    assert "buff_add" in r_mnk_ph.steps[0].transitions
+    assert "buff_rm" in r_mnk_ph.steps[1].transitions
+    for mid in sim.COMBO_ONLY_SELF_BUFFS:
+        assert sp.mods[mid].combo_only is True, mid
+    assert sp.mods["BUFF-SAM-A06"].combo_only is False
