@@ -358,6 +358,8 @@ a.sim-warn:hover { background: var(--surface-2); }
 .s-chip.bh.on { box-shadow: inset 0 0 0 1px var(--accent); }
 .bh-ico { width: 24px; height: 32px; display: block; flex: none; }
 .s-chip.on { background: rgba(57, 135, 229, .28); border-color: var(--accent); color: var(--text-1); font-weight: 700; }
+.s-chip.acc { background: rgba(57, 135, 229, .22); border-color: var(--accent); color: var(--text-1); font-weight: 700; }
+.s-chip.acc:hover { background: rgba(57, 135, 229, .34); }
 .s-chip.del { color: var(--rank-a); }
 .s-pop-btn { display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-min); line-height: 1.15; padding: 5px 12px; border-radius: 8px; background: var(--surface-3); color: var(--text-1); border: 1px solid var(--line); white-space: nowrap; }
 .s-pop-btn:hover { background: #3a3a37; }
@@ -390,6 +392,7 @@ a.sim-warn:hover { background: var(--surface-2); }
 
 /* 右: コンボ合計・撃破判定 */
 .cb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cb-acts { display: flex; align-items: center; gap: 6px; flex: none; }
 .cb-hero { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .cb-tot { font-size: 52px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .cb-verdict { font-size: var(--fs-min); font-weight: 700; padding: 3px 12px; border-radius: 999px; white-space: nowrap; }
@@ -457,6 +460,13 @@ button.cb-v { border: 1px solid var(--line); color: var(--text-1); cursor: point
 .sp-var strong { font-variant-numeric: tabular-nums; font-weight: 800; }
 .sp-bd { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-min); color: var(--text-2); }
 .sp-warn { color: var(--warning); }
+.sp-card { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.sp-card-cv { width: 100%; max-width: 880px; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: #0d1117; display: block; }
+.sp-card-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.sp-card-acts a.s-pop-btn { text-decoration: none; }
+.s-pop-btn.acc { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.s-pop-btn.acc:hover { filter: brightness(1.1); background: var(--accent); }
+.sp-card-msg { font-size: var(--fs-min); color: var(--text-2); text-align: center; min-height: 1.3em; }
 .sp-tbl th, .sp-tbl td { font-size: var(--fs-min); padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--line); }
 .sp-tbl th:nth-child(2), .sp-tbl td:nth-child(2) { text-align: left; }
 
@@ -661,6 +671,10 @@ button.cb-v { border: 1px solid var(--line); color: var(--text-1); cursor: point
   #stage .sim-pop { width: 100%; max-width: 560px; min-width: 0; max-height: 90vh; max-height: 90svh; padding: 12px; }
   #stage .sim-pop-body { min-width: 0; }
   #stage .sim-pop-hdr h3 { font-size: 20px; }
+  #stage .cb-head { flex-wrap: wrap; }
+  #stage .cb-acts { margin-left: auto; }
+  #stage .sp-card-cv { max-width: 100%; }
+  #stage .sp-card-acts .s-pop-btn { flex: 1 1 auto; }
   #stage .sp-tbl { min-width: 480px; }
   #stage .sp-bd { min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   /* フッタ */
