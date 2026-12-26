@@ -1326,6 +1326,14 @@ def test_sim_compact_popups_fit_and_close(browser, rel: str) -> None:
     try:
         page.goto((FRONT / rel).resolve().as_uri())
         page.wait_for_timeout(200)
+        order = page.evaluate("""() => {
+            const cfg = document.querySelector('.col.sim-cfg').getBoundingClientRect();
+            const skills = document.querySelector('.col.sim-skills').getBoundingClientRect();
+            const combo = document.querySelector('.col.sim-combo').getBoundingClientRect();
+            return {cfgBottom: cfg.bottom, skillsTop: skills.top, skillsBottom: skills.bottom, comboTop: combo.top};
+        }""")
+        assert order["cfgBottom"] <= order["skillsTop"] + 1, (rel, order)
+        assert order["skillsBottom"] <= order["comboTop"] + 1, (rel, order)
         if page.locator(".cb-step").count() == 0:
             page.locator(".sk-add").first.tap()
         for mode in ("job-att", "mods-att", "job-def", "mods-def", "breakdown"):
@@ -1420,6 +1428,15 @@ def test_sim_mobile_device_presets(browser, data) -> None:
                         bad = {k: m[k] for k in MOBILE_ERR_KEYS if m[k]}
                         assert not bad, (dev_name, lg, jb, ti, bad)
                         assert m["sideBySide"] is expect_side, (dev_name, lg, jb, ti, m["sideBySide"])
+                        if not expect_side:
+                            order = page.evaluate("""() => {
+                                const cfg = document.querySelector('.col.sim-cfg').getBoundingClientRect();
+                                const skills = document.querySelector('.col.sim-skills').getBoundingClientRect();
+                                const combo = document.querySelector('.col.sim-combo').getBoundingClientRect();
+                                return {cfgBottom: cfg.bottom, skillsTop: skills.top, skillsBottom: skills.bottom, comboTop: combo.top};
+                            }""")
+                            assert order["cfgBottom"] <= order["skillsTop"] + 1, (dev_name, lg, jb, ti, order)
+                            assert order["skillsBottom"] <= order["comboTop"] + 1, (dev_name, lg, jb, ti, order)
                         gap_bad = page.evaluate(CHECK_SK_DMG_GAP)
                         assert not gap_bad, (dev_name, lg, jb, ti, gap_bad)
             assert errors == [], (dev_name, errors)

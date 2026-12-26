@@ -756,7 +756,7 @@ def test_favicons_resolve_on_every_page(site: dict[Path, str]) -> None:
 
 def test_ogp_meta_and_images(site: dict[Path, str]) -> None:
     """全ページに canonical・OGP / Twitter Card があり、画像は 1200×630 の実在する PNG を指す。"""
-    pub = set(public_pages(site, include_sources=True)) | {"about.html"}
+    pub = set(public_pages(site, include_sources=True)) | {"about.html", "index.html", "sim/index.html"}
     for path, text in site.items():
         rel = path.relative_to(FRONT).as_posix()
         if rel not in pub:
@@ -768,6 +768,12 @@ def test_ogp_meta_and_images(site: dict[Path, str]) -> None:
         assert canonical and og_url and image, rel
         expected = f"{build.SITE_ORIGIN}/about.html" if rel == "about.html" else f"{build.SITE_ORIGIN}/{rel.removesuffix('index.html')}"
         assert canonical.group(1) == expected == og_url.group(1), (rel, canonical.group(1))
+        if rel in ("index.html", "sim/index.html"):
+            want_img = f"{build.SITE_ORIGIN}/assets/ogp/ja-{'sim' if rel == 'sim/index.html' else 'home'}.png"
+            assert image.group(1) == want_img, (rel, image.group(1))
+            alts = re.findall(r'<meta property="og:locale:alternate" content="([^"]+)">', head)
+            want_alts = [loc for lg, loc in build.OGP_LOCALES.items() if lg != "ja"]
+            assert alts == want_alts, (rel, alts)
         for tag in ("og:title", "og:description", "og:image:alt"):
             assert re.search(rf'<meta property="{tag}" content="[^"]+">', head), (rel, tag)
         for tag in ("twitter:card", "twitter:title", "twitter:description", "twitter:image"):
