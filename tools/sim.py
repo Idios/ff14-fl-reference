@@ -2586,7 +2586,7 @@ def _render_aoe_block(aoe_variants: list[AoeVariantResult], has_var: bool) -> st
     return f'<div class="cb-aoe-hd"><span class="cb-scope-tag aoe">{H("範囲")}</span></div><div class="cb-aoe-list">{rows}</div>'
 
 
-def sim_page(d: build.Data, prefix: str) -> str:
+def sim_page(d: build.Data, prefix: str, *, root: str | None = None) -> str:
     """ダメージ計算ページのパネル HTML（初期状態は Python 基準計算で描画し data-src / data-ui を全数値へ付与）。"""
     spec = load_sim_spec(d, i18n.lang())
     st = default_state(spec)
@@ -2594,13 +2594,13 @@ def sim_page(d: build.Data, prefix: str) -> str:
     aj = spec.jobs[st.att.job]
     dj = spec.jobs[st.dfn.job]
     has_var = spec.calc.variance_pct > 0
-    ap = build.ap(prefix)
+    ap = build.ap(prefix) if root is None else root
 
     hdr = (
         f'<header class="hdr">'
         f'<div class="title"><h1>{H("ダメージ計算")}<small>{H("フロントライン")}</small></h1></div>'
         f'<a class="sim-warn" href="{prefix}unknowns/">{H("ベータ版")}</a>'
-        f'{build.nav(d, "sim", prefix, "sim/")}</header>'
+        f'{build.nav(d, "sim", prefix, "sim/", root=ap)}</header>'
     )
 
     att_dmg_str = build.signed(aj.dmg_mod_pct) + "%"
@@ -2773,7 +2773,7 @@ def sim_page(d: build.Data, prefix: str) -> str:
     return (
         f'<div class="panel sim">{hdr}'
         f'<main class="main sim-main">{cfg_col}{skills_col}{combo_col}</main>'
-        f'{pop_html}{build.footer(d, "sim/", prefix)}{sim_js}</div>'
+        f'{pop_html}{build.footer(d, "sim/", prefix, root=ap)}{sim_js}</div>'
     )
 
 

@@ -6,12 +6,16 @@
 
 生成するもの:
     index.html                  入口。ブラウザの言語（選んだ言語があればそれ）の版へ移る
+    404.html                    存在しない URL 用の 404 ページ（Cloudflare Pages の SPA フォールバックによる再帰リダイレクトを防ぐ）
     about.html                  このサイトについて（権利・出典）。README.md を HTML にして出す（日本語のみ）
+    sim/index.html              ダメージ計算の入口。選んだ言語かブラウザの言語の /sim/<lang>/ へ移る
+    sim/<lang>/index.html       与ダメージ計算（シミュレータ）
     <lang>/index.html           トップ（今日のルール。印と自動選択は TODAY_LANGS の言語だけ。5ルール分を内包し、タブで切り替える）
     <lang>/<rule>/index.html    ルール別のページ（secure / seize / shatter / naadam / triumph）
     <lang>/jobs/index.html      ジョブ補正の一覧（自分のジョブを選ぶ）
     <lang>/unknowns/index.html  未確定の仕様と情報提供（GitHub Issues への案内）
     <lang>/sources/index.html   ページに出している値の出典の一覧
+    <lang>/sim/index.html       旧 URL からの案内（sim/<lang>/ へ移る）
     lang は ja / en / de / fr / ko / zh-hans / zh-hant（訳は data/i18n/）。2026-10-29 まで日本語版があった <rule>/ などは、
     ja/ の同じページへ移る案内のページにする（公開済みの URL を切らない）
 
@@ -592,15 +596,15 @@ def flag(lg: str) -> str:
     return f'<svg class="flag" width="30" height="20" aria-hidden="true"><use href="#{FLAGS[lg]}"/></svg>'
 
 
-def lang_switch(here: str, prefix: str) -> str:
+def lang_switch(here: str, prefix: str, *, root: str | None = None) -> str:
     """言語の切り替え（同じページの各言語版へ）。選んだ言語はブラウザに記憶し、トップでの自動の切り替えより優先する。"""
-    root = ap(prefix)  # ルートへの道
+    rpath = ap(prefix) if root is None else root  # ルートへの道
     rule = here.rstrip("/")
     out = []
     for lg in i18n.LANGS:
         # その言語に無いルールのページ（現在は zh-hant の演習戦）は、その言語のトップへ送る（リンク切れを作らない）
         fallback = rule in RULE_ORDER and rule not in rules_for(lg)
-        href = root + lg + "/" + ("" if fallback else here)
+        href = f"{rpath}sim/{lg}/" if here == "sim/" else rpath + lg + "/" + ("" if fallback else here)
         on = " on" if lg == i18n.lang() else ""
         out.append(f'<a class="lg{on}" data-lang="{lg}" lang="{lg}" hreflang="{lg}" href="{href}" '
                    f'title="{esc(i18n.LANG_NAMES[lg])}">{flag(lg)}{esc(i18n.LANG_LABELS[lg])}</a>')
@@ -630,7 +634,9 @@ def header(d: Data, rule: str, spec: dict, prefix: str, here: str) -> str:
     )
 
 
-def nav(d: Data, current: str, prefix: str, here: str) -> str:
+def nav(d: Data, current: str, prefix: str, here: str, *, root: str | None = None) -> str:
+    rpath = ap(prefix) if root is None else root
+    sim_href = f"{rpath}sim/{i18n.lang()}/"
     tabs = "".join(
         f'<a data-go="{r}" class="{"on" if r == current else ""}" href="{prefix}{r}/">{esc(rule_names(r)[1])}</a>' for r in rules_for()
     )
@@ -638,9 +644,9 @@ def nav(d: Data, current: str, prefix: str, here: str) -> str:
     if current == "sim":
         meta_links = f'<a href="{prefix}">{H("早見表")}</a>'
     elif current in ("", *RULE_ORDER):
-        meta_links = f'<a href="{prefix}sim/">{esc(i18n.C("ヘッダ", "ダメージ計算"))}</a>'
+        meta_links = f'<a href="{sim_href}">{esc(i18n.C("ヘッダ", "ダメージ計算"))}</a>'
     else:
-        meta_links = f'<a href="{prefix}">{H("早見表")}</a><a href="{prefix}sim/">{esc(i18n.C("ヘッダ", "ダメージ計算"))}</a>'
+        meta_links = f'<a href="{prefix}">{H("早見表")}</a><a href="{sim_href}">{esc(i18n.C("ヘッダ", "ダメージ計算"))}</a>'
     return (
         f'<div class="navbox"><nav class="nav">{tabs}</nav>'
         f'<div class="meta">{meta_links}'
@@ -682,6 +688,8 @@ def page_title(here: str) -> str:
 
 def share_url(here: str) -> str:
     """共有するページの正規 URL（言語とページのパスを含む）。"""
+    if here == "sim/":
+        return f"{SITE_ORIGIN}/sim/{i18n.lang()}/"
     return f"{SITE_ORIGIN}/{i18n.lang()}/{here}"
 
 
@@ -728,7 +736,7 @@ def ogp_tags(*, url: str, title: str, description: str, image: str, locale: str)
     ])
 
 
-def footer(d: Data, here: str, prefix: str) -> str:
+def footer(d: Data, here: str, prefix: str, *, root: str | None = None) -> str:
     """© SQUARE ENIX（公式の画像・情報を使う条件。著作物利用条件 3-1）、共有（X・Discord・URL）、X の連絡先、サイトについてのページへのリンク。"""
     title = page_title(here)
     url = share_url(here)
@@ -753,7 +761,7 @@ def footer(d: Data, here: str, prefix: str) -> str:
     return (
         '<footer class="ftr"><span>© SQUARE ENIX</span>'
         # 日本語以外: 訳は機械翻訳で、ゲームの用語だけが公式の表記（2026-10-29 ユーザーに伝えた既定）
-        + lang_switch(here, prefix)
+        + lang_switch(here, prefix, root=root)
         + ("" if i18n.lang() == "ja" else f'<span class="mt">{H("自動翻訳（ゲームの用語は公式の表記）")}</span>')
         + f'<span class="right">{share}<a class="xlink" href="{X_URL}" rel="noopener"'
         f' aria-label="X (@idioskobutachan)" title="@idioskobutachan">{X_ICON}</a>'
@@ -964,11 +972,19 @@ JS = """<script>
 })();
 </script>"""
 
-# 入口（index.html）: 言語を選んだことがなければ、ブラウザの言語の版へ移る（対応していない言語なら英語）。
-# 選んだ言語（記憶）があればそれに従う。本文より先に動かす
+# 入口（index.html / sim/index.html）: 言語を選んだことがなければ、ブラウザの言語の版へ移る（対応していない言語なら英語）。
+# 選んだ言語（記憶）があればそれに従う。本文より先に動かす。
+# HTTP(S) 上では期待する入口パス（BASE / BASE+"index.html"）にいるときだけ絶対パスへ遷移し、
+# 万一別パスでフォールバック配信されても末尾へ言語コードを足し続ける再帰リダイレクトを起こさない。
 LANG_REDIRECT = """<script>
 (function () {
-  var LANGS = __LANGS__, c = null;
+  var LANGS = __LANGS__, BASE = __BASE__, c = null;
+  var isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  if (isHttp) {
+    var p = location.pathname;
+    var bare = BASE.length > 1 ? BASE.slice(0, -1) : BASE;
+    if (p !== BASE && p !== bare && p !== BASE + 'index.html') return;
+  }
   try { c = localStorage.getItem('fl-lang'); } catch (e) {}
   if (LANGS.indexOf(c) < 0) {
     c = null;
@@ -986,7 +1002,8 @@ LANG_REDIRECT = """<script>
     }
     if (!c) c = 'en';
   }
-  location.replace(c + '/' + location.search + location.hash);
+  var dest = (isHttp ? BASE : '') + c + '/' + location.search + location.hash;
+  location.replace(dest);
 })();
 </script>"""
 
@@ -1030,7 +1047,8 @@ def rotation(d: Data, lang: str | None = None) -> tuple[list[str], list[int], st
 
 
 def page(d: Data, title: str, panels_html: str, prefix: str, *, extra_cls: str = "", top: bool = False,
-         here: str = "") -> str:
+         here: str = "", root: str | None = None) -> str:
+    rpath = ap(prefix) if root is None else root
     cycle, anchor, anchor_rule = rotation(d)
     js = (
         JS.replace("__W__", str(CANVAS_W)).replace("__H__", str(CANVAS_H))
@@ -1052,8 +1070,8 @@ def page(d: Data, title: str, panels_html: str, prefix: str, *, extra_cls: str =
     )
     return (
         f'<!doctype html>\n<html lang="{i18n.lang()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-        f'<title>{esc(title)}</title>{meta}{redirect}{favicon_tags(ap(prefix))}'
-        f'<link rel="stylesheet" href="{ap(prefix)}assets/site.css?v={css_version()}"></head>'
+        f'<title>{esc(title)}</title>{meta}{redirect}{favicon_tags(rpath)}'
+        f'<link rel="stylesheet" href="{rpath}assets/site.css?v={css_version()}"></head>'
         f'<body class="{extra_cls}">{svg}<div id="stage">{panels_html}</div>{js}</body></html>\n'
     )
 
@@ -1287,7 +1305,19 @@ def build_lang(d: Data, base: Path) -> dict[Path, str]:
     out[base / "jobs" / "index.html"] = page(d, page_title("jobs/"), jobs_page(d, "../"), "../", here="jobs/")
     import sim
 
-    out[base / "sim" / "index.html"] = page(d, page_title("sim/"), sim.sim_page(d, "../"), "../", here="sim/")
+    lg = i18n.lang()
+    sim_prefix = f"../../{lg}/"
+    out[FRONT / "sim" / lg / "index.html"] = page(
+        d, page_title("sim/"), sim.sim_page(d, sim_prefix, root="../../"), sim_prefix, here="sim/", root="../../"
+    )
+    out[base / "sim" / "index.html"] = moved_page(
+        f"../../sim/{lg}/",
+        canonical=f"{SITE_ORIGIN}/sim/{lg}/",
+        asset_prefix="../../",
+        lang=lg,
+        title=page_title("sim/"),
+        label=page_title("sim/"),
+    )
     out[base / "unknowns" / "index.html"] = page(d, page_title("unknowns/"), unknowns_page(d, "../"), "../",
                                                  extra_cls="scroll", here="unknowns/")
     # 出典一覧は最後に作る（ほかのページで使った行の出典を集めるため）
@@ -1300,36 +1330,57 @@ def build_lang(d: Data, base: Path) -> dict[Path, str]:
 OLD_JA_PAGES = [*RULE_ORDER, "jobs", "sources"]  # 2026-10-29 までルート直下にあった日本語のページ
 
 
-def entry_page() -> str:
+def entry_page(*, base_path: str = "/", asset_prefix: str = "", title: str = "FF14 Frontline") -> str:
     """入口: 言語を選ぶ（スクリプトが動けば、すぐ選んだ言語かブラウザの言語の版へ移る）。"""
     svg = SVG_DEFS_PATH.read_text(encoding="utf-8")
     links = "".join(
         f'<li><a href="{lg}/" data-lang="{lg}" lang="{lg}" hreflang="{lg}">{flag(lg)}{esc(i18n.LANG_NAMES[lg])}</a></li>'
         for lg in i18n.LANGS
     )
+    redirect = (
+        LANG_REDIRECT
+        .replace("__LANGS__", json.dumps(i18n.LANGS))
+        .replace("__BASE__", json.dumps(base_path))
+    )
     return (
         '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-        '<title>FF14 Frontline</title>'
-        + LANG_REDIRECT.replace("__LANGS__", json.dumps(i18n.LANGS))
-        + favicon_tags("")
-        + f'<link rel="stylesheet" href="assets/site.css?v={css_version()}"></head>'
-        f'<body class="entry">{svg}<main><h1>FF14 Frontline</h1><ul class="entry-langs">{links}</ul>'
+        f'<title>{esc(title)}</title>'
+        + redirect
+        + favicon_tags(asset_prefix)
+        + f'<link rel="stylesheet" href="{asset_prefix}assets/site.css?v={css_version()}"></head>'
+        f'<body class="entry">{svg}<main><h1>{esc(title)}</h1><ul class="entry-langs">{links}</ul>'
         '<p class="ftr-entry">© SQUARE ENIX</p></main>'
         "<script>document.querySelectorAll('[data-lang]').forEach(function (a) { a.addEventListener('click', function () {"
         " try { localStorage.setItem('fl-lang', a.dataset.lang); } catch (e) {} }); });</script></body></html>\n"
     )
 
 
-def moved_page(path: str) -> str:
-    """前の日本語のページの場所に置く案内（ja/ の同じページへ移る）。"""
-    to = f"../ja/{path}/"
+def not_found_page() -> str:
+    """404 ページ。ルート直下に置くことで Cloudflare Pages の SPA フォールバックを無効化し、存在しない URL での再帰リダイレクトを防ぐ。"""
     return (
-        '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8">'
-        f'<meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="{to}">'
-        '<title>フロントライン早見表</title>'
-        + favicon_tags("../")
+        '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+        '<title>404｜FF14 Frontline</title>'
+        + favicon_tags("/")
+        + f'<link rel="stylesheet" href="/assets/site.css?v={css_version()}"></head>'
+        '<body class="entry"><main><h1>404</h1>'
+        '<p>ページが見つかりませんでした / Page not found</p>'
+        '<ul class="entry-langs"><li><a href="/">フロントライン早見表</a></li><li><a href="/sim/">ダメージ計算</a></li></ul>'
+        '<p class="ftr-entry">© SQUARE ENIX</p></main></body></html>\n'
+    )
+
+
+def moved_page(to: str, *, canonical: str | None = None, asset_prefix: str = "../",
+               lang: str = "ja", title: str = "フロントライン早見表",
+               label: str = "フロントライン早見表（日本語）へ") -> str:
+    """旧 URL の場所に置く案内（新しい URL へ移る）。"""
+    canon = canonical or to
+    return (
+        f'<!doctype html>\n<html lang="{esc(lang)}"><head><meta charset="utf-8">'
+        f'<meta http-equiv="refresh" content="0; url={esc(to)}"><link rel="canonical" href="{esc(canon)}">'
+        f'<title>{esc(title)}</title>'
+        + favicon_tags(asset_prefix)
         + f"<script>location.replace({json.dumps(to)} + location.search + location.hash);</script></head>"
-        f'<body><p><a href="{to}">フロントライン早見表（日本語）へ</a></p></body></html>\n'
+        f'<body><p><a href="{esc(to)}">{esc(label)}</a></p></body></html>\n'
     )
 
 
@@ -1418,12 +1469,19 @@ def about_page() -> str:
 
 
 def build(d: Data) -> dict[Path, str]:
-    """生成するファイルの中身を返す（書き込みはしない）。各言語は <lang>/、入口は index.html、サイトについて（権利・出典）は about.html。"""
+    """生成するファイルの中身を返す（書き込みはしない）。各言語は <lang>/、ダメージ計算は sim/<lang>/、入口は index.html・sim/index.html、404 は 404.html、サイトについて（権利・出典）は about.html。"""
     out: dict[Path, str] = {
-        FRONT / "index.html": entry_page(),
+        FRONT / "index.html": entry_page(base_path="/", asset_prefix="", title="FF14 Frontline"),
+        FRONT / "sim" / "index.html": entry_page(
+            base_path="/sim/", asset_prefix="../", title="FF14 Frontline — Damage Calculator"
+        ),
+        FRONT / "404.html": not_found_page(),
         FRONT / "about.html": about_page(),
     }
-    out.update({FRONT / name / "index.html": moved_page(name) for name in OLD_JA_PAGES})
+    out.update({
+        FRONT / name / "index.html": moved_page(f"../ja/{name}/", canonical=f"{SITE_ORIGIN}/ja/{name}/")
+        for name in OLD_JA_PAGES
+    })
     try:
         for lg in i18n.LANGS:
             i18n.set_lang(lg)

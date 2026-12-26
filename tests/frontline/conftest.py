@@ -36,12 +36,19 @@ def site(data: build.Data) -> dict[Path, str]:
 
 def public_pages(site: dict[Path, str], *, include_sources: bool = False) -> dict[str, str]:
     """公開ページ（ルートからの相対パス → HTML）。既定では出典一覧を除く。"""
+    langs = ("ja", "en", "de", "fr", "ko", "zh-hans", "zh-hant")
     out = {}
     for path, text in site.items():
         rel = path.relative_to(FRONT).as_posix()
-        if rel.split("/")[0] not in ("ja", "en", "de", "fr", "ko", "zh-hans", "zh-hant"):
-            continue  # 入口（言語の振り分け）と、前の日本語のページの場所の案内。値はない
-        if rel.split("/")[-2:-1] == ["sources"] and not include_sources:  # 各言語の出典一覧（sources/ と <lang>/sources/）
+        parts = rel.split("/")
+        if parts[0] == "sim" and len(parts) == 3 and parts[1] in langs:
+            out[rel] = text
+            continue
+        if parts[0] not in langs:
+            continue  # 入口（言語の振り分け）・404・前の日本語のページの場所の案内。値はない
+        if parts[1:] == ["sim", "index.html"]:
+            continue  # 旧 URL（<lang>/sim/）から sim/<lang>/ への案内
+        if parts[-2:-1] == ["sources"] and not include_sources:  # 各言語の出典一覧（sources/ と <lang>/sources/）
             continue
         out[rel] = text
     return out
