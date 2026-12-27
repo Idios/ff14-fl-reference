@@ -321,3 +321,5 @@
 | 画像をコピーしました | Image copied | Bild kopiert | Image copiée | 이미지를 복사했습니다 | 已复制图片 | 已複製圖片 |  |
 | PNGを保存しました | PNG saved | PNG gespeichert | PNG enregistré | PNG를 저장했습니다 | 已保存 PNG | 已儲存 PNG |  |
 | コピーした画像を X や Discord にそのまま貼り付けられます | Paste the copied image directly into X or Discord | Kopiertes Bild direkt in X oder Discord einfügen | Collez l'image copiée directement dans X ou Discord | 복사한 이미지를 X나 Discord에 바로 붙여넣을 수 있습니다 | 可将复制的图片直接粘贴到 X 或 Discord | 可將複製的圖片直接貼到 X 或 Discord |  |
+| 自分の高揚・バフ・弱体をクリア | Clear attacker Battle High, buffs & debuffs | Euphorie, Buffs & Debuffs (Angreifer) leeren | Effacer Ivresse, bonus et malus (attaquant) | 공격 측 투쟁심 · 버프 · 약화 비우기 | 清空攻击方斗志昂扬、增益与弱化 | 清空攻擊方鬥志昂揚、增益與弱化 |  |
+| 相手の高揚・防御・軽減・弱体をクリア | Clear defender Battle High, Guard, mits & vulns | Euphorie, Wehr, Minderung & Debuffs (Ziel) leeren | Effacer Ivresse, Garde, réductions et malus (cible) | 방어 측 투쟁심 · 방어 · 경감 · 약화 비우기 | 清空目标方斗志昂扬、防御、减伤与易伤 | 清空目標方鬥志昂揚、防禦、減傷與易傷 |  |

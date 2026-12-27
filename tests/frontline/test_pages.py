@@ -1301,6 +1301,47 @@ def test_sim_popovers_and_tabs_fit_stage(browser) -> None:
         page.locator(".panel.sim [data-att-bh='0']").click()
         assert page.locator("#sim-cb-tot").text_content() == tot_bh0
 
+        # 自分・相手それぞれのクリアボタン（初期 disabled → 設定後 enabled → クリアでジョブ・コンボ維持のまま初期化）
+        ca_btn = page.locator(".panel.sim [data-action='clear-att']")
+        cd_btn = page.locator(".panel.sim [data-action='clear-def']")
+        assert ca_btn.is_disabled() and cd_btn.is_disabled()
+        att_job_before = page.locator("#sim-att-name").text_content()
+        def_job_before = page.locator("#sim-def-name").text_content()
+        steps_before = page.locator(".cb-step").count()
+        page.locator(".panel.sim [data-att-bh='5']").click()
+        page.locator(".panel.sim [data-toggle='sw']").click()
+        page.click(".panel.sim [data-open-pop='mods-att']")
+        page.click("#sim-pop-body [data-mod='att:buffs:ROLE-BLOODBATH']")
+        page.keyboard.press("Escape")
+        assert ca_btn.is_enabled()
+        assert page.locator("#sim-cb-tot").text_content() != tot_bh0
+        ca_btn.click()
+        assert ca_btn.is_disabled()
+        assert page.locator(".panel.sim [data-att-bh='0']").get_attribute("aria-pressed") == "true"
+        assert page.locator(".panel.sim [data-toggle='sw']").get_attribute("aria-pressed") == "false"
+        assert page.locator("#sim-att-cnt").text_content() == "0"
+        assert page.locator("#sim-att-active").inner_html() == ""
+        assert page.locator("#sim-att-name").text_content() == att_job_before
+        assert page.locator(".cb-step").count() == steps_before
+        assert page.locator("#sim-cb-tot").text_content() == tot_bh0
+
+        page.locator(".panel.sim [data-def-bh='3']").click()
+        page.locator(".panel.sim [data-toggle='guard']").click()
+        page.locator(".panel.sim [data-toggle='snow']").click()
+        page.click(".panel.sim [data-open-pop='mods-def']")
+        page.locator("#sim-pop-body .s-chip").first.click()
+        page.keyboard.press("Escape")
+        assert cd_btn.is_enabled()
+        cd_btn.click()
+        assert cd_btn.is_disabled()
+        assert page.locator(".panel.sim [data-def-bh='0']").get_attribute("aria-pressed") == "true"
+        assert page.locator(".panel.sim [data-toggle='guard']").get_attribute("aria-pressed") == "false"
+        assert page.locator(".panel.sim [data-toggle='snow']").get_attribute("aria-pressed") == "false"
+        assert page.locator("#sim-def-cnt").text_content() == "0"
+        assert page.locator("#sim-def-active").inner_html() == ""
+        assert page.locator("#sim-def-name").text_content() == def_job_before
+        assert page.locator(".cb-step").count() == steps_before
+
         # MCH へ変更: ブラッドバス非表示、ブレイブがロールアクション欄
         page.click(".panel.sim [data-open-pop='job-att']")
         page.click("#sim-pop-body [data-pick-job='att:MCH']")
