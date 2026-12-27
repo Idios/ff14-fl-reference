@@ -2930,6 +2930,7 @@ def sim_page(d: build.Data, prefix: str, *, root: str | None = None) -> str:
         f'<svg class="m-ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-sheer-will"/></svg>'
         f'{build.esc(L("不退転"))} <span data-src="SEC-SHEER-WILL-MULT">×{build.fmt(spec.calc.sheer_will_mult)}</span></button>'
         f'<button type="button" class="s-pop-btn" data-open-pop="mods-att">{H("バフ・シナジー")} (<span id="sim-att-cnt" data-ui="0">0</span>)</button>'
+        f'<button type="button" class="s-chip del" data-action="clear-att" title="{build.esc(L("自分の高揚・バフ・弱体をクリア"))}" disabled>{H("クリア")}</button>'
         '</div>'
         '<div class="sim-active" id="sim-att-active"></div>'
         '</div>'
@@ -2949,6 +2950,7 @@ def sim_page(d: build.Data, prefix: str, *, root: str | None = None) -> str:
         f'{build.esc(L("防御"))} <span data-src="SIM-CMN-GUARD-MIT">{build.fmt(spec.calc.guard_mit_pct)}%</span></button>'
         f"{snow_btn}"
         f'<button type="button" class="s-pop-btn" data-open-pop="mods-def">{H("軽減・盾・弱体")} (<span id="sim-def-cnt" data-ui="0">0</span>)</button>'
+        f'<button type="button" class="s-chip del" data-action="clear-def" title="{build.esc(L("相手の高揚・防御・軽減・弱体をクリア"))}" disabled>{H("クリア")}</button>'
         '</div>'
         '<div class="sim-active" id="sim-def-active"></div>'
         '</div>'
@@ -4071,6 +4073,10 @@ SIM_JS = r"""<script>
     var hm = DATA.mods['HPUP-WAR-LB01'];
     $('sim-def-active').innerHTML = renderActivePills(st.dfn.mits.concat(st.dfn.bars, st.dfn.vulns), 'def') +
       (st.dfn.hpUp && hm ? '<button type="button" class="s-pill" data-rm-mod="def:HPUP">' + icoImg(hm.icon, 'm-ico') + esc(hm.name) + ' ×</button>' : '');
+    var caBtn = document.querySelector('[data-action="clear-att"]');
+    if (caBtn) caBtn.disabled = st.att.bh === 0 && !st.att.sw && !st.att.buffs.length && !st.att.debuffs.length;
+    var cdBtn = document.querySelector('[data-action="clear-def"]');
+    if (cdBtn) cdBtn.disabled = st.dfn.bh === 0 && st.dfn.guard === 'none' && !st.dfn.snow && !st.dfn.hpUp && !st.dfn.mits.length && !st.dfn.bars.length && !st.dfn.vulns.length;
 
     var tabs = getTabs(st.att.job);
     var tabObj = tabs[0];
@@ -5167,6 +5173,15 @@ SIM_JS = r"""<script>
       var tmpB = st.att.bh; st.att.bh = st.dfn.bh; st.dfn.bh = tmpB;
       st.att.buffs = []; st.dfn.mits = []; st.dfn.bars = []; st.dfn.hpUp = false; st.steps = [];
       activeTab = 'n0'; comboPage = 0; render(); return;
+    }
+    if (btn.dataset.action === 'clear-att') {
+      st.att.bh = 0; st.att.sw = false; st.att.buffs = []; st.att.debuffs = [];
+      render(); return;
+    }
+    if (btn.dataset.action === 'clear-def') {
+      st.dfn.bh = 0; st.dfn.guard = 'none'; st.dfn.snow = false; st.dfn.hpUp = false;
+      st.dfn.mits = []; st.dfn.bars = []; st.dfn.vulns = [];
+      render(); return;
     }
     if (btn.dataset.action === 'clear') { st.steps = []; comboPage = 0; render(); return; }
     if (btn.dataset.tab) { activeTab = btn.dataset.tab; render(); return; }
