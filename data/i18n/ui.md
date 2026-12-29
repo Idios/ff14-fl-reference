@@ -7,7 +7,6 @@
 | /分 | /min | /Min. | /min | /분 | /分 | /分 |  |
 | 1位 | 1st | 1. | 1er | 1위 | 1位 | 1位 |  |
 | 2Dマップでの表示 | On map | Anzeige auf 2D-Karte | Affichage sur la carte 2D | 2D 맵 표시 | 2D地图显示 | 2D地圖顯示 |  |
-| 2Dマップの予告は 起動の {0} | Map warning: {0} before activation | 2D-Karte: Symbol {0} vor Aktivierung | Icone carte 2D : {0} l'activation | 2D 맵 예고는 기동 {0} | 2D地图预告：启动{0} | 2D地圖預告：啟動{0} |  |
 | 2位 | 2nd | 2. | 2e | 2위 | 2位 | 2位 |  |
 | 2回目から: {0} | From 2nd: {0} | Ab 2. Mal: {0} | Dès la 2e : {0} | 2회차부터: {0} | 第2次起：{0} | 第2次起：{0} |  |
 | 3位 | 3rd | 3. | 3e | 3위 | 3位 | 3位 |  |
@@ -82,10 +81,9 @@
 | 回 | × | × | × | 회 | 次 | 次 |  |
 | 基 | ∅ | ∅ | ∅ | 기 | 座 | 座 |  |
 | 基準の蓄積時間＋ジョブ補正。順位の倍率が1（{0}）のとき | Base charge time + job modifier, at rank rate ×1 ({0}) | Basis-Aufladedauer + Job-Anpassung. Bei Platzierungsfaktor 1 ({0}) | Temps de charge de base + ajustement. Multiplicateur de classement ×1 ({0}) | 기준 축적 시간＋직업 보정. 순위 배율이 1 ({0})일 때 | 基准积蓄时间＋特职修正。排位倍率为1（{0}）时 | 基準蓄積時間＋特職修正。排位倍率為1（{0}）時 |  |
-| 破壊後の再出現: 大 {0} ・ 小 {1} | Respawn after destruction: large {0} · small {1} | Regeneration: groß {0} · klein {1} | Réapparition : grand {0} · petit {1} | 파괴 후 재출현: 대형 {0} · 소형 {1} | 破坏后再出现：大{0} · 小{1} | 破壞後再出現：大{0} · 小{1} |  |
 | 大 | Large | Groß | Grand | 대형 | 大 | 大 |  |
 | 大 最初 {0} | Large: first {0} | Groß zuerst {0} | Grand : début {0} | 대형 최초 {0} | 大：首次{0} | 大：首次{0} |  |
-| 大: 破壊 → {0}後に予告 → {1}後に起動 | Large: warning {0} → active {1} after destruction | Groß: Warnung {0} → aktiv {1} nach Zersplittern | Grand : annonce {0} → actif {1} après destruction | 대형: 파괴 → {0} 후 예고 → {1} 후 기동 | 大：破坏后{0}预告 → {1}启动 | 大：破壞後{0}預告 → {1}啟動 |  |
+| 大 {0} ・ 小 {1} | Large {0} · Small {1} | Groß {0} · Klein {1} | Grand {0} · Petit {1} | 대형 {0} · 소형 {1} | 大{0} · 小{1} | 大{0} · 小{1} |  |
 | 天候の帯は、薄い部分が始まりうる時間帯 | Weather bars: faint part = possible start window | Wetterband: heller Teil = möglicher Beginn | Partie pâle : début possible | 날씨 띠의 옅은 부분은 시작될 수 있는 시간대 | 天气条：浅色部分为可能开始的时间段 | 天氣條：淺色部分為可能開始的時間帶 |  |
 | 契約 {0} | Claimed {0} | Vereinigung {0} lang | Pacte : {0} | 계약 {0} | 契约{0} | 契約{0} |  |
 | 契約に {0}（{1}） | Claim takes {0} ({1}) | Vereinigung dauert {0} ({1}) | Pacte en {0} ({1}) | 계약에 {0} ({1}) | 契约需{0}（{1}） | 契約需{0}（{1}） |  |
@@ -93,7 +91,7 @@
 | 小 | Small | Klein | Petit | 소형 | 小 | 小 |  |
 | 小 2巡目 最速 {0} | Small 2nd round: earliest {0} | Klein 2. Runde frühestens {0} | Petits, 2e vague : au plus tôt {0} | 소형 2회차 최속 {0} | 小：第2轮最快{0} | 小：第2輪最快{0} |  |
 | 小 {0} 一斉 {1} | Small: all {0} at {1} | Klein: alle {0} bei {1} | Petits : {0} d'un coup à {1} | 소형 {0} 동시 {1} | 小{0}一并{1} | 小{0}一齊{1} |  |
-| 小: 破壊 → {0}後に予告 → {1}後に起動（{2}） | Small: warning {0} → active {1} after destruction ({2}) | Klein: Warnung {0} → aktiv {1} nach Zersplittern ({2}) | Petit : annonce {0} → actif {1} après destruction ({2}) | 소형: 파괴 → {0} 후 예고 → {1} 후 기동 ({2}) | 小：破坏后{0}预告 → {1}启动（{2}） | 小：破壞後{0}預告 → {1}啟動（{2}） |  |
+| 小: {0} | Small: {0} | Klein: {0} | ({0}) | 소형: {0} | 小：{0} | 小：{0} |  |
 | 戦意値 {0} | Battle High rating {0} | Kampfgeist {0} | Jauge d'ivresse {0} | 투쟁심 수치 {0} | 战意值{0} | 戰意值{0} |  |
 | 戦意値: ドローン・αは{0}、コマンダーは{1} | Rating: drone/α → {0}; command system → {1} | Kampfgeist: Drohne/α {0}, Kommandant {1} | Jauge : drone/α {0} · commandant {1} | 투쟁심 수치: 요격기·α는 {0}, 지휘관은 {1} | 战意值：无人机·α为{0}，指挥官为{1} | 戰意值：截擊無人機·α為{0}，截擊指揮系統為{1} |  |
 | 戦意高揚{0} | Battle High {0} | Euphorie {0} | Ivresse du combat {0} | 투쟁심 상승 {0} | 斗志昂扬{0} | 鬥志昂揚{0} |  |
@@ -323,3 +321,7 @@
 | コピーした画像を X や Discord にそのまま貼り付けられます | Paste the copied image directly into X or Discord | Kopiertes Bild direkt in X oder Discord einfügen | Collez l'image copiée directement dans X ou Discord | 복사한 이미지를 X나 Discord에 바로 붙여넣을 수 있습니다 | 可将复制的图片直接粘贴到 X 或 Discord | 可將複製的圖片直接貼到 X 或 Discord |  |
 | 自分の高揚・バフ・弱体をクリア | Clear attacker Battle High, buffs & debuffs | Euphorie, Buffs & Debuffs (Angreifer) leeren | Effacer Ivresse, bonus et malus (attaquant) | 공격 측 투쟁심 · 버프 · 약화 비우기 | 清空攻击方斗志昂扬、增益与弱化 | 清空攻擊方鬥志昂揚、增益與弱化 |  |
 | 相手の高揚・防御・軽減・弱体をクリア | Clear defender Battle High, Guard, mits & vulns | Euphorie, Wehr, Minderung & Debuffs (Ziel) leeren | Effacer Ivresse, Garde, réductions et malus (cible) | 방어 측 투쟁심 · 방어 · 경감 · 약화 비우기 | 清空目标方斗志昂扬、防御、减伤与易伤 | 清空目標方鬥志昂揚、防禦、減傷與易傷 |  |
+| 再出現（破壊から同地点） | Respawn (same spot) | Regeneration (selber Ort) | Réapparition (même lieu) | 재출현 (파괴 후 같은 지점) | 再出现（破坏后同地点） | 再出現（破壞後同地點） |  |
+| 予告（破壊から黒影を抽選） | Warning (drawn after break) | Warnung (ab Zersplittern) | Annonce (après destruction) | 예고 (파괴 후 그림자 추첨) | 预告（破坏后黑影抽选） | 預告（破壞後黑影抽選） |  |
+| 起動（予告から {0}） | Active ({0} after warning) | Aktiv ({0} nach Warnung) | Actif ({0} après annonce) | 기동 (예고 후 {0}) | 启动（预告后{0}） | 啟動（預告後{0}） |  |
+| 破壊から 大 {0} ・ 小 {1} | After break: Large {0} · Small {1} | Ab Zersplittern: Groß {0} · Klein {1} | Après destruction : Grand {0} · Petit {1} | 파괴 후 대형 {0} · 소형 {1} | 破坏后 大{0} · 小{1} | 破壞後 大{0} · 小{1} |  |
