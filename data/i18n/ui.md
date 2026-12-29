@@ -82,10 +82,10 @@
 | 回 | × | × | × | 회 | 次 | 次 |  |
 | 基 | ∅ | ∅ | ∅ | 기 | 座 | 座 |  |
 | 基準の蓄積時間＋ジョブ補正。順位の倍率が1（{0}）のとき | Base charge time + job modifier, at rank rate ×1 ({0}) | Basis-Aufladedauer + Job-Anpassung. Bei Platzierungsfaktor 1 ({0}) | Temps de charge de base + ajustement. Multiplicateur de classement ×1 ({0}) | 기준 축적 시간＋직업 보정. 순위 배율이 1 ({0})일 때 | 基准积蓄时间＋特职修正。排位倍率为1（{0}）时 | 基準蓄積時間＋特職修正。排位倍率為1（{0}）時 |  |
-| 壊れてから再出現まで 大 {0} ・ 小 {1} | Respawn after destruction: large {0} · small {1} | Regeneration: groß {0} · klein {1} | Réapparition : grand {0} · petit {1} | 파괴 후 재출현까지 대형 {0} · 소형 {1} | 破坏后至再出现：大{0} · 小{1} | 破壞後至再出現：大{0} · 小{1} |  |
+| 破壊後の再出現: 大 {0} ・ 小 {1} | Respawn after destruction: large {0} · small {1} | Regeneration: groß {0} · klein {1} | Réapparition : grand {0} · petit {1} | 파괴 후 재출현: 대형 {0} · 소형 {1} | 破坏后再出现：大{0} · 小{1} | 破壞後再出現：大{0} · 小{1} |  |
 | 大 | Large | Groß | Grand | 대형 | 大 | 大 |  |
 | 大 最初 {0} | Large: first {0} | Groß zuerst {0} | Grand : début {0} | 대형 최초 {0} | 大：首次{0} | 大：首次{0} |  |
-| 大: 壊れて {0}に次の予告 | Large: next warning {0} after destruction | Groß: nächste Warnung {0} nach Zersplittern | Grand : annonce suivante {0} destruction | 대형: 파괴되고 {0}에 다음 예고 | 大：破坏{0}下次预告 | 大：破壞{0}下次預告 |  |
+| 大: 破壊 → {0}後に予告 → {1}後に起動 | Large: warning {0} → active {1} after destruction | Groß: Warnung {0} → aktiv {1} nach Zersplittern | Grand : annonce {0} → actif {1} après destruction | 대형: 파괴 → {0} 후 예고 → {1} 후 기동 | 大：破坏后{0}预告 → {1}启动 | 大：破壞後{0}預告 → {1}啟動 |  |
 | 天候の帯は、薄い部分が始まりうる時間帯 | Weather bars: faint part = possible start window | Wetterband: heller Teil = möglicher Beginn | Partie pâle : début possible | 날씨 띠의 옅은 부분은 시작될 수 있는 시간대 | 天气条：浅色部分为可能开始的时间段 | 天氣條：淺色部分為可能開始的時間帶 |  |
 | 契約 {0} | Claimed {0} | Vereinigung {0} lang | Pacte : {0} | 계약 {0} | 契约{0} | 契約{0} |  |
 | 契約に {0}（{1}） | Claim takes {0} ({1}) | Vereinigung dauert {0} ({1}) | Pacte en {0} ({1}) | 계약에 {0} ({1}) | 契约需{0}（{1}） | 契約需{0}（{1}） |  |
@@ -93,7 +93,7 @@
 | 小 | Small | Klein | Petit | 소형 | 小 | 小 |  |
 | 小 2巡目 最速 {0} | Small 2nd round: earliest {0} | Klein 2. Runde frühestens {0} | Petits, 2e vague : au plus tôt {0} | 소형 2회차 최속 {0} | 小：第2轮最快{0} | 小：第2輪最快{0} |  |
 | 小 {0} 一斉 {1} | Small: all {0} at {1} | Klein: alle {0} bei {1} | Petits : {0} d'un coup à {1} | 소형 {0} 동시 {1} | 小{0}一并{1} | 小{0}一齊{1} |  |
-| 小: 壊れて {0}後に予告（{1}） | Small: warning {0} after destruction ({1}) | Klein: Warnung {0} nach Zersplittern ({1}) | Petit : annonce {0} après destruction ({1}) | 소형: 파괴되고 {0} 뒤 예고 ({1}) | 小：破坏后{0}预告（{1}） | 小：破壞後{0}預告（{1}） |  |
+| 小: 破壊 → {0}後に予告 → {1}後に起動（{2}） | Small: warning {0} → active {1} after destruction ({2}) | Klein: Warnung {0} → aktiv {1} nach Zersplittern ({2}) | Petit : annonce {0} → actif {1} après destruction ({2}) | 소형: 파괴 → {0} 후 예고 → {1} 후 기동 ({2}) | 小：破坏后{0}预告 → {1}启动（{2}） | 小：破壞後{0}預告 → {1}啟動（{2}） |  |
 | 戦意値 {0} | Battle High rating {0} | Kampfgeist {0} | Jauge d'ivresse {0} | 투쟁심 수치 {0} | 战意值{0} | 戰意值{0} |  |
 | 戦意値: ドローン・αは{0}、コマンダーは{1} | Rating: drone/α → {0}; command system → {1} | Kampfgeist: Drohne/α {0}, Kommandant {1} | Jauge : drone/α {0} · commandant {1} | 투쟁심 수치: 요격기·α는 {0}, 지휘관은 {1} | 战意值：无人机·α为{0}，指挥官为{1} | 戰意值：截擊無人機·α為{0}，截擊指揮系統為{1} |  |
 | 戦意高揚{0} | Battle High {0} | Euphorie {0} | Ivresse du combat {0} | 투쟁심 상승 {0} | 斗志昂扬{0} | 鬥志昂揚{0} |  |

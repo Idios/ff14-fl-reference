@@ -251,6 +251,18 @@ def dur(sec: float) -> str:
     return f"{s // 60}{U('分')}" if s >= 120 and s % 60 == 0 else f"{s}{U('秒')}"
 
 
+def dur_ms(sec: float) -> str:
+    """長さ・待ち時間（分＋秒）。2分以上で余りがあれば「N分M秒」、割り切れれば「N分」、2分未満は「N秒」。"""
+    s = round(sec)
+    if s < 120:
+        return f"{s}{U('秒')}"
+    m, r = divmod(s, 60)
+    if r == 0:
+        return f"{m}{U('分')}"
+    sep = " " if State.lang in ("en", "de", "fr", "ko") else ""
+    return f"{m}{U('分')}{sep}{r}{U('秒')}"
+
+
 def man(n: int) -> str:
     """10万 のような表記（日本語だけ。ほかの言語は桁区切りの数）。"""
     if State.lang == "ja":
