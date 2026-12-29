@@ -307,29 +307,38 @@ def shatter(d: Data, prefix: str) -> str:
         ],
     )
     steps = [s.strip() for s in d.text("SHA-MAP-STATES").split("→") if s.strip()]
+    if len(steps) != 4:
+        raise BuildError(f"SHA-MAP-STATES の段階が 4 つではない: {steps!r}")
+    trans = [
+        (
+            f'<div class="th">{H("再出現（破壊から同地点）")}</div>'
+            f'<div class="tb">{H("大 {0} ・ 小 {1}", cb.v("SHA-L-RESPAWN", unit="秒", show=dur), cb.v("SHA-S-RESPAWN", unit="秒", show=dur))}</div>'
+        ),
+        (
+            f'<div class="th">{H("予告（破壊から黒影を抽選）")}</div>'
+            f'<div class="tb">{H("大 {0} ・ 小 {1}", cb.v("SHA-L-REACT", unit="秒", show=dur), cb.c(s_react, ["SHA-S-REACT", "SHA-S-REACT-RULE"], show=dur))}</div>'
+            f'<div class="ts">{H("小: {0}", cb.t("SHA-S-REACT-RULE"))}</div>'
+        ),
+        (
+            f'<div class="th">{H("起動（予告から {0}）", cb.v("SHA-ICE-WARN-LEAD", unit="秒", show=dur))}</div>'
+            f'<div class="tb">{H("破壊から 大 {0} ・ 小 {1}", cb.c(l_react + lead, ["SHA-L-REACT", "SHA-ICE-WARN-LEAD"], show=dur), cb.c(s_react + lead, ["SHA-S-REACT", "SHA-ICE-WARN-LEAD", "SHA-S-REACT-RULE"], show=dur_ms))}</div>'
+        ),
+    ]
+    flow_items = []
+    for i, s in enumerate(steps):
+        flow_items.append(f'<div class="st s{i + 1}"><span class="t" data-src="SHA-MAP-STATES">{esc(s)}</span></div>')
+        if i < len(trans):
+            flow_items.append(f'<div class="tr t{i + 1}">{trans[i]}</div>')
     flow = (
         f'<div class="note">{H("2Dマップでの表示")}{cb.wrap("", ["SHA-MAP-STATES"], d.grade("SHA-MAP-STATES"), "t")}</div>'
-        '<div class="flow">'
-        + "".join(f'<div class="st"><span class="t" data-src="SHA-MAP-STATES">{esc(s)}</span></div>' for s in steps)
-        + "</div>"
+        f'<div class="flow">{"".join(flow_items)}</div>'
     )
     timing = card(
         "アイスドトームリスが起動する時刻（残り時間）",
-        bandhtml + chips([
-            H("2Dマップの予告は 起動の {0}", cb.v("SHA-ICE-WARN-LEAD", unit="秒", suffix="秒前")),
-            H("大: 破壊 → {0}後に予告 → {1}後に起動",
-              cb.v("SHA-L-REACT", unit="秒", show=dur),
-              cb.c(l_react + lead, ["SHA-L-REACT", "SHA-ICE-WARN-LEAD"], show=dur)),
-            H("小: 破壊 → {0}後に予告 → {1}後に起動（{2}）",
-              cb.c(s_react, ["SHA-S-REACT", "SHA-S-REACT-RULE"], show=dur),
-              cb.c(s_react + lead, ["SHA-S-REACT", "SHA-ICE-WARN-LEAD", "SHA-S-REACT-RULE"], show=dur_ms),
-              cb.t("SHA-S-REACT-RULE")),
-            H("破壊後の再出現: 大 {0} ・ 小 {1}",
-              cb.v("SHA-L-RESPAWN", unit="秒", show=dur),
-              cb.v("SHA-S-RESPAWN", unit="秒", show=dur)),
+        bandhtml + flow + chips([
             cb.t("COM-MATCH-DRAW"),
             cb.t("SHA-ICE-BH"),
-        ]) + flow,
+        ]),
         badge=cb.badge(),
     )
     return ice + timing
