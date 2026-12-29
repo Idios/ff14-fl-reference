@@ -32,7 +32,7 @@ from build import (
     mmss,
     rank_tiles,
 )
-from i18n import F, H, L, dur, man
+from i18n import F, H, L, dur, dur_ms, man
 
 PER_UNIT_HP = 100_000  # 「10万HPあたり」の基準（見やすさのための換算。ゲームの値ではない）
 CLOCK = "残り時間（分:秒）"
@@ -283,6 +283,7 @@ def shatter(d: Data, prefix: str) -> str:
     )
 
     lead = d.num("SHA-ICE-WARN-LEAD", "秒")
+    l_react = d.num("SHA-L-REACT", "秒")
     l_first = total - (d.num("SHA-L-FIRST-WARN", "秒（試合開始からの経過）") + lead)
     s_first = d.clock("SHA-S-FIRST-ACTIVE", CLOCK)
     # 小の初回の一斉起動（外部の時刻）は、公式の「最初に起動するまでの時間」＋予告と合っているか
@@ -316,11 +317,18 @@ def shatter(d: Data, prefix: str) -> str:
         "アイスドトームリスが起動する時刻（残り時間）",
         bandhtml + chips([
             H("2Dマップの予告は 起動の {0}", cb.v("SHA-ICE-WARN-LEAD", unit="秒", suffix="秒前")),
-            H("大: 壊れて {0}に次の予告", cb.v("SHA-L-REACT", unit="秒", suffix="秒後")),
-            H("壊れてから再出現まで 大 {0} ・ 小 {1}", cb.v("SHA-L-RESPAWN", unit="秒", show=dur), cb.v("SHA-S-RESPAWN", unit="秒", show=dur)),
-            H("小: 壊れて {0}後に予告（{1}）", cb.c(s_react, ["SHA-S-REACT", "SHA-S-REACT-RULE"], show=dur), cb.t("SHA-S-REACT-RULE")),
-            cb.t("SHA-ICE-BH"),
+            H("大: 破壊 → {0}後に予告 → {1}後に起動",
+              cb.v("SHA-L-REACT", unit="秒", show=dur),
+              cb.c(l_react + lead, ["SHA-L-REACT", "SHA-ICE-WARN-LEAD"], show=dur)),
+            H("小: 破壊 → {0}後に予告 → {1}後に起動（{2}）",
+              cb.c(s_react, ["SHA-S-REACT", "SHA-S-REACT-RULE"], show=dur),
+              cb.c(s_react + lead, ["SHA-S-REACT", "SHA-ICE-WARN-LEAD", "SHA-S-REACT-RULE"], show=dur_ms),
+              cb.t("SHA-S-REACT-RULE")),
+            H("破壊後の再出現: 大 {0} ・ 小 {1}",
+              cb.v("SHA-L-RESPAWN", unit="秒", show=dur),
+              cb.v("SHA-S-RESPAWN", unit="秒", show=dur)),
             cb.t("COM-MATCH-DRAW"),
+            cb.t("SHA-ICE-BH"),
         ]) + flow,
         badge=cb.badge(),
     )

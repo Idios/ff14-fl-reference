@@ -363,6 +363,10 @@ def test_derived_values_match_ledger(site: dict[Path, str], data: build.Data) ->
     s_second = s_first - (n("SHA-S-REACT") + lead)
     assert build.mmss(s_second) in shown(
         site, "ja/shatter/index.html", ["SHA-S-FIRST-ACTIVE", "SHA-S-REACT", "SHA-ICE-WARN-LEAD", "SHA-S-REACT-RULE"])
+    assert pages.dur(n("SHA-L-REACT") + lead) in shown(
+        site, "ja/shatter/index.html", ["SHA-L-REACT", "SHA-ICE-WARN-LEAD"])
+    assert pages.dur_ms(n("SHA-S-REACT") + lead) in shown(
+        site, "ja/shatter/index.html", ["SHA-S-REACT", "SHA-ICE-WARN-LEAD", "SHA-S-REACT-RULE"])
     for s_ in "LS":
         want = build.fmt1(n(f"SHA-{s_}-DATA") / n(f"SHA-{s_}-HP") * pages.PER_UNIT_HP)
         assert want in shown(site, "ja/shatter/index.html", [f"SHA-{s_}-DATA", f"SHA-{s_}-HP"]), s_
@@ -432,6 +436,19 @@ def test_signed_uses_true_minus() -> None:
     assert build.signed(10) == "+10"
     assert build.signed(-10) == "−10"
     assert build.signed(0) == "0"
+
+
+def test_dur_ms() -> None:
+    try:
+        i18n.set_lang("ja")
+        assert i18n.dur_ms(35) == "35秒"
+        assert i18n.dur_ms(60) == "60秒"
+        assert i18n.dur_ms(420) == "7分"
+        assert i18n.dur_ms(450) == "7分30秒"
+        i18n.set_lang("en")
+        assert i18n.dur_ms(450) == "7 min 30 s"
+    finally:
+        i18n.set_lang("ja")
 
 
 # ---------------------------------------------------------------- 多言語（英語・ドイツ語・フランス語・韓国語・中国語（簡体字・繁体字）。data/i18n/）
